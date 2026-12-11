@@ -1,0 +1,6 @@
+export const TEXT_MUTED = 'text-sm text-muted-foreground'
+export const TEXT_ERROR = 'text-sm text-danger'
+export const TEXT_LABEL = 'text-sm font-medium'
+export const TEXT_HEADING = 'text-lg font-medium'
+export const TEXT_PAGE_TITLE = 'text-3xl font-light tracking-tight'
+export const TEXT_BODY = 'whitespace-pre-wrap text-sm leading-relaxed'

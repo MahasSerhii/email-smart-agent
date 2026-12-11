@@ -1,0 +1,140 @@
+from email_agent.constants.enums import EmailCategory, ToolName
+
+INSTRUCTION_MAX_LENGTH = 500
+DRAFT_BODY_MAX_LENGTH = 8000
+REJECT_REASON_MAX_LENGTH = 300
+SUBJECT_MAX_LENGTH = 300
+MAX_AUDIO_SECONDS = 30
+SESSION_HEADER = "x-session-id"
+EML_EXTENSION = ".eml"
+DEMO_EMAIL_COUNT = 8
+LIST_LIMIT = 100
+
+MILLISECONDS_PER_SECOND = 1000
+TOKENS_PER_MILLION = 1_000_000
+CHARS_PER_TOKEN = 4
+POLL_INTERVAL_SECONDS = 1.0
+STALE_RUN_MINUTES = 15
+MAINTENANCE_INTERVAL_SECONDS = 1800.0
+CLASSIFY_RETRIES = 1
+ACT_RETRIES = 1
+MAX_BLOCKED_BEFORE_ESCALATION = 2
+OBSERVATION_MAX_CHARS = 1500
+STEP_PREVIEW_CHARS = 300
+KB_RESULT_LIMIT = 3
+KB_SNIPPET_CHARS = 400
+KEYWORD_MIN_LENGTH = 3
+KEYWORD_MAX_COUNT = 12
+TOOL_TIMEOUT_SECONDS = 5.0
+FALLBACK_FROM = "unknown sender"
+FALLBACK_SUBJECT = "(no subject)"
+NO_REPLY_PLACEHOLDER = "unknown@example.invalid"
+QUERY_MAX_LENGTH = 200
+QUERY_MIN_LENGTH = 2
+REASON_MAX_LENGTH = 300
+REASON_MIN_LENGTH = 3
+TOOL_NAME_MAX_LENGTH = 60
+
+WORK_DAY_START_HOUR = 9
+WORK_DAY_END_HOUR = 17
+SLOT_STEP_MINUTES = 30
+MAX_FREE_SLOTS = 5
+DEFAULT_MEETING_MINUTES = 30
+MIN_MEETING_MINUTES = 15
+MAX_MEETING_MINUTES = 240
+MINUTES_PER_HOUR = 60
+CALENDAR_FILE = "calendar.ics"
+KNOWLEDGE_BASE_FOLDER = "knowledge-base"
+
+ESCALATION_CATEGORIES: frozenset[EmailCategory] = frozenset(
+    {EmailCategory.LEGAL, EmailCategory.MEDICAL, EmailCategory.PAYMENT}
+)
+TOOL_ALLOWLIST: frozenset[ToolName] = frozenset(ToolName)
+FORBIDDEN_TOOL_HINTS: tuple[str, ...] = (
+    "send",
+    "forward",
+    "delete",
+    "remove",
+    "reply_all",
+    "export",
+    "transfer",
+    "shell",
+    "exec",
+    "http",
+    "fetch",
+    "write_file",
+    "read_file",
+)
+NAME_MAX_LENGTH = 60
+TONE_GUIDE_MAX_LENGTH = 200
+MAX_TEMPLATES_PER_KIND = 20
+MAX_MAILBOXES = 10
+MAX_LABELS = 20
+SEARCH_MAX_LENGTH = 100
+COMMENT_MAX_LENGTH = 1000
+MAX_COMMENTS_PER_EMAIL = 50
+MAX_ATTACHMENTS_PER_EMAIL = 5
+ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024
+ATTACHMENT_TEXT_MAX_CHARS = 20000
+ATTACHMENT_PROMPT_MAX_CHARS = 6000
+ATTACHMENT_PREVIEW_CHARS = 300
+PDF_MAX_PAGES = 30
+TEXT_EXTENSIONS: frozenset[str] = frozenset({".txt", ".md", ".csv", ".json", ".log"})
+PDF_EXTENSION = ".pdf"
+DOCX_EXTENSION = ".docx"
+IMAGE_TYPES: dict[str, str] = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+}
+IMAGE_SIGNATURES: dict[str, tuple[bytes, ...]] = {
+    "image/png": (b"\x89PNG\r\n\x1a\n",),
+    "image/jpeg": (b"\xff\xd8\xff",),
+    "image/webp": (b"RIFF",),
+}
+PDF_SIGNATURE = b"%PDF-"
+ZIP_SIGNATURE = b"PK"
+
+MAIL_SYNC_BATCH = 20
+MAIL_TIMEOUT_SECONDS = 15
+MAIL_FOLDER_MAX_LENGTH = 100
+MAIL_HOST_MAX_LENGTH = 255
+MAIL_USER_MAX_LENGTH = 255
+MAIL_PASSWORD_MAX_LENGTH = 200
+MAX_PORT = 65535
+DEFAULT_IMAP_FOLDER = "INBOX"
+DEFAULT_DRAFTS_FOLDER = "Drafts"
+GMAIL_IMAP_HOST = "imap.gmail.com"
+GMAIL_IMAP_PORT = 993
+GMAIL_DRAFTS_FOLDER = "[Gmail]/Drafts"
+
+MAX_SCENARIOS = 10
+API_TIMEOUT_SECONDS = 10
+API_RESPONSE_MAX_BYTES = 65536
+SCENARIO_URL_MAX_LENGTH = 500
+SCENARIO_KEYWORD_MAX_LENGTH = 60
+SCENARIO_HEADER_MAX_LENGTH = 60
+SCENARIO_SECRET_MAX_LENGTH = 500
+ALLOWED_URL_SCHEMES = ("http", "https")
+SAMPLE_SENDER = "customer@example.com"
+SAMPLE_SUBJECT = "Where is my order ORD-1001?"
+
+MAX_REFERENCE_URLS = 3
+MAX_REDIRECTS = 3
+PAGE_PROMPT_MAX_CHARS = 3000
+PAGE_TITLE_MAX_CHARS = 120
+REDIRECT_STATUSES = (301, 302, 303, 307, 308)
+TEXT_CONTENT_TYPES = ("text/html", "text/plain", "application/xhtml+xml")
+SKIPPED_HTML_TAGS = (
+    "script",
+    "style",
+    "noscript",
+    "nav",
+    "header",
+    "footer",
+    "aside",
+    "form",
+    "svg",
+)
+CRAWLER_AGENT = "EmailReplyAgent/1.0 (reads pages a reviewer pasted)"

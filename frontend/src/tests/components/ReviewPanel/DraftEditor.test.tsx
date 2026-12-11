@@ -1,0 +1,60 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+
+import { DraftEditor } from '@components/ReviewPanel/DraftEditor'
+
+import { DRAFT } from '../../helpers/fixtures'
+import { renderWithProviders } from '../../helpers/render'
+
+const setup = (overrides: Partial<Parameters<typeof DraftEditor>[0]> = {}) => {
+  const onApprove = vi.fn().mockResolvedValue(undefined)
+  const onReject = vi.fn().mockResolvedValue(undefined)
+  renderWithProviders(
+    <DraftEditor
+      draft={DRAFT}
+      maxLength={8000}
+      onApprove={onApprove}
+      onReject={onReject}
+      {...overrides}
+    />,
+  )
+  return { onApprove, onReject, field: screen.getByRole('textbox') }
+}
+
+describe('DraftEditor', () => {
+  it('approves the untouched draft without sending a body', async () => {
+    const { onApprove } = setup()
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    await waitFor(() => expect(onApprove).toHaveBeenCalledWith(null))
+  })
+
+  it('approves with the edited text and says so on the button', async () => {
+    const { onApprove, field } = setup()
+    fireEvent.change(field, { target: { value: 'Your order is on its way.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Approve with my edits' }))
+    await waitFor(() => expect(onApprove).toHaveBeenCalledWith('Your order is on its way.'))
+  })
+
+  it('restores the original text', () => {
+    const { field } = setup()
+    fireEvent.change(field, { target: { value: 'changed' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Restore the original' }))
+    expect(field).toHaveValue(DRAFT.body)
+  })
+
+  it('cannot approve an empty draft', () => {
+    const { field } = setup()
+    fireEvent.change(field, { target: { value: '   ' } })
+    expect(screen.getByRole('button', { name: 'Approve with my edits' })).toBeDisabled()
+  })
+
+  it('rejects the draft and blocks a double click', async () => {
+    let finish: () => void = () => undefined
+    const onReject = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    setup({ onReject })
+    const reject = screen.getByRole('button', { name: 'Reject' })
+    fireEvent.click(reject)
+    fireEvent.click(reject)
+    expect(onReject).toHaveBeenCalledTimes(1)
+    finish()
+  })
+})

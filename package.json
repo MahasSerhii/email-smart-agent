@@ -1,0 +1,20 @@
+{
+  "name": "email-reply-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Email reply agent: classifies an email, calls allowlisted tools and prepares a draft for human review. Nothing is sent without a person.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "install:all": "make -C backend install",
+    "verify:be": "make -C backend verify",
+    "verify:fe": "npm --prefix frontend run verify",
+    "verify": "npm run verify:be && npm run verify:fe",
+    "env:use": "node backend/scripts/use-env.mjs",
+    "generate:types": "make -C backend openapi",
+    "check:fe": "cd frontend && node ../../../code-review/check.mjs --profile=fe --src=./src --exclude=generated/",
+    "check:be": "cd backend && node ../../../code-review/check.mjs --profile=py --src=."
+  }
+}

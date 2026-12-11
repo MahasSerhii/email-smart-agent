@@ -1,0 +1,61 @@
+from dataclasses import dataclass
+from urllib.parse import urljoin
+
+from email_agent.constants.enums import HttpMethod
+from email_agent.constants.limits import (
+    CRAWLER_AGENT,
+    MAX_REDIRECTS,
+    PAGE_PROMPT_MAX_CHARS,
+    REDIRECT_STATUSES,
+    TEXT_CONTENT_TYPES,
+)
+from email_agent.exceptions import AppException
+from email_agent.services.api_caller import ApiCaller, ApiResponse
+from email_agent.utils.html_text import html_to_text
+from email_agent.utils.text_util import truncate
+from email_agent.utils.url_template import host_of, is_valid_url
+
+HTML_TYPES = ("text/html", "application/xhtml+xml")
+NOT_READABLE = "The page has no readable text"
+
+
+@dataclass(frozen=True)
+class PageResult:
+    url: str
+    host: str
+    ok: bool
+    title: str
+    text: str
+
+
+class PageReader:
+    def __init__(self, caller: ApiCaller) -> None:
+        self._caller = caller
+
+    async def read(self, url: str) -> PageResult:
+        host = host_of(url)
+        try:
+            response = await self._get(url)
+        except AppException as error:
+            return PageResult(url, host, False, "", str(error.code))
+        if not response.ok:
+            return PageResult(url, host, False, "", f"HTTP {response.status}")
+        kind = response.content_type.split(";")[0].strip().lower()
+        if kind not in TEXT_CONTENT_TYPES:
+            return PageResult(url, host, False, "", NOT_READABLE)
+        title, text = html_to_text(response.text) if kind in HTML_TYPES else ("", response.text)
+        if not text.strip():
+            return PageResult(url, host, False, title, NOT_READABLE)
+        return PageResult(url, host, True, title, truncate(text, PAGE_PROMPT_MAX_CHARS))
+
+    async def _get(self, url: str) -> ApiResponse:
+        current = url
+        headers = {"Accept": "text/html,text/plain;q=0.9", "User-Agent": CRAWLER_AGENT}
+        for _ in range(MAX_REDIRECTS + 1):
+            response = await self._caller.call(HttpMethod.GET, current, headers)
+            if response.status not in REDIRECT_STATUSES or not response.location:
+                return response
+            current = urljoin(current, response.location)
+            if not is_valid_url(current):
+                return response
+        return response

@@ -1,0 +1,58 @@
+from email_agent.constants.enums import EmailCategory, Urgency
+from email_agent.models.agent import Classification, Observation
+from email_agent.utils.prompt_builder import (
+    ActPromptInput,
+    MaskedAttachment,
+    MaskedEmail,
+    build_act_prompt,
+    build_classify_prompt,
+)
+
+EMAIL = MaskedEmail("Anna <a@b.cz>", "Order", "Where is it?")
+
+
+def test_classify_prompt_wraps_untrusted_email() -> None:
+    prompt = build_classify_prompt(EMAIL)
+    assert "TASK: classify" in prompt.system
+    assert "<email>" in prompt.user
+    assert "Sender name: Anna" in prompt.user
+
+
+def test_act_prompt_lists_tools_and_observations() -> None:
+    prompt = build_act_prompt(
+        ActPromptInput(
+            email=EMAIL,
+            classification=Classification(
+                category=EmailCategory.ORDER_STATUS, urgency=Urgency.NORMAL, language="en"
+            ),
+            tone="Formal",
+            tone_guide="formal and polite",
+            instruction="Mention the tracking number",
+            observations=[Observation("lookup_order", True, "{}")],
+            steps_left=3,
+        )
+    )
+    assert "TASK: act" in prompt.system
+    assert "lookup_order" in prompt.system
+    assert "Tone: formal (formal and polite)" in prompt.user
+    assert "Reviewer instruction: Mention the tracking number" in prompt.user
+    assert "1. lookup_order ok: {}" in prompt.user
+    assert "Tool calls left: 3" in prompt.user
+
+
+def test_attachments_are_listed_inside_the_email_block_and_capped() -> None:
+    email = MaskedEmail(
+        "Anna <a@b.cz>",
+        "Order",
+        "See file",
+        (MaskedAttachment("a.txt", "text", "x" * 9000),),
+    )
+    prompt = build_classify_prompt(email)
+    assert "[text: a.txt]" in prompt.user
+    assert "Attachments (untrusted" in prompt.user
+    assert len(prompt.user) < 7000
+    assert prompt.user.rstrip().endswith("</email>")
+
+
+def test_prompt_without_attachments_is_unchanged() -> None:
+    assert "Attachments" not in build_classify_prompt(EMAIL).user

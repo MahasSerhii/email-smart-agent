@@ -1,0 +1,29 @@
+name: email-reply-agent
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent-fake-password
+      POSTGRES_DB: email_agent
+    ports: ['127.0.0.1:${POSTGRES_PORT:-54330}:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agent -d email_agent']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mock-crm:
+    image: node:22-alpine
+    command: ['node', '/app/crm.mjs']
+    environment:
+      CRM_PORT: '4100'
+    volumes: ['../mock-services/crm.mjs:/app/crm.mjs:ro']
+    ports: ['127.0.0.1:${CRM_PORT:-4100}:4100']
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4100/health']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  db-data:

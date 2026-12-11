@@ -1,0 +1,227 @@
+CREATE TABLE IF NOT EXISTS emails (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  source text NOT NULL,
+  from_address text NOT NULL,
+  subject text NOT NULL,
+  body text NOT NULL,
+  message_id text,
+  language text,
+  category text,
+  urgency text,
+  injection_suspected boolean NOT NULL DEFAULT false,
+  received_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS emails_owner_idx ON emails (owner_id, received_at DESC);
+
+CREATE TABLE IF NOT EXISTS agent_runs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email_id uuid NOT NULL REFERENCES emails(id) ON DELETE CASCADE,
+  status text NOT NULL,
+  tone text NOT NULL,
+  instruction text,
+  total_tokens integer NOT NULL DEFAULT 0,
+  cost_usd double precision NOT NULL DEFAULT 0,
+  error text,
+  started_at timestamptz,
+  finished_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agent_runs_email_idx ON agent_runs (email_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS agent_runs_queue_idx ON agent_runs (created_at) WHERE status = 'queued';
+
+CREATE TABLE IF NOT EXISTS run_steps (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  run_id uuid NOT NULL REFERENCES agent_runs(id) ON DELETE CASCADE,
+  seq integer NOT NULL,
+  type text NOT NULL,
+  name text NOT NULL,
+  status text NOT NULL,
+  input jsonb NOT NULL DEFAULT '{}',
+  output jsonb NOT NULL DEFAULT '{}',
+  tokens integer NOT NULL DEFAULT 0,
+  duration_ms integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (run_id, seq)
+);
+
+CREATE TABLE IF NOT EXISTS drafts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  run_id uuid NOT NULL REFERENCES agent_runs(id) ON DELETE CASCADE,
+  subject text NOT NULL,
+  body text NOT NULL,
+  original_body text NOT NULL,
+  status text NOT NULL,
+  reject_reason text,
+  reviewed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS drafts_run_idx ON drafts (run_id);
+
+CREATE TABLE IF NOT EXISTS outbox (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  draft_id uuid NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+  owner_id uuid NOT NULL,
+  to_address text NOT NULL,
+  subject text NOT NULL,
+  body text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  sent_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS outbox_owner_idx ON outbox (owner_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  run_id uuid REFERENCES agent_runs(id) ON DELETE CASCADE,
+  actor text NOT NULL,
+  action text NOT NULL,
+  payload jsonb NOT NULL DEFAULT '{}',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS audit_run_idx ON audit_log (run_id, created_at);
+
+CREATE TABLE IF NOT EXISTS kb_articles (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug text NOT NULL UNIQUE,
+  title text NOT NULL,
+  content text NOT NULL,
+  tsv tsvector GENERATED ALWAYS AS (
+    to_tsvector('english', title || ' ' || content)
+  ) STORED
+);
+CREATE INDEX IF NOT EXISTS kb_articles_tsv_idx ON kb_articles USING gin (tsv);
+
+CREATE TABLE IF NOT EXISTS llm_usage (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind text NOT NULL,
+  model text NOT NULL,
+  tokens_in integer NOT NULL,
+  tokens_out integer NOT NULL,
+  cost_usd double precision NOT NULL,
+  latency_ms integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS llm_usage_created_idx ON llm_usage (created_at);
+
+CREATE TABLE IF NOT EXISTS reply_templates (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  kind text NOT NULL,
+  name text NOT NULL,
+  content text NOT NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS reply_templates_owner_idx ON reply_templates (owner_id, kind, created_at);
+
+CREATE TABLE IF NOT EXISTS mailboxes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  name text NOT NULL,
+  default_tone_id uuid REFERENCES reply_templates(id) ON DELETE SET NULL,
+  default_instruction_id uuid REFERENCES reply_templates(id) ON DELETE SET NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS mailboxes_owner_idx ON mailboxes (owner_id, created_at);
+
+CREATE TABLE IF NOT EXISTS seeded_owners (
+  owner_id uuid PRIMARY KEY,
+  seeded_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS is_default boolean NOT NULL DEFAULT false;
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS mailbox_id uuid REFERENCES mailboxes(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS emails_mailbox_idx ON emails (mailbox_id);
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS tone_guide text NOT NULL DEFAULT '';
+
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS trashed_at timestamptz;
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS starred boolean NOT NULL DEFAULT false;
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS spam boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS emails_trash_idx ON emails (owner_id, trashed_at);
+
+CREATE TABLE IF NOT EXISTS labels (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  name text NOT NULL,
+  color text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS labels_owner_idx ON labels (owner_id, created_at);
+
+CREATE TABLE IF NOT EXISTS email_labels (
+  email_id uuid NOT NULL REFERENCES emails(id) ON DELETE CASCADE,
+  label_id uuid NOT NULL REFERENCES labels(id) ON DELETE CASCADE,
+  PRIMARY KEY (email_id, label_id)
+);
+CREATE INDEX IF NOT EXISTS email_labels_label_idx ON email_labels (label_id);
+
+CREATE TABLE IF NOT EXISTS email_comments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email_id uuid NOT NULL REFERENCES emails(id) ON DELETE CASCADE,
+  owner_id uuid NOT NULL,
+  body text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  updated_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS email_comments_email_idx ON email_comments (email_id, created_at);
+
+CREATE TABLE IF NOT EXISTS email_translations (
+  email_id uuid NOT NULL REFERENCES emails(id) ON DELETE CASCADE,
+  language text NOT NULL,
+  subject text NOT NULL,
+  body text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (email_id, language)
+);
+
+CREATE TABLE IF NOT EXISTS attachments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email_id uuid NOT NULL REFERENCES emails(id) ON DELETE CASCADE,
+  owner_id uuid NOT NULL,
+  filename text NOT NULL,
+  content_type text NOT NULL,
+  kind text NOT NULL,
+  size_bytes integer NOT NULL,
+  extracted_text text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS attachments_email_idx ON attachments (email_id, created_at);
+
+CREATE TABLE IF NOT EXISTS mailbox_connections (
+  mailbox_id uuid PRIMARY KEY REFERENCES mailboxes(id) ON DELETE CASCADE,
+  owner_id uuid NOT NULL,
+  provider text NOT NULL,
+  host text NOT NULL,
+  port integer NOT NULL,
+  username text NOT NULL,
+  password_enc text NOT NULL,
+  folder text NOT NULL,
+  drafts_folder text NOT NULL,
+  uid_validity bigint,
+  last_uid bigint NOT NULL DEFAULT 0,
+  last_synced_at timestamptz,
+  last_error text,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS mailbox_connections_owner_idx ON mailbox_connections (owner_id);
+
+CREATE TABLE IF NOT EXISTS api_scenarios (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  name text NOT NULL,
+  kind text NOT NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  url text NOT NULL,
+  auth_header text,
+  auth_secret_enc text,
+  categories text[] NOT NULL DEFAULT '{}',
+  urgencies text[] NOT NULL DEFAULT '{}',
+  languages text[] NOT NULL DEFAULT '{}',
+  mailbox_id uuid REFERENCES mailboxes(id) ON DELETE SET NULL,
+  keyword text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS api_scenarios_owner_idx ON api_scenarios (owner_id, created_at);
+
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS reference_urls text[] NOT NULL DEFAULT '{}';

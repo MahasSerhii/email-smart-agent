@@ -1,0 +1,62 @@
+{
+  "name": "@portfolio/frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf node_modules .next",
+    "predev": "npm install --no-audit --no-fund",
+    "dev": "node ../scripts/supervise.mjs --clean=.next -- next dev --port 3010",
+    "build": "next build",
+    "start": "next start --port 3010",
+    "typecheck": "tsc --noEmit",
+    "generate:types": "openapi-ts",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "verify": "npm ci && npm run lint && npm run typecheck && npm test",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.0.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "geist": "^1.9.2",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.60.0",
+    "tailwind-merge": "^3.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@hey-api/openapi-ts": "^0.99.0",
+    "@next/env": "^15.5.29",
+    "@playwright/test": "^1.65.2",
+    "@storybook/nextjs-vite": "^9.1.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.21.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-storybook": "^9.1.0",
+    "globals": "^15.0.0",
+    "jsdom": "^26.0.0",
+    "prettier": "^3.6.0",
+    "storybook": "^9.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.40.0",
+    "vitest": "^3.2.0"
+  },
+  "overrides": {
+    "esbuild": "0.28.2",
+    "postcss": "^8.5.34",
+    "undici": "^6.29.1"
+  }
+}

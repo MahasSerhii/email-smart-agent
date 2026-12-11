@@ -1,0 +1,82 @@
+[project]
+name = "email-reply-agent-backend"
+version = "0.1.0"
+description = "Email reply agent: classifies an email, calls allowlisted tools and prepares a draft for human review."
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "psycopg[binary,pool]>=3.2",
+  "httpx>=0.27",
+  "openai>=1.54",
+  "python-multipart>=0.0.12",
+  "pypdf>=7.3.1",
+  "python-docx>=1.2.0",
+  "cryptography>=51.0.1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/email_agent"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "ANN", "ANN401", "C90", "PLR2004", "PLR0913", "PLR0912", "PLR0915", "SIM", "RET", "T20", "ERA", "TID", "PL", "RUF", "S", "A"]
+ignore = ["S101", "S608", "PLR0913", "PLR0917", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/email_agent/models/agent.py" = ["N815"]
+"src/email_agent/services/crm_client.py" = ["N815"]
+"src/email_agent/exceptions.py" = ["N818"]
+"src/email_agent/api/errors.py" = ["S101"]
+"tests/**" = ["S603", "S607", "RUF001", "PLR2004", "S105", "S106", "ANN", "PLR0913"]
+"src/email_agent/providers/fake_replies.py" = ["RUF001"]
+"src/email_agent/providers/fake_detect.py" = ["RUF001"]
+"src/email_agent/utils/injection_detector.py" = ["RUF001"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Any is not allowed in the backend, use a precise type"
+"typing.cast".msg = "Avoid cast, narrow the type instead"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 6
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+mypy_path = "src"
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+disallow_any_generics = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
