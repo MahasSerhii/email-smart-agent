@@ -4,7 +4,7 @@ import { CLICKABLE, DISABLED_STATE, FOCUS_RING } from '../styles/focus.styles'
 import { ButtonSize, ButtonVariant } from './Button.types'
 
 const BUTTON_BASE = [
-  'inline-flex items-center justify-center gap-2',
+  'inline-flex shrink-0 items-center justify-center gap-2',
   'rounded-full font-semibold transition-colors',
   CLICKABLE,
   ...FOCUS_RING,

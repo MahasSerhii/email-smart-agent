@@ -1,9 +1,11 @@
 import { SESSION_HEADER } from '@constants/api.constants'
-import { EmailSort, EmailView, SortOrder } from '@constants/api.enums'
+import { EmailSort, EmailStatus, EmailView, SortOrder } from '@constants/api.enums'
 import {
+  DEFAULT_EMAIL_QUERY,
   createEmail,
   deleteEmail,
   emptyTrash,
+  forwardEmail,
   restoreEmail,
   rerunEmail,
   toQueryString,
@@ -12,6 +14,7 @@ import {
   uploadEmail,
 } from '@requests/emails.requests'
 import { approveDraft, rejectDraft } from '@requests/drafts.requests'
+import { DEFAULT_FILTERS } from '@utils/email-filters'
 
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e'
 
@@ -100,6 +103,8 @@ describe('email actions', () => {
       search: '  refund ',
       sort: EmailSort.Urgency,
       order: SortOrder.Asc,
+      status: EmailStatus.Approved,
+      filters: DEFAULT_FILTERS,
     }
     const params = new URLSearchParams(toQueryString(query))
     expect(Object.fromEntries(params)).toEqual({
@@ -108,7 +113,17 @@ describe('email actions', () => {
       order: 'asc',
       mailboxId: 'box-1',
       q: 'refund',
+      status: 'approved',
     })
+  })
+
+  it('adds the advanced filters to the list query', () => {
+    const query = {
+      ...DEFAULT_EMAIL_QUERY,
+      filters: { ...DEFAULT_FILTERS, sender: 'ann', hasAttachment: true },
+    }
+    const params = Object.fromEntries(new URLSearchParams(toQueryString(query)))
+    expect(params).toMatchObject({ from: 'ann', hasAttachment: 'true' })
   })
 
   it.each([
@@ -148,5 +163,31 @@ describe('draft requests', () => {
     const fetchMock = stubFetch(jsonResponse(review))
     await rejectDraft('d', null)
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ reason: null })
+  })
+})
+
+describe('forwardEmail', () => {
+  it('posts the address and note to the forward route', async () => {
+    const fetchMock = stubFetch(
+      jsonResponse({
+        id: ID,
+        toAddress: 'boss@example.com',
+        subject: 'Fwd: x',
+        body: 'x',
+        createdAt: '2026-12-13T10:00:00Z',
+        sendAt: null,
+        sentAt: null,
+        status: 'saved',
+        origin: 'manual',
+      }),
+    )
+    const item = await forwardEmail('a', {
+      toAddress: 'boss@example.com',
+      subject: 'Fwd: x',
+      body: 'x',
+    })
+    expect(item.toAddress).toBe('boss@example.com')
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/api/emails/a/forward')
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST')
   })
 })

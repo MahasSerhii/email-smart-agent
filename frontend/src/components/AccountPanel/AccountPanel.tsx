@@ -1,27 +1,18 @@
 'use client'
 
-import { useCallback } from 'react'
-
-import { Badge, BadgeVariant, Button, ButtonVariant, Show, STACK } from '@design-system'
-import { ACTION_ROW } from '@design-system/styles/email.styles'
+import { Badge, BadgeVariant, Show, STACK } from '@design-system'
 import { MANAGER_LIST, MANAGER_ROW } from '@design-system/styles/manage.styles'
 import { TEXT_MUTED } from '@design-system/styles/text.styles'
 
-import { ErrorNotice } from '@components/ErrorNotice/ErrorNotice'
+import { ResetAppSection } from '@components/ResetAppSection/ResetAppSection'
 import { useI18n } from '@contexts/I18nContext'
 import type { MailboxView } from '@generated/openapi'
-import { useConnection } from '@hooks/useConnection'
 import { formatDateTime } from '@utils/email-format'
 
-type AccountRowProps = {
-  mailbox: MailboxView
-  onChanged: () => Promise<void>
-}
+type AccountRowProps = { mailbox: MailboxView }
 
-const AccountRow = ({ mailbox, onChanged }: AccountRowProps) => {
+const AccountRow = ({ mailbox }: AccountRowProps) => {
   const { t, locale } = useI18n()
-  const { test, tested, error } = useConnection(mailbox.id, onChanged)
-  const runTest = useCallback(() => test.run(), [test])
   const info = mailbox.connection
   if (!info) return null
   return (
@@ -47,27 +38,13 @@ const AccountRow = ({ mailbox, onChanged }: AccountRowProps) => {
           </p>
         )}
       </Show>
-      <Show when={tested}>
-        <p role="status" className={TEXT_MUTED}>
-          {t('account.testOk')}
-        </p>
-      </Show>
-      <ErrorNotice error={error} />
-      <div className={ACTION_ROW}>
-        <Button variant={ButtonVariant.Outline} loading={test.isPending} onClick={runTest}>
-          {t('account.test')}
-        </Button>
-      </div>
     </li>
   )
 }
 
-export type AccountPanelProps = {
-  mailboxes: MailboxView[]
-  onChanged: () => Promise<void>
-}
+export type AccountPanelProps = { mailboxes: MailboxView[] }
 
-export const AccountPanel = ({ mailboxes, onChanged }: AccountPanelProps) => {
+export const AccountPanel = ({ mailboxes }: AccountPanelProps) => {
   const { t } = useI18n()
   const connected = mailboxes.filter((mailbox) => mailbox.connection)
   return (
@@ -76,10 +53,11 @@ export const AccountPanel = ({ mailboxes, onChanged }: AccountPanelProps) => {
       <Show when={connected.length > 0} fallback={<p role="status">{t('account.none')}</p>}>
         <ul className={MANAGER_LIST}>
           {connected.map((mailbox) => (
-            <AccountRow key={mailbox.id} mailbox={mailbox} onChanged={onChanged} />
+            <AccountRow key={mailbox.id} mailbox={mailbox} />
           ))}
         </ul>
       </Show>
+      <ResetAppSection />
     </div>
   )
 }

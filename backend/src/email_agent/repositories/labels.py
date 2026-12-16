@@ -5,7 +5,7 @@ from email_agent.database import Database
 from email_agent.models.domain import LabelRow
 from email_agent.models.usage import TotalRow
 
-COLUMNS = "id, owner_id, name, color"
+COLUMNS = "id, owner_id, name, color, show_in_sidebar, show_in_list"
 
 
 class LabelsRepository:
@@ -40,11 +40,19 @@ class LabelsRepository:
         )
         return int(row.total) if row else 0
 
-    async def insert(self, owner_id: UUID, name: str, color: LabelColor) -> LabelRow:
+    async def insert(
+        self,
+        owner_id: UUID,
+        name: str,
+        color: LabelColor,
+        show_in_sidebar: bool = True,
+        show_in_list: bool = True,
+    ) -> LabelRow:
         row = await self._db.fetch_one(
             LabelRow,
-            f"INSERT INTO labels (owner_id, name, color) VALUES (%s, %s, %s) RETURNING {COLUMNS}",
-            (owner_id, name, color),
+            f"""INSERT INTO labels (owner_id, name, color, show_in_sidebar, show_in_list)
+                VALUES (%s, %s, %s, %s, %s) RETURNING {COLUMNS}""",
+            (owner_id, name, color, show_in_sidebar, show_in_list),
         )
         if row is None:
             message = "Label insert returned no row"
@@ -52,13 +60,21 @@ class LabelsRepository:
         return row
 
     async def update(
-        self, label_id: UUID, owner_id: UUID, name: str, color: LabelColor
+        self,
+        label_id: UUID,
+        owner_id: UUID,
+        name: str,
+        color: LabelColor,
+        show_in_sidebar: bool,
+        show_in_list: bool,
     ) -> LabelRow | None:
         return await self._db.fetch_one(
             LabelRow,
-            f"""UPDATE labels SET name = %s, color = %s WHERE id = %s AND owner_id = %s
+            f"""UPDATE labels
+                SET name = %s, color = %s, show_in_sidebar = %s, show_in_list = %s
+                WHERE id = %s AND owner_id = %s
                 RETURNING {COLUMNS}""",
-            (name, color, label_id, owner_id),
+            (name, color, show_in_sidebar, show_in_list, label_id, owner_id),
         )
 
     async def delete(self, label_id: UUID, owner_id: UUID) -> bool:

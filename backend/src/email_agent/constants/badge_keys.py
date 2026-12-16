@@ -1,0 +1,28 @@
+from enum import StrEnum
+
+
+class BadgeKey(StrEnum):
+    CATEGORY_ORDER_STATUS = "category_order_status"
+    CATEGORY_SCHEDULING = "category_scheduling"
+    CATEGORY_PRODUCT_QUESTION = "category_product_question"
+    CATEGORY_COMPLAINT = "category_complaint"
+    CATEGORY_LEGAL = "category_legal"
+    CATEGORY_PAYMENT = "category_payment"
+    CATEGORY_OTHER = "category_other"
+    URGENCY_LOW = "urgency_low"
+    URGENCY_NORMAL = "urgency_normal"
+    URGENCY_HIGH = "urgency_high"
+    RUN_QUEUED = "run_queued"
+    RUN_RUNNING = "run_running"
+    RUN_COMPLETED = "run_completed"
+    RUN_ESCALATED = "run_escalated"
+    RUN_FAILED = "run_failed"
+    DRAFT_PENDING = "draft_pending"
+    DRAFT_APPROVED = "draft_approved"
+    DRAFT_EDITED = "draft_edited"
+    DRAFT_REJECTED = "draft_rejected"
+    THREAD_OPEN = "thread_open"
+    THREAD_PENDING = "thread_pending"
+    THREAD_CLOSED = "thread_closed"
+    LANGUAGE = "language"
+    INJECTION = "injection"

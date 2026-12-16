@@ -31,7 +31,7 @@ export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> &
   FieldVariantProps & { ref?: Ref<HTMLTextAreaElement> }
 
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> &
-  FieldVariantProps & { ref?: Ref<HTMLSelectElement> }
+  FieldVariantProps & { ref?: Ref<HTMLSelectElement>; wrapperClassName?: string }
 
 export const Input = ({ invalid, className, ...rest }: InputProps) => (
   <input
@@ -49,8 +49,8 @@ export const Textarea = ({ invalid, bare, className, ...rest }: TextareaProps) =
   />
 )
 
-export const Select = ({ invalid, className, ...rest }: SelectProps) => (
-  <div className={SELECT_WRAPPER}>
+export const Select = ({ invalid, className, wrapperClassName, ...rest }: SelectProps) => (
+  <div className={cn(SELECT_WRAPPER, wrapperClassName)}>
     <select
       {...rest}
       aria-invalid={Boolean(invalid)}

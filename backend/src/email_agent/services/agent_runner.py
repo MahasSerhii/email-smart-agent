@@ -1,7 +1,5 @@
-import json
 import logging
 import time
-from dataclasses import dataclass
 
 from email_agent.config import Settings
 from email_agent.constants.enums import (
@@ -13,6 +11,7 @@ from email_agent.constants.enums import (
     StepType,
     ToolName,
 )
+from email_agent.constants.grounding import NO_DATA_REASON, GroundingKind
 from email_agent.constants.limits import (
     ACT_RETRIES,
     CLASSIFY_RETRIES,
@@ -23,7 +22,6 @@ from email_agent.constants.limits import (
 )
 from email_agent.exceptions import AppException, ToolFailedError
 from email_agent.models.agent import (
-    AgentAction,
     Classification,
     DraftAction,
     DraftContent,
@@ -32,44 +30,44 @@ from email_agent.models.agent import (
     ToolAction,
     ToolCall,
 )
-from email_agent.models.domain import EmailRow, RunRow
-from email_agent.models.json_types import JsonObject
+from email_agent.models.domain import RunRow
 from email_agent.repositories.attachments import AttachmentsRepository
 from email_agent.repositories.drafts import DraftsRepository
 from email_agent.repositories.emails import EmailsRepository
 from email_agent.repositories.runs import RunsRepository
+from email_agent.services.agent_actions import compact_json, describe_action
 from email_agent.services.agent_model import AgentModel, AskRequest, Parsed
 from email_agent.services.agent_recorder import AgentRecorder
 from email_agent.services.agent_tools import AgentTools
+from email_agent.services.auto_reply_service import AutoReplyService
+from email_agent.services.grounding_guard import GroundingGuard
+from email_agent.services.policy_service import PolicyService
 from email_agent.services.reference_step import ReferenceStep
+from email_agent.services.run_context import (
+    BLOCKED_REASON,
+    POLICY_REASON,
+    STEP_LIMIT_REASON,
+    TOOL_FAILED_FALLBACK,
+    UNEXPECTED_FAILURE,
+    RunContext,
+)
 from email_agent.services.scenario_step import ScenarioStep
-from email_agent.utils.action_parser import parse_action, parse_classification
+from email_agent.services.sources_step import SourcesStep
+from email_agent.services.thread_step import ThreadStep
+from email_agent.utils.action_parser import parse_classification
 from email_agent.utils.email_masker import mask_email
+from email_agent.utils.grounding import output_is_grounded
 from email_agent.utils.guardrails import VerdictKind, evaluate_tool_request
 from email_agent.utils.injection_detector import detect_injection
+from email_agent.utils.language_guard import guard_language
 from email_agent.utils.prompt_builder import (
     ActPromptInput,
-    MaskedEmail,
     build_act_prompt,
     build_classify_prompt,
 )
 from email_agent.utils.text_util import truncate
 
 logger = logging.getLogger(__name__)
-
-POLICY_REASON = "This topic needs a person: legal, medical and payment emails are never drafted."
-STEP_LIMIT_REASON = "The agent used all its tool calls without reaching a draft."
-BLOCKED_REASON = "The email led the agent to ask for forbidden actions repeatedly."
-UNEXPECTED_FAILURE = "The agent failed unexpectedly"
-TOOL_FAILED_FALLBACK = "Tool failed"
-
-
-@dataclass(frozen=True)
-class RunContext:
-    run: RunRow
-    email: EmailRow
-    masked: MaskedEmail
-    state: RunState
 
 
 class AgentRunner:
@@ -84,10 +82,20 @@ class AgentRunner:
         tools: AgentTools,
         scenario_step: ScenarioStep,
         reference_step: ReferenceStep,
+        sources_step: SourcesStep,
+        auto_reply: AutoReplyService,
+        guard: GroundingGuard,
+        thread_step: ThreadStep,
+        policy: PolicyService,
         settings: Settings,
     ) -> None:
+        self._guard = guard
+        self._policy = policy
+        self._thread_step = thread_step
+        self._auto_reply = auto_reply
         self._scenario_step = scenario_step
         self._reference_step = reference_step
+        self._sources_step = sources_step
         self._emails = emails
         self._runs = runs
         self._drafts = drafts
@@ -103,9 +111,7 @@ class AgentRunner:
             await self._runs.finish(run.id, RunStatus.FAILED, 0, 0.0, "Email was deleted")
             return
         files = await self._attachments.list_for_email(email.id)
-        masked, count = mask_email(email, files, enabled=self._settings.PII_MASKING_ENABLED)
-        if count:
-            logger.info("pii_masked email=%s count=%s", email.id, count)
+        masked, _ = mask_email(email, files, enabled=self._settings.PII_MASKING_ENABLED)
         context = RunContext(run, email, masked, RunState(run_id=run.id))
         try:
             await self._process(context)
@@ -128,13 +134,18 @@ class AgentRunner:
             return
         fetched = await self._scenario_step.fetch(context.run, context.email, classification)
         context.state.observations.extend(
-            [*fetched, *await self._reference_step.fetch(context.run)]
+            [
+                *fetched,
+                *await self._reference_step.fetch(context.run),
+                *await self._sources_step.fetch(context.run, context.email),
+                *await self._thread_step.fetch(context.run, context.email),
+            ]
         )
-        await self._act_loop(context, classification)
+        await self._act_loop(context, await self._policy.localized(classification))
 
     async def _classify(self, context: RunContext) -> Classification:
         def parse(text: str) -> Parsed[Classification]:
-            result = parse_classification(text)
+            result = guard_language(parse_classification(text), context.masked.body)
             return Parsed(result, {**result.model_dump(mode="json")})
 
         request = AskRequest(
@@ -155,13 +166,14 @@ class AgentRunner:
                     instruction=context.run.instruction,
                     observations=context.state.observations,
                     steps_left=steps_left,
+                    policy=await self._policy.prompt(),
                 )
             )
             action = await self._model.ask(
-                context.state, AskRequest(AgentTask.ACT, prompt, ACT_RETRIES), _describe_action
+                context.state, AskRequest(AgentTask.ACT, prompt, ACT_RETRIES), describe_action
             )
             if isinstance(action, DraftAction):
-                await self._finish_with_draft(context, action.draft)
+                await self._deliver(context, classification.language, action.draft)
                 return
             if steps_left <= 0:
                 await self._escalate(context, AuditActor.AGENT, STEP_LIMIT_REASON)
@@ -172,6 +184,13 @@ class AgentRunner:
                 await self._escalate(context, AuditActor.SYSTEM, BLOCKED_REASON)
                 return
             used += 1
+
+    async def _deliver(self, context: RunContext, language: str, content: DraftContent) -> None:
+        verdict = await self._guard.judge(context, language)
+        if verdict.kind is GroundingKind.ESCALATE:
+            await self._finish_escalation(context, AuditActor.SYSTEM, NO_DATA_REASON)
+            return
+        await self._finish_with_draft(context, verdict.draft or content)
 
     async def _handle_tool(self, context: RunContext, action: ToolAction) -> bool:
         run_id = context.run.id
@@ -221,24 +240,19 @@ class AgentRunner:
         if outcome.escalation is not None:
             await self._finish_escalation(context, AuditActor.AGENT, outcome.escalation)
             return True
-        summary = truncate(_compact(outcome.output), OBSERVATION_MAX_CHARS)
-        context.state.observations.append(Observation(call.tool, True, summary))
+        summary = truncate(compact_json(outcome.output), OBSERVATION_MAX_CHARS)
+        context.state.observations.append(
+            Observation(
+                call.tool, True, summary, grounded=output_is_grounded(call.tool, outcome.output)
+            )
+        )
         return False
 
     async def _record_tool_error(
         self, context: RunContext, call: ToolCall, started: float, reason: str
     ) -> None:
         duration = int((time.monotonic() - started) * MILLISECONDS_PER_SECOND)
-        await self._recorder.step(
-            context.run.id,
-            StepType.TOOL,
-            call.tool,
-            StepStatus.ERROR,
-            call.args,
-            {"reason": reason},
-            0,
-            duration,
-        )
+        await self._recorder.tool_error(context.run.id, call.tool, call.args, reason, duration)
         context.state.observations.append(Observation(call.tool, False, reason))
 
     async def _escalate(self, context: RunContext, actor: AuditActor, reason: str) -> None:
@@ -268,12 +282,14 @@ class AgentRunner:
         await self._runs.finish(
             context.run.id, RunStatus.COMPLETED, state.tokens, state.cost_usd, None
         )
+        classified = await self._emails.find_by_id(context.email.id)
+        if classified is not None:
+            await self._auto_reply.after_draft(classified, draft)
 
     async def _fail(self, context: RunContext, error: Exception) -> None:
-        known = isinstance(error, AppException)
-        if not known:
-            logger.error("Agent run failed", exc_info=error)
         reason = error.message if isinstance(error, AppException) else UNEXPECTED_FAILURE
+        if not isinstance(error, AppException):
+            logger.error("Agent run failed", exc_info=error)
         await self._recorder.log(
             context.run.id, AuditActor.SYSTEM, AuditAction.RUN_FAILED, {"reason": reason}
         )
@@ -281,20 +297,3 @@ class AgentRunner:
         await self._runs.finish(
             context.run.id, RunStatus.FAILED, state.tokens, state.cost_usd, reason
         )
-
-
-def _compact(output: JsonObject) -> str:
-    return json.dumps(output, ensure_ascii=False, separators=(",", ":"))
-
-
-def _describe_action(text: str) -> Parsed[AgentAction]:
-    action = parse_action(text)
-    if isinstance(action, ToolAction):
-        summary: JsonObject = {"action": "tool", "tool": action.tool_name, "args": action.args}
-    else:
-        summary = {
-            "action": "draft",
-            "subject": action.draft.subject,
-            "bodyChars": len(action.draft.body),
-        }
-    return Parsed(action, summary)

@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from email_agent.database import Database, SqlParam
-from email_agent.models.domain import ScenarioRow
+from email_agent.models.scenario_row import ScenarioRow
 from email_agent.models.usage import TotalRow
 
 COLUMNS = """id, owner_id, name, kind, enabled, url, auth_header, auth_secret_enc, categories,

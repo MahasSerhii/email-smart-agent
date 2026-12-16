@@ -1,15 +1,22 @@
 from uuid import UUID
 
-from email_agent.constants.enums import EmailSort, EmailSource, EmailView, SortOrder
+from email_agent.constants.enums import (
+    EmailSource,
+    EmailStatus,
+    EmailView,
+    ThreadStatus,
+)
+from email_agent.constants.sorting import EmailSort, SortOrder
 from email_agent.database import Database
 from email_agent.models.agent import Classification
 from email_agent.models.domain import EmailRow, ParsedEmail
 from email_agent.models.email_query import EmailQuery
 from email_agent.models.usage import TotalRow
+from email_agent.repositories.email_filters import FILTER_SQL, filter_params, like_pattern
 
 EMAIL_COLUMNS = """e.id, e.owner_id, e.source, e.from_address AS sender, e.subject, e.body,
     e.language, e.category, e.urgency, e.injection_suspected, e.mailbox_id, e.starred, e.spam,
-    e.trashed_at, e.received_at,
+    e.thread_status, e.status_override, e.trashed_at, e.received_at,
     ARRAY(SELECT el.label_id FROM email_labels el WHERE el.email_id = e.id) AS label_ids,
     (SELECT COUNT(*)::int FROM email_comments c WHERE c.email_id = e.id) AS comment_count,
     (SELECT COUNT(*)::int FROM attachments a WHERE a.email_id = e.id) AS attachment_count"""
@@ -22,6 +29,19 @@ SORT_SQL: dict[EmailSort, str] = {
     EmailSort.CATEGORY: "e.category",
     EmailSort.SENDER: "lower(e.from_address)",
     EmailSort.SUBJECT: "lower(e.subject)",
+    EmailSort.STATUS: """COALESCE(e.status_override, CASE
+        WHEN d.status = 'pending' THEN 'awaiting_review'
+        WHEN d.status IN ('approved', 'edited') THEN 'approved'
+        WHEN d.status = 'rejected' THEN 'rejected'
+        WHEN r.status = 'escalated' THEN 'escalated'
+        WHEN r.status IN ('queued', 'running') THEN 'processing'
+        WHEN r.status = 'failed' THEN 'failed' END)""",
+    EmailSort.LABEL: (
+        "(SELECT min(lower(l.name)) FROM email_labels el"
+        " JOIN labels l ON l.id = el.label_id WHERE el.email_id = e.id)"
+    ),
+    EmailSort.STARRED: "e.starred",
+    EmailSort.ATTACHMENTS: "(SELECT COUNT(*) FROM attachments a WHERE a.email_id = e.id)",
 }
 ORDER_SQL: dict[SortOrder, str] = {SortOrder.ASC: "ASC", SortOrder.DESC: "DESC"}
 VIEW_SQL: dict[EmailView, str] = {
@@ -31,12 +51,18 @@ VIEW_SQL: dict[EmailView, str] = {
     EmailView.SPAM: "e.trashed_at IS NULL AND e.spam",
     EmailView.TRASH: "e.trashed_at IS NOT NULL",
 }
-LIKE_ESCAPES = str.maketrans({"\\": "\\\\", "%": "\\%", "_": "\\_"})
-
-
-def like_pattern(search: str | None) -> str | None:
-    text = (search or "").strip()
-    return f"%{text.translate(LIKE_ESCAPES)}%" if text else None
+STATUS_CONDITIONS: dict[EmailStatus, str] = {
+    EmailStatus.AWAITING_REVIEW: "d.status = 'pending'",
+    EmailStatus.APPROVED: "d.status IN ('approved', 'edited')",
+    EmailStatus.REJECTED: "d.status = 'rejected'",
+    EmailStatus.ESCALATED: "r.status = 'escalated'",
+    EmailStatus.PROCESSING: "r.status IN ('queued', 'running')",
+    EmailStatus.FAILED: "r.status = 'failed'",
+}
+STATUS_SQL: dict[EmailStatus | None, str] = {None: "TRUE"} | {
+    status: f"(e.status_override = '{status.value}' OR (e.status_override IS NULL AND {sql}))"
+    for status, sql in STATUS_CONDITIONS.items()
+}
 
 
 class EmailsRepository:
@@ -95,12 +121,12 @@ class EmailsRepository:
                 LEFT JOIN LATERAL (
                   SELECT status FROM drafts WHERE run_id = r.id ORDER BY created_at DESC LIMIT 1
                 ) d ON true
-                WHERE e.owner_id = %s AND {VIEW_SQL[query.view]}
+                WHERE e.owner_id = %s AND {VIEW_SQL[query.view]} AND {STATUS_SQL[query.status]}
                   AND (%s::uuid IS NULL OR e.mailbox_id = %s::uuid)
                   AND (%s::uuid IS NULL OR EXISTS (
                     SELECT 1 FROM email_labels x WHERE x.email_id = e.id AND x.label_id = %s::uuid))
                   AND (%s::text IS NULL OR e.subject ILIKE %s::text OR e.from_address ILIKE %s::text
-                       OR e.body ILIKE %s::text)
+                       OR e.body ILIKE %s::text){FILTER_SQL}
                 ORDER BY {order}, e.received_at DESC, e.id
                 LIMIT %s""",
             (
@@ -113,6 +139,7 @@ class EmailsRepository:
                 pattern,
                 pattern,
                 pattern,
+                *filter_params(query.filters),
                 limit,
             ),
         )
@@ -179,9 +206,33 @@ class EmailsRepository:
         )
         return changed > 0
 
+    async def set_thread_status(
+        self, email_id: UUID, owner_id: UUID, thread_status: ThreadStatus
+    ) -> bool:
+        changed = await self._db.execute(
+            "UPDATE emails SET thread_status = %s WHERE id = %s AND owner_id = %s",
+            (thread_status, email_id, owner_id),
+        )
+        return changed > 0
+
+    async def set_status_override(
+        self, email_id: UUID, owner_id: UUID, status: EmailStatus
+    ) -> bool:
+        changed = await self._db.execute(
+            "UPDATE emails SET status_override = %s WHERE id = %s AND owner_id = %s",
+            (status, email_id, owner_id),
+        )
+        return changed > 0
+
     async def delete_trashed(self, owner_id: UUID) -> int:
         return await self._db.execute(
             "DELETE FROM emails WHERE owner_id = %s AND trashed_at IS NOT NULL", (owner_id,)
+        )
+
+    async def add_label(self, email_id: UUID, label_id: UUID) -> None:
+        await self._db.execute(
+            "INSERT INTO email_labels (email_id, label_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+            (email_id, label_id),
         )
 
     async def replace_labels(self, email_id: UUID, label_ids: list[UUID]) -> None:

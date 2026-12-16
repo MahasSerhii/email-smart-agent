@@ -1,16 +1,6 @@
-from uuid import UUID
-
-from email_agent.api.schemas.base import ApiModel, UtcDatetime
+from email_agent.api.schemas.base import ApiModel
 from email_agent.api.schemas.email import DraftView
-
-
-class OutboxItem(ApiModel):
-    id: UUID
-    to_address: str
-    subject: str
-    body: str
-    created_at: UtcDatetime
-    sent_at: UtcDatetime | None
+from email_agent.api.schemas.outbox_item import OutboxItem
 
 
 class OutboxList(ApiModel):

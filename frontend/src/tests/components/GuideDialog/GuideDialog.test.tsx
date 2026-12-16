@@ -25,6 +25,24 @@ describe('GuideDialog', () => {
     )
   })
 
+  it('filters the steps by what is typed in the search bar', () => {
+    show()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search the guide' }), {
+      target: { value: 'reset the app' },
+    })
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
+    expect(screen.getByText('Reset the app', { selector: 'h3' })).toBeInTheDocument()
+    expect(screen.queryByText('Connect your Gmail (optional)')).not.toBeInTheDocument()
+  })
+
+  it('says when nothing matches the search', () => {
+    show()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search the guide' }), {
+      target: { value: 'zzzzqq' },
+    })
+    expect(screen.getByText('Nothing in the guide matches your search.')).toBeInTheDocument()
+  })
+
   it('closes with the Got it button', () => {
     const onClose = show()
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }))

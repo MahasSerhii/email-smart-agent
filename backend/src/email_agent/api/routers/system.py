@@ -1,12 +1,13 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, Query, UploadFile
+from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 
 from email_agent.api.deps import ContainerDep, OwnerDep
 from email_agent.api.mappers import to_meta, to_outbox_item, to_overview_view, to_usage_summary
 from email_agent.api.schemas.misc import HealthStatus, TranscribeResponse
 from email_agent.api.schemas.outbox import MetaResponse, OutboxList
+from email_agent.api.schemas.outbox_item import OutboxItem
 from email_agent.api.schemas.overview import OverviewView
 from email_agent.api.schemas.usage import UsageSummary
 from email_agent.constants.enums import Locale
@@ -60,3 +61,21 @@ async def transcribe(
         audio.content_type or "", language, data, audio.filename
     )
     return TranscribeResponse(text=text)
+
+
+@router.post(
+    "/outbox/{outbox_id}/cancel", tags=["meta"], summary="Stop a message before it is sent"
+)
+async def cancel_outbox(outbox_id: UUID, container: ContainerDep, owner: OwnerDep) -> OutboxItem:
+    return to_outbox_item(await container.sender.cancel(owner, outbox_id))
+
+
+@router.post(
+    "/reset",
+    tags=["meta"],
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete your emails, templates, labels, sources and settings and start again",
+)
+async def reset_app(container: ContainerDep, owner: OwnerDep) -> Response:
+    await container.reset.reset(owner)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,4 +1,5 @@
 import type { RunStatus as ApiRunStatus } from '@generated/openapi'
+import type { RunOptions } from '@requests/emails.requests'
 
 import { Locale, RunStatus } from './api.enums'
 
@@ -22,6 +23,7 @@ export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024
 export const ATTACHMENT_EXTENSIONS: readonly string[] = [
   '.pdf',
   '.docx',
+  '.xlsx',
   '.txt',
   '.md',
   '.csv',
@@ -80,7 +82,15 @@ export const COPYRIGHT_YEAR = 2026
 export const DEFAULT_TONE_GUIDE_MAX = 200
 export const DEFAULT_NAME_MAX = 60
 export const COMMENT_MAX_LENGTH = 1000
+export const PAGE_SIZE = 10
+export const SOURCE_NAME_MAX_LENGTH = 120
+export const SOURCE_TEXT_MAX_LENGTH = 20000
+export const SOURCE_URL_MAX_LENGTH = 2000
+export const POLICY_MAX_LENGTH = 4000
 export const SEARCH_DEBOUNCE_MS = 300
+export const AUTO_FETCH_INTERVAL_MS = 30_000
 export const NEW_EMAIL_BODY_ROWS = 6
 export const MANAGER_TEXT_ROWS = 2
 export const NO_VALUE = ''
+
+export const NO_RUN_OPTIONS: RunOptions = { toneId: null, instruction: null, referenceUrls: [] }

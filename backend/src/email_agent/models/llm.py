@@ -39,7 +39,20 @@ class ImageInput:
     filename: str
 
 
+class ModelChoice:
+    def __init__(self, chat: str, vision: str) -> None:
+        self.chat = chat
+        self.vision = vision
+
+    @property
+    def vision_or_chat(self) -> str:
+        return self.vision or self.chat
+
+
 class LlmProvider(ABC):
+    async def list_models(self) -> list[str]:
+        return []
+
     @abstractmethod
     async def complete(self, prompt: ChatPrompt, timeout_seconds: float) -> Completion: ...
 

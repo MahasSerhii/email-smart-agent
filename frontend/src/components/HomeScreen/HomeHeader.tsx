@@ -15,7 +15,10 @@ import {
   SlidersIcon,
   TEXT_PAGE_TITLE,
 } from '@design-system'
+import { HEADER_STACK } from '@design-system/styles/layout.styles'
 
+import { AutoReplyToggle } from '@components/AutoReplyToggle/AutoReplyToggle'
+import { MailActivity } from '@components/MailActivity/MailActivity'
 import { ConnectedAccount } from '@components/ConnectedAccount/ConnectedAccount'
 import { GuideDialog } from '@components/GuideDialog/GuideDialog'
 import { LanguageSwitch } from '@components/LanguageSwitch/LanguageSwitch'
@@ -27,10 +30,12 @@ import type { MailboxView } from '@generated/openapi'
 
 export type HomeHeaderProps = {
   mailboxes: MailboxView[]
+  sendingEnabled: boolean
+  onFetched: () => Promise<void>
   manage: Omit<ManageDialogProps, 'open' | 'onClose'>
 }
 
-export const HomeHeader = ({ mailboxes, manage }: HomeHeaderProps) => {
+export const HomeHeader = ({ mailboxes, sendingEnabled, onFetched, manage }: HomeHeaderProps) => {
   const { t } = useI18n()
   const [isUsageOpen, setIsUsageOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -42,10 +47,20 @@ export const HomeHeader = ({ mailboxes, manage }: HomeHeaderProps) => {
   const openUsage = useCallback(() => setIsUsageOpen(true), [])
   const closeUsage = useCallback(() => setIsUsageOpen(false), [])
   return (
-    <header className={ROW_BETWEEN_WRAP}>
-      <h1 className={TEXT_PAGE_TITLE}>{t('app.title')}</h1>
+    <header className={HEADER_STACK}>
+      <div className={ROW_BETWEEN_WRAP}>
+        <h1 className={TEXT_PAGE_TITLE}>{t('app.title')}</h1>
+        <div className={`${ROW} flex-wrap justify-end`}>
+          <MailActivity
+            mailboxes={mailboxes}
+            sendingEnabled={sendingEnabled}
+            onFetched={onFetched}
+          />
+          <AutoReplyToggle />
+          <ConnectedAccount mailboxes={mailboxes} />
+        </div>
+      </div>
       <div className={`${ROW} ml-auto flex-wrap justify-end`}>
-        <ConnectedAccount mailboxes={mailboxes} />
         <ButtonLink
           href={BOOK_MEETING_URL}
           external

@@ -34,7 +34,9 @@ async def list_templates(
 async def create_template(
     body: CreateTemplateRequest, container: ContainerDep, owner: OwnerDep
 ) -> TemplateView:
-    row = await container.templates.create(owner, body.kind, body.name, body.content)
+    row = await container.templates.create(
+        owner, body.kind, body.name, body.content, body.triggers, body.label_id
+    )
     return to_template_view(row)
 
 
@@ -42,7 +44,14 @@ async def create_template(
 async def update_template(
     template_id: UUID, body: UpdateTemplateRequest, container: ContainerDep, owner: OwnerDep
 ) -> TemplateView:
-    patch = TemplatePatch(name=body.name, content=body.content, enabled=body.enabled)
+    patch = TemplatePatch(
+        name=body.name,
+        content=body.content,
+        enabled=body.enabled,
+        triggers=body.triggers,
+        label_id=body.label_id,
+        label_set="label_id" in body.model_fields_set,
+    )
     return to_template_view(await container.templates.update(owner, template_id, patch))
 
 

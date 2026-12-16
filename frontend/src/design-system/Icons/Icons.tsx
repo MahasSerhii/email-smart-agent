@@ -120,3 +120,68 @@ export const LanguagesIcon = createIcon([
 export const PaperclipIcon = createIcon([
   'M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7',
 ])
+
+export const InboxIcon = createIcon([
+  'M22 12h-6l-2 3h-4l-2-3H2',
+  'M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z',
+])
+export const MailsIcon = createIcon([
+  'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  'M22 7l-10 6L2 7',
+])
+export const ClockIcon = createIcon(['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'])
+export const CheckCircleIcon = createIcon([
+  'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+  'M8 12l3 3 5-6',
+])
+export const XCircleIcon = createIcon([
+  'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+  'M15 9l-6 6',
+  'M9 9l6 6',
+])
+export const AlertTriangleIcon = createIcon([
+  'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+  'M12 9v4',
+  'M12 17h.01',
+])
+export const LoaderIcon = createIcon([
+  'M12 2v4',
+  'M12 18v4',
+  'M4.9 4.9l2.8 2.8',
+  'M16.3 16.3l2.8 2.8',
+  'M2 12h4',
+  'M18 12h4',
+  'M4.9 19.1l2.8-2.8',
+  'M16.3 7.7l2.8-2.8',
+])
+export const AlertCircleIcon = createIcon([
+  'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+  'M12 8v4',
+  'M12 16h.01',
+])
+
+export const ReplyIcon = createIcon(['M9 14 4 9l5-5', 'M20 20v-7a4 4 0 0 0-4-4H4'])
+export const ForwardIcon = createIcon(['M15 14l5-5-5-5', 'M4 20v-7a4 4 0 0 1 4-4h12'])
+export const ShareIcon = createIcon([
+  'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  'M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  'M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  'M8.6 13.5l6.8 4',
+  'M15.4 6.5l-6.8 4',
+])
+export const CheckIcon = createIcon(['M20 6 9 17l-5-5'])
+export const BotIcon = createIcon([
+  'M12 8V4H8',
+  'M5 8h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z',
+  'M2 14h2',
+  'M20 14h2',
+  'M15 13v2',
+  'M9 13v2',
+])
+export const UserIcon = createIcon(['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21a8 8 0 0 1 16 0'])
+export const DatabaseIcon = createIcon([
+  'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z',
+  'M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6',
+  'M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
+])
+export const RefreshIcon = createIcon(['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'])

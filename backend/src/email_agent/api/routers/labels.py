@@ -29,14 +29,20 @@ async def list_labels(container: ContainerDep, owner: OwnerDep) -> LabelList:
 async def create_label(
     body: CreateLabelRequest, container: ContainerDep, owner: OwnerDep
 ) -> LabelView:
-    return to_label_view(await container.labels.create(owner, body.name, body.color))
+    row = await container.labels.create(
+        owner, body.name, body.color, body.show_in_sidebar, body.show_in_list
+    )
+    return to_label_view(row)
 
 
 @router.patch("/{label_id}", summary="Rename or recolor a label")
 async def update_label(
     label_id: UUID, body: UpdateLabelRequest, container: ContainerDep, owner: OwnerDep
 ) -> LabelView:
-    return to_label_view(await container.labels.update(owner, label_id, body.name, body.color))
+    row = await container.labels.update(
+        owner, label_id, body.name, body.color, body.show_in_sidebar, body.show_in_list
+    )
+    return to_label_view(row)
 
 
 @router.delete("/{label_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a label")

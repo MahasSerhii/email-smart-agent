@@ -1,6 +1,8 @@
 'use client'
 
-import { Button, Modal, ModalSize, STACK, TEXT_BODY } from '@design-system'
+import { useCallback, useMemo, useState, type ChangeEvent } from 'react'
+
+import { Button, Input, Modal, ModalSize, Show, STACK, TEXT_BODY, TEXT_MUTED } from '@design-system'
 import {
   GUIDE_FOOTER,
   GUIDE_STEP,
@@ -21,6 +23,20 @@ export type GuideDialogProps = {
 
 export const GuideDialog = ({ open, onClose }: GuideDialogProps) => {
   const { t } = useI18n()
+  const [query, setQuery] = useState('')
+  const changeQuery = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value),
+    [],
+  )
+  const needle = query.trim().toLowerCase()
+  const steps = useMemo(
+    () =>
+      GUIDE_STEPS.map((step, index) => ({ step, number: index + 1 })).filter(
+        ({ step }) => !needle || `${t(step.title)} ${t(step.body)}`.toLowerCase().includes(needle),
+      ),
+    [needle, t],
+  )
+  const showsGmail = !needle || `${t('guide.gmail.title')} gmail`.toLowerCase().includes(needle)
   return (
     <Modal
       open={open}
@@ -31,11 +47,22 @@ export const GuideDialog = ({ open, onClose }: GuideDialogProps) => {
     >
       <div className={STACK}>
         <p className={TEXT_BODY}>{t('guide.intro')}</p>
+        <Input
+          type="search"
+          value={query}
+          maxLength={100}
+          aria-label={t('guide.search')}
+          placeholder={t('guide.search')}
+          onChange={changeQuery}
+        />
+        <Show when={steps.length === 0 && !showsGmail}>
+          <p className={TEXT_MUTED}>{t('guide.search.empty')}</p>
+        </Show>
         <ol className={STACK}>
-          {GUIDE_STEPS.map((step, index) => (
+          {steps.map(({ step, number }) => (
             <li key={step.title} className={GUIDE_STEP}>
               <span className={GUIDE_STEP_NUMBER} aria-hidden="true">
-                {index + 1}
+                {number}
               </span>
               <div>
                 <h3 className={GUIDE_STEP_TITLE}>{t(step.title)}</h3>
@@ -44,7 +71,9 @@ export const GuideDialog = ({ open, onClose }: GuideDialogProps) => {
             </li>
           ))}
         </ol>
-        <GmailGuide />
+        <Show when={showsGmail}>
+          <GmailGuide />
+        </Show>
         <div className={GUIDE_FOOTER}>
           <Button onClick={onClose}>{t('guide.start')}</Button>
         </div>

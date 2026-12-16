@@ -17,7 +17,9 @@ import { COMMENT_ITEM } from '@design-system/styles/manage.styles'
 import { TEXT_MUTED } from '@design-system/styles/text.styles'
 
 import { COMMENT_MAX_LENGTH, MANAGER_TEXT_ROWS } from '@constants/app.constants'
+import { ConfirmDeleteDialog } from '@components/ConfirmDeleteDialog/ConfirmDeleteDialog'
 import { useI18n } from '@contexts/I18nContext'
+import { useConfirmDelete } from '@hooks/useConfirmDelete'
 import type { useEmailComments } from '@hooks/useEmailComments'
 import { formatDateTime } from '@utils/email-format'
 
@@ -46,7 +48,7 @@ export const CommentsSection = ({ comments }: CommentsSectionProps) => {
     },
     [],
   )
-  const removeComment = useCallback((id: string) => () => remove.run(id), [remove])
+  const confirmDelete = useConfirmDelete(remove.run)
   const save = useCallback(async () => {
     if (editingId) await edit.run(editingId, draft)
     else await add.run(draft)
@@ -80,7 +82,7 @@ export const CommentsSection = ({ comments }: CommentsSectionProps) => {
                   size={ButtonSize.IconRound}
                   aria-label={t('comments.delete')}
                   disabled={busy}
-                  onClick={removeComment(comment.id)}
+                  onClick={confirmDelete.ask(comment.id)}
                 >
                   <TrashIcon className="size-4" />
                 </Button>
@@ -107,6 +109,11 @@ export const CommentsSection = ({ comments }: CommentsSectionProps) => {
           </Button>
         </Show>
       </div>
+      <ConfirmDeleteDialog
+        state={confirmDelete}
+        message="confirm.message.comment"
+        subject={comments.comments.find((item) => item.id === confirmDelete.targetId)?.body}
+      />
     </section>
   )
 }

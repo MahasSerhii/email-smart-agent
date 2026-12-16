@@ -8,9 +8,12 @@ import {
   REFERENCE_URLS_FIELD,
   TONE_FIELD,
 } from '@constants/app.constants'
+import type { EmailStatus, ThreadStatus } from '@constants/api.enums'
 import { EmailSort, EmailView, SortOrder } from '@constants/api.enums'
-import type { CreatedEmails, EmailDetail, EmailList } from '@generated/openapi'
-import { zCreatedEmails, zEmailDetail, zEmailList } from '@generated/openapi/zod.gen'
+import type { CreatedEmails, EmailDetail, EmailList, OutboxItem } from '@generated/openapi'
+import { zCreatedEmails, zEmailDetail, zEmailList, zOutboxItem } from '@generated/openapi/zod.gen'
+
+import { DEFAULT_FILTERS, filterParams, type EmailFilters } from '@utils/email-filters'
 
 import { get, patchVoid, post, postVoid, remove } from './http'
 
@@ -33,6 +36,8 @@ export interface EmailQuery {
   search: string
   sort: EmailSort
   order: SortOrder
+  status: EmailStatus | null
+  filters: EmailFilters
 }
 
 export const DEFAULT_EMAIL_QUERY: EmailQuery = {
@@ -42,18 +47,38 @@ export const DEFAULT_EMAIL_QUERY: EmailQuery = {
   search: '',
   sort: EmailSort.Received,
   order: SortOrder.Desc,
+  status: null,
+  filters: DEFAULT_FILTERS,
 }
 
 export interface EmailFlags {
   starred?: boolean
   spam?: boolean
+  threadStatus?: ThreadStatus
+  status?: EmailStatus
   labelIds?: string[]
 }
 
+export interface ForwardInput {
+  toAddress: string
+  subject: string
+  body: string
+}
+
+export interface ReplyInput extends ForwardInput {
+  files: File[]
+}
+
 export const toQueryString = (query: EmailQuery): string => {
-  const params = new URLSearchParams({ view: query.view, sort: query.sort, order: query.order })
+  const params = new URLSearchParams({
+    view: query.view,
+    sort: query.sort,
+    order: query.order,
+    ...filterParams(query.filters),
+  })
   if (query.mailboxId) params.set('mailboxId', query.mailboxId)
   if (query.labelId) params.set('labelId', query.labelId)
+  if (query.status) params.set('status', query.status)
   if (query.search.trim()) params.set('q', query.search.trim())
   return params.toString()
 }
@@ -97,9 +122,6 @@ export const uploadEmail = (file: File, options: RunOptions): Promise<CreatedEma
   return post(API_ROUTES.emailsUpload, zCreatedEmails, body)
 }
 
-export const loadDemoEmails = (): Promise<CreatedEmails> =>
-  post(API_ROUTES.emailsDemo, zCreatedEmails, {})
-
 export const rerunEmail = (id: string, options: RunOptions): Promise<void> =>
   postVoid(API_ROUTES.emailRerun(id), options)
 
@@ -113,3 +135,15 @@ export const emptyTrash = (): Promise<void> => postVoid(API_ROUTES.emailsEmptyTr
 
 export const updateEmailFlags = (id: string, flags: EmailFlags): Promise<void> =>
   patchVoid(API_ROUTES.email(id), flags)
+
+export const forwardEmail = (id: string, input: ForwardInput): Promise<OutboxItem> =>
+  post(API_ROUTES.emailForward(id), zOutboxItem, input)
+
+export const replyToEmail = (id: string, input: ReplyInput): Promise<OutboxItem> => {
+  const body = new FormData()
+  body.append('toAddress', input.toAddress)
+  body.append('subject', input.subject)
+  body.append('body', input.body)
+  input.files.forEach((file) => body.append(FILES_FIELD, file, file.name))
+  return post(API_ROUTES.emailReply(id), zOutboxItem, body)
+}

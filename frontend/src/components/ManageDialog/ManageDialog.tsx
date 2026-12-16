@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { Button, ButtonSize, ButtonVariant, Modal, ModalSize, Show, STACK } from '@design-system'
 import { TAB_ROW } from '@design-system/styles/manage.styles'
@@ -14,6 +14,9 @@ import { useAsyncAction } from '@hooks/useAsyncAction'
 import { useCrudActions } from '@hooks/useCrudActions'
 import type { useLabels } from '@hooks/useLabels'
 import type { useMailboxes } from '@hooks/useMailboxes'
+import type { useModels } from '@hooks/useModels'
+import type { useBadgeSettings } from '@hooks/useBadgeSettings'
+import type { useSources } from '@hooks/useSources'
 import type { useScenarios } from '@hooks/useScenarios'
 import type { useTemplates } from '@hooks/useTemplates'
 import { createLabel, deleteLabel, updateLabel } from '@requests/labels.requests'
@@ -26,7 +29,14 @@ import {
   updateTemplate,
 } from '@requests/templates.requests'
 
+import { AgentPolicyPanel } from '@components/AgentPolicyPanel/AgentPolicyPanel'
+import { ActivityPanel } from '@components/ActivityPanel/ActivityPanel'
 import { AccountPanel } from '@components/AccountPanel/AccountPanel'
+import { ModelsPanel } from '@components/ModelsPanel/ModelsPanel'
+import { PriorityManager } from '@components/PriorityManager/PriorityManager'
+import { BadgesPanel } from '@components/BadgesPanel/BadgesPanel'
+import { ReplyRulesPanel } from '@components/ReplyRulesPanel/ReplyRulesPanel'
+import { SourcesPanel } from '@components/SourcesPanel/SourcesPanel'
 import { ScenarioManager } from '@components/ScenarioManager/ScenarioManager'
 import { LabelManager } from './LabelManager'
 import { TemplateManager } from './TemplateManager'
@@ -37,6 +47,13 @@ enum ManageTab {
   Labels = 'labels',
   Account = 'account',
   Scenarios = 'scenarios',
+  Models = 'models',
+  Priority = 'priority',
+  Sources = 'sources',
+  Badges = 'badges',
+  Rules = 'rules',
+  Activity = 'activity',
+  Policy = 'policy',
 }
 
 const TABS = [
@@ -45,6 +62,13 @@ const TABS = [
   { id: ManageTab.Labels, label: 'manage.tab.labels' },
   { id: ManageTab.Account, label: 'manage.tab.account' },
   { id: ManageTab.Scenarios, label: 'manage.tab.scenarios' },
+  { id: ManageTab.Priority, label: 'manage.tab.priority' },
+  { id: ManageTab.Sources, label: 'manage.tab.sources' },
+  { id: ManageTab.Badges, label: 'manage.tab.badges' },
+  { id: ManageTab.Policy, label: 'manage.tab.policy' },
+  { id: ManageTab.Rules, label: 'manage.tab.rules' },
+  { id: ManageTab.Models, label: 'manage.tab.models' },
+  { id: ManageTab.Activity, label: 'manage.tab.activity' },
 ] as const
 
 const TEMPLATE_API = { create: createTemplate, update: updateTemplate, remove: deleteTemplate }
@@ -58,6 +82,10 @@ export type ManageDialogProps = {
   mailboxes: ReturnType<typeof useMailboxes>
   labels: ReturnType<typeof useLabels>
   scenarios: ReturnType<typeof useScenarios>
+  models: ReturnType<typeof useModels>
+  sources: ReturnType<typeof useSources>
+  badges: ReturnType<typeof useBadgeSettings>
+  onOpenEmail: (emailId: string) => void
   onClose: () => void
 }
 
@@ -68,6 +96,10 @@ export const ManageDialog = ({
   mailboxes,
   labels,
   scenarios,
+  models,
+  sources,
+  badges,
+  onOpenEmail,
   onClose,
 }: ManageDialogProps) => {
   const { t } = useI18n()
@@ -88,6 +120,21 @@ export const ManageDialog = ({
     [templateActions.error, defaultAction.error, labelActions.error, scenarioActions.error].find(
       Boolean,
     ) ?? null
+  const references = useMemo(
+    () => ({
+      sources: sources.sources.map((item) => item.name),
+      tones: templates.activeTones.map((item) => item.name),
+      labels: labels.labels,
+    }),
+    [sources.sources, templates.activeTones, labels.labels],
+  )
+  const openEmail = useCallback(
+    (emailId: string) => {
+      onClose()
+      onOpenEmail(emailId)
+    },
+    [onClose, onOpenEmail],
+  )
   const select = useCallback((next: ManageTab) => () => setTab(next), [])
 
   return (
@@ -129,6 +176,7 @@ export const ManageDialog = ({
             kind={TemplateKind.Instruction}
             items={templates.instructions}
             contentMax={meta?.instructionMaxLength ?? DEFAULT_INSTRUCTION_MAX}
+            references={references}
             nameMax={meta?.nameMaxLength}
             actions={templateActions}
             onSetDefault={defaultAction.run}
@@ -143,7 +191,7 @@ export const ManageDialog = ({
           />
         </Show>
         <Show when={tab === ManageTab.Account}>
-          <AccountPanel mailboxes={mailboxes.active} onChanged={mailboxes.refresh} />
+          <AccountPanel mailboxes={mailboxes.active} />
         </Show>
         <Show when={tab === ManageTab.Scenarios}>
           <ScenarioManager
@@ -153,8 +201,29 @@ export const ManageDialog = ({
             actions={scenarioActions}
           />
         </Show>
+        <Show when={tab === ManageTab.Priority}>
+          <PriorityManager nameMax={meta?.nameMaxLength} />
+        </Show>
+        <Show when={tab === ManageTab.Badges}>
+          <BadgesPanel state={badges} />
+        </Show>
+        <Show when={tab === ManageTab.Policy}>
+          <AgentPolicyPanel />
+        </Show>
+        <Show when={tab === ManageTab.Rules}>
+          <ReplyRulesPanel />
+        </Show>
+        <Show when={tab === ManageTab.Sources}>
+          <SourcesPanel state={sources} />
+        </Show>
+        <Show when={tab === ManageTab.Activity}>
+          <ActivityPanel onOpenEmail={openEmail} />
+        </Show>
+        <Show when={tab === ManageTab.Models}>
+          <ModelsPanel state={models} />
+        </Show>
       </div>
-      <ErrorNotice error={error} />
+      <ErrorNotice error={error ?? models.action.error ?? sources.error} />
     </Modal>
   )
 }

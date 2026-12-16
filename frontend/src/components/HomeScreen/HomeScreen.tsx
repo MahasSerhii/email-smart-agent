@@ -6,13 +6,17 @@ import { PAGE_CONTAINER, Show, TWO_PANE_GRID } from '@design-system'
 
 import { ErrorNotice } from '@components/ErrorNotice/ErrorNotice'
 import { ComposeDialog } from '@components/ComposeDialog/ComposeDialog'
+import { OutboxCard } from '@components/OutboxCard/OutboxCard'
 import { MailSidebar } from '@components/MailSidebar/MailSidebar'
 import { SiteFooter } from '@components/SiteFooter/SiteFooter'
+import { useBadgeSettings } from '@hooks/useBadgeSettings'
 import { useDraftReview } from '@hooks/useDraftReview'
 import { useEmailDetail } from '@hooks/useEmailDetail'
 import { useEmailList } from '@hooks/useEmailList'
 import { useInboxActions } from '@hooks/useInboxActions'
 import { useLabels } from '@hooks/useLabels'
+import { useModels } from '@hooks/useModels'
+import { useSources } from '@hooks/useSources'
 import { useScenarios } from '@hooks/useScenarios'
 import { useMailboxes } from '@hooks/useMailboxes'
 import { useMeta } from '@hooks/useMeta'
@@ -31,9 +35,17 @@ export const HomeScreen = () => {
   const templates = useTemplates()
   const mailboxes = useMailboxes()
   const scenarios = useScenarios()
+  const models = useModels()
+  const sources = useSources()
   const labels = useLabels()
+  const badges = useBadgeSettings()
   const { overview, error: overviewError } = useOverview(query.mailboxId, list.emails)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [isOutboxOpen, setIsOutboxOpen] = useState(false)
+  const openOutbox = useCallback(() => {
+    setSelectedId(null)
+    setIsOutboxOpen(true)
+  }, [])
   const [isComposeOpen, setIsComposeOpen] = useState(false)
   const openCompose = useCallback(() => setIsComposeOpen(true), [])
   const closeCompose = useCallback(() => setIsComposeOpen(false), [])
@@ -52,6 +64,14 @@ export const HomeScreen = () => {
     return connected.find((mailbox) => mailbox.id === query.mailboxId) ?? null
   }, [list.isLoaded, mailboxes.isLoaded, mailboxes.active, query.mailboxId])
   const closeEmail = useCallback(() => setSelectedId(null), [])
+  const showList = useCallback(
+    (patch: Partial<EmailQuery>) => {
+      setSelectedId(null)
+      setIsOutboxOpen(false)
+      changeQuery(patch)
+    },
+    [changeQuery],
+  )
   const handleCreated = useCallback(
     async (emailIds: string[]) => {
       setQuery((current) => ({ ...current, view: DEFAULT_EMAIL_QUERY.view }))
@@ -103,31 +123,49 @@ export const HomeScreen = () => {
     <main className={PAGE_CONTAINER}>
       <HomeHeader
         mailboxes={mailboxes.active}
-        manage={{ meta, templates, mailboxes, labels, scenarios }}
+        sendingEnabled={meta?.sendingEnabled ?? false}
+        onFetched={handleFetched}
+        manage={{
+          meta,
+          templates,
+          mailboxes,
+          labels,
+          scenarios,
+          models,
+          sources,
+          badges,
+          onOpenEmail: setSelectedId,
+        }}
       />
       <div className={TWO_PANE_GRID}>
         <MailSidebar
           query={query}
           overview={overview}
           labels={labels.labels}
-          sendingEnabled={meta?.sendingEnabled ?? false}
-          onChange={changeQuery}
+          isOutboxOpen={isOutboxOpen}
+          onOpenOutbox={openOutbox}
+          onChange={showList}
           onCompose={openCompose}
         />
         <Show
           when={selectedId !== null}
           fallback={
-            <InboxCard
-              emails={list.emails}
-              actions={actions}
-              query={query}
-              overview={overview}
-              labels={labels.labels}
-              fetchMailbox={fetchMailbox}
-              onQueryChange={changeQuery}
-              onSelect={setSelectedId}
-              onFetched={handleFetched}
-            />
+            isOutboxOpen ? (
+              <OutboxCard />
+            ) : (
+              <InboxCard
+                emails={list.emails}
+                actions={actions}
+                query={query}
+                overview={overview}
+                labels={labels.labels}
+                hiddenBadges={badges.hidden}
+                fetchMailbox={fetchMailbox}
+                onQueryChange={changeQuery}
+                onSelect={setSelectedId}
+                onFetched={handleFetched}
+              />
+            )
           }
         >
           <ReviewCard

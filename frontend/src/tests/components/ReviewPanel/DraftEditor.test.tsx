@@ -8,19 +8,28 @@ import { renderWithProviders } from '../../helpers/render'
 const setup = (overrides: Partial<Parameters<typeof DraftEditor>[0]> = {}) => {
   const onApprove = vi.fn().mockResolvedValue(undefined)
   const onReject = vi.fn().mockResolvedValue(undefined)
+  const onRegenerate = vi.fn().mockResolvedValue(undefined)
   renderWithProviders(
     <DraftEditor
       draft={DRAFT}
       maxLength={8000}
       onApprove={onApprove}
       onReject={onReject}
+      onRegenerate={onRegenerate}
+      isRegenerating={false}
       {...overrides}
     />,
   )
-  return { onApprove, onReject, field: screen.getByRole('textbox') }
+  return { onApprove, onReject, onRegenerate, field: screen.getByRole('textbox') }
 }
 
 describe('DraftEditor', () => {
+  it('asks for a new reply when Regenerate reply is pressed', () => {
+    const { onRegenerate } = setup()
+    fireEvent.click(screen.getByRole('button', { name: 'Regenerate reply' }))
+    expect(onRegenerate).toHaveBeenCalledTimes(1)
+  })
+
   it('approves the untouched draft without sending a body', async () => {
     const { onApprove } = setup()
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))

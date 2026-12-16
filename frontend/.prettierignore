@@ -1,3 +1,4 @@
 .next
 storybook-static
 src/generated
+openapi.json

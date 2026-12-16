@@ -39,7 +39,7 @@ class ReferenceStep:
         await self._recorder.log(run.id, AuditActor.SYSTEM, action, {"host": page.host})
         if page.ok and detect_injection(text):
             await self._recorder.log(run.id, AuditActor.SYSTEM, AuditAction.INJECTION_SUSPECTED)
-        return Observation(name, page.ok, text, PAGE_PROMPT_MAX_CHARS)
+        return Observation(name, page.ok, text, PAGE_PROMPT_MAX_CHARS, grounded=page.ok)
 
     def _clean(self, text: str) -> str:
         return mask_pii(text).text if self._settings.PII_MASKING_ENABLED else text

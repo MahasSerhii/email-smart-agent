@@ -11,6 +11,11 @@ export type ReviewNoticesProps = { detail: EmailDetail }
 export const ReviewNotices = ({ detail }: ReviewNoticesProps) => {
   const { t } = useI18n()
   const { email, run } = detail
+  const hasNotice =
+    email.injectionSuspected ||
+    run?.status === RunStatus.Escalated ||
+    run?.status === RunStatus.Failed
+  if (!hasNotice) return null
   return (
     <div className={STACK_TIGHT}>
       <Show when={email.injectionSuspected}>

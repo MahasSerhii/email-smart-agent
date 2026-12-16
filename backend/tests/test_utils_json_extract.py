@@ -19,3 +19,12 @@ def test_returns_none_for_unbalanced_object() -> None:
 
 def test_returns_none_for_invalid_json() -> None:
     assert extract_json_object("{a: 1}") is None
+
+
+def test_raw_line_breaks_inside_strings_are_accepted() -> None:
+    text = '{"action": "draft", "subject": "Re", "body": "Hello,\n\nBest regards"}'
+    assert extract_json_object(text) == {
+        "action": "draft",
+        "subject": "Re",
+        "body": "Hello,\n\nBest regards",
+    }

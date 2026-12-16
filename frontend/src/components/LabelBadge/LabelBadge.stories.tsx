@@ -7,7 +7,15 @@ import { LabelBadge } from './LabelBadge'
 const meta = {
   title: 'Email/LabelBadge',
   component: LabelBadge,
-  args: { label: { id: 'label-1', name: 'VIP', color: LabelColor.Violet } },
+  args: {
+    label: {
+      id: 'label-1',
+      name: 'VIP',
+      color: LabelColor.Violet,
+      showInSidebar: true,
+      showInList: true,
+    },
+  },
 } satisfies Meta<typeof LabelBadge>
 
 export default meta

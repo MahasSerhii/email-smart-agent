@@ -8,12 +8,20 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from email_agent.api.errors import register_error_handlers
 from email_agent.api.routers import (
+    activity,
+    agent_policy,
+    auto_reply,
+    badge_settings,
     drafts,
     email_actions,
     emails,
     labels,
     mailboxes,
+    models,
+    priority,
+    reply_rules,
     scenarios,
+    sources,
     system,
     templates,
 )
@@ -62,13 +70,21 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     )
     register_error_handlers(app)
     for router in (
+        activity.router,
+        agent_policy.router,
+        auto_reply.router,
+        badge_settings.router,
+        reply_rules.router,
         email_actions.router,
         emails.router,
         drafts.router,
         labels.router,
         templates.router,
         mailboxes.router,
+        models.router,
+        priority.router,
         scenarios.router,
+        sources.router,
         system.router,
     ):
         app.include_router(router)

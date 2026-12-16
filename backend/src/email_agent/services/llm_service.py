@@ -15,6 +15,7 @@ from email_agent.models.llm import (
     ImageInput,
     LlmProvider,
     MeteredCompletion,
+    ModelChoice,
     TranscribeInput,
 )
 from email_agent.models.usage import LlmCallRecord
@@ -30,14 +31,21 @@ IMAGE_TOKEN_ESTIMATE = 800
 
 
 class LlmService:
-    def __init__(self, provider: LlmProvider, usage: UsageRepository, settings: Settings) -> None:
+    def __init__(
+        self,
+        provider: LlmProvider,
+        usage: UsageRepository,
+        settings: Settings,
+        choice: ModelChoice,
+    ) -> None:
         self._provider = provider
+        self._choice = choice
         self._usage = usage
         self._settings = settings
 
     @property
     def chat_model(self) -> str:
-        return self._settings.LLM_CHAT_MODEL
+        return self._choice.chat
 
     async def assert_available(self) -> None:
         if self._settings.LLM_KILL_SWITCH:
@@ -78,7 +86,7 @@ class LlmService:
         started = time.monotonic()
         text = await self._guard(lambda: self._provider.describe_image(image))
         latency_ms = int((time.monotonic() - started) * MILLISECONDS)
-        model = self._settings.LLM_VISION_MODEL or self.chat_model
+        model = self._choice.vision_or_chat
         await self._meter(
             UsageKind.CHAT, model, IMAGE_TOKEN_ESTIMATE, count_tokens(text), latency_ms
         )

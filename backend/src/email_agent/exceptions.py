@@ -106,6 +106,15 @@ class LlmFailedError(AppException):
         super().__init__(ErrorCode.LLM_FAILED, message, HTTP_BAD_GATEWAY)
 
 
+class ModelNotAvailableError(AppException):
+    def __init__(self, name: str) -> None:
+        super().__init__(
+            ErrorCode.MODEL_NOT_AVAILABLE,
+            f"Model {name} is not installed on the provider",
+            HTTP_BAD_REQUEST,
+        )
+
+
 class AgentOutputInvalidError(AppException):
     def __init__(self, message: str) -> None:
         super().__init__(ErrorCode.AGENT_OUTPUT_INVALID, message, HTTP_BAD_GATEWAY)

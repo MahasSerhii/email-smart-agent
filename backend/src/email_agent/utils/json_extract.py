@@ -41,7 +41,7 @@ def extract_json_object(text: str) -> JsonValue | None:
     if end == NOT_FOUND:
         return None
     try:
-        parsed: JsonValue = json.loads(text[start : end + 1])
+        parsed: JsonValue = json.loads(text[start : end + 1], strict=False)
     except json.JSONDecodeError:
         return None
     return parsed

@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 
 import { Button, ButtonVariant, PlusIcon, Show, STACK } from '@design-system'
-import { MANAGER_LIST } from '@design-system/styles/manage.styles'
+import { MANAGER_FORM_ITEM, MANAGER_LIST } from '@design-system/styles/manage.styles'
 import { TEXT_MUTED } from '@design-system/styles/text.styles'
 
 import { DEFAULT_NAME_MAX } from '@constants/app.constants'
@@ -12,12 +12,13 @@ import type { TemplateKind, TemplateView } from '@generated/openapi'
 
 import { ManagerRow } from './ManagerRow'
 import { NEW_ITEM_ID, type TemplateActions } from './manage.types'
-import { TemplateForm, type TemplateFormValues } from './TemplateForm'
+import { TemplateForm, type TemplateFormValues, type TemplateReferences } from './TemplateForm'
 
 export type TemplateManagerProps = {
   kind: TemplateKind
   items: TemplateView[]
   contentMax: number
+  references?: TemplateReferences
   nameMax?: number
   actions: TemplateActions
   onSetDefault: (id: string, value: boolean) => void
@@ -28,6 +29,7 @@ export const TemplateManager = ({
   kind,
   items,
   contentMax,
+  references,
   nameMax = DEFAULT_NAME_MAX,
   actions,
   onSetDefault,
@@ -72,6 +74,7 @@ export const TemplateManager = ({
           idPrefix={`new-${kind}`}
           nameMax={nameMax}
           contentMax={contentMax}
+          references={references}
           busy={create.isPending}
           onSubmit={save}
           onCancel={cancel}
@@ -80,12 +83,13 @@ export const TemplateManager = ({
       <ul className={MANAGER_LIST}>
         {items.map((item) =>
           item.id === editingId && initial ? (
-            <li key={item.id}>
+            <li key={item.id} className={MANAGER_FORM_ITEM}>
               <TemplateForm
                 idPrefix={`edit-${item.id}`}
                 initial={initial}
                 nameMax={nameMax}
                 contentMax={contentMax}
+                references={references}
                 busy={update.isPending}
                 onSubmit={save}
                 onCancel={cancel}

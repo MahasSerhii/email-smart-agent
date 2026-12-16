@@ -1,10 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 
 import { EmailList, type EmailListProps } from '@components/EmailList/EmailList'
 import { EmailView } from '@constants/api.enums'
 
 import { LABELS, SUMMARY } from '../../helpers/fixtures'
-import { renderWithProviders } from '../../helpers/render'
+import { confirmDeletion, renderWithProviders } from '../../helpers/render'
 
 const OTHER = { ...SUMMARY, id: 'email-2', subject: 'Can we meet on Friday?' }
 
@@ -34,6 +34,12 @@ describe('EmailList', () => {
     expect(screen.getByText(/No emails yet/)).toBeInTheDocument()
   })
 
+  it('does not suggest loading demo emails in an empty folder', () => {
+    show({ emails: [], view: EmailView.Trash })
+    expect(screen.getByText('Nothing here.')).toBeInTheDocument()
+    expect(screen.queryByText(/No emails yet/)).not.toBeInTheDocument()
+  })
+
   it('lists the emails with the sender name', () => {
     show({ emails: [SUMMARY, OTHER] })
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
@@ -50,12 +56,21 @@ describe('EmailList', () => {
     let finish: () => void = () => undefined
     const onTrash = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
     show({ onTrash })
-    const button = screen.getByRole('button', { name: /Delete the email/ })
-    fireEvent.click(button)
-    fireEvent.click(button)
-    expect(onTrash).toHaveBeenCalledTimes(1)
-    expect(button).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: /Delete the email/ }))
+    expect(onTrash).not.toHaveBeenCalled()
+    confirmDeletion()
+    expect(onTrash).toHaveBeenCalledWith('email-1')
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }),
+    ).toBeDisabled()
     finish()
+  })
+
+  it('does nothing when the deletion is cancelled', () => {
+    const { onTrash } = show()
+    fireEvent.click(screen.getByRole('button', { name: /Delete the email/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    expect(onTrash).not.toHaveBeenCalled()
   })
 
   it('marks an email as important', () => {
@@ -91,6 +106,21 @@ describe('EmailList', () => {
     fireEvent.click(screen.getByRole('button', { name: /Restore the email/ }))
     expect(onRestore).toHaveBeenCalledWith('email-1')
     fireEvent.click(screen.getByRole('button', { name: /forever/ }))
+    confirmDeletion()
     expect(onRemove).toHaveBeenCalledWith('email-1')
+  })
+
+  it('shows a checkbox per email only when selection is available', () => {
+    show()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('toggles the selection from the row checkbox', () => {
+    const onToggle = vi.fn()
+    show({ onToggle, selected: new Set([SUMMARY.id]) })
+    const box = screen.getByRole('checkbox')
+    expect(box).toBeChecked()
+    fireEvent.click(box)
+    expect(onToggle).toHaveBeenCalledWith(SUMMARY.id)
   })
 })

@@ -2,15 +2,13 @@
 
 import { useCallback, useMemo, type ChangeEvent } from 'react'
 
-import { DictationButton, FormField, Select, Textarea } from '@design-system'
+import { FormField, Select, Textarea } from '@design-system'
 import { INSTRUCTION_FIELD_STYLE } from '@design-system/styles/email.styles'
-import { ROW_BETWEEN } from '@design-system/styles/layout.styles'
 
+import { DictatedTextarea } from '@components/DictatedTextarea/DictatedTextarea'
 import { NO_VALUE } from '@constants/app.constants'
 import { useI18n } from '@contexts/I18nContext'
 import type { TemplateView } from '@generated/openapi'
-import { useDictationProps } from '@hooks/useDictationProps'
-import { appendDictation } from '@utils/draft-text'
 import { hasTooManyUrls } from '@utils/url-lines'
 
 export type RunOptionsFieldsProps = {
@@ -41,7 +39,6 @@ export const RunOptionsFields = ({
   onReferenceUrlsChange,
 }: RunOptionsFieldsProps) => {
   const { t } = useI18n()
-  const dictation = useDictationProps()
   const toneFieldId = `${idPrefix}-tone`
   const templateFieldId = `${idPrefix}-template`
   const instructionId = `${idPrefix}-instruction`
@@ -60,17 +57,9 @@ export const RunOptionsFields = ({
     },
     [instructions, onInstructionChange],
   )
-  const changeInstruction = useCallback(
-    (event: ChangeEvent<HTMLTextAreaElement>) => onInstructionChange(event.target.value),
-    [onInstructionChange],
-  )
   const changeUrls = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) => onReferenceUrlsChange(event.target.value),
     [onReferenceUrlsChange],
-  )
-  const addDictation = useCallback(
-    (text: string) => onInstructionChange(appendDictation(instruction, text)),
-    [instruction, onInstructionChange],
   )
 
   return (
@@ -108,24 +97,15 @@ export const RunOptionsFields = ({
             </option>
           ))}
         </Select>
-        <div className={ROW_BETWEEN}>
-          <Textarea
-            id={instructionId}
-            className={INSTRUCTION_FIELD_STYLE}
-            value={instruction}
-            maxLength={maxLength}
-            disabled={disabled}
-            placeholder={t('options.instructionPlaceholder')}
-            onChange={changeInstruction}
-          />
-          <DictationButton
-            language={dictation.language}
-            labels={dictation.labels}
-            transcribe={dictation.transcribe}
-            disabled={disabled}
-            onTranscript={addDictation}
-          />
-        </div>
+        <DictatedTextarea
+          id={instructionId}
+          className={INSTRUCTION_FIELD_STYLE}
+          value={instruction}
+          maxLength={maxLength}
+          disabled={disabled}
+          placeholder={t('options.instructionPlaceholder')}
+          onValueChange={onInstructionChange}
+        />
       </FormField>
       <FormField
         id={urlsId}

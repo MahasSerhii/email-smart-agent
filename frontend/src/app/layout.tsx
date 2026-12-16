@@ -5,6 +5,7 @@ import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 
 import { I18nProvider } from '@contexts/I18nContext'
+import { MailActivityProvider } from '@contexts/MailActivityContext'
 import { ToastProvider } from '@contexts/ToastContext'
 
 import './globals.css'
@@ -27,7 +28,9 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
   >
     <body>
       <I18nProvider>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <MailActivityProvider>{children}</MailActivityProvider>
+        </ToastProvider>
       </I18nProvider>
     </body>
   </html>

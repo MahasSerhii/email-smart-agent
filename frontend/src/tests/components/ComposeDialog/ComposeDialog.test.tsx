@@ -9,7 +9,7 @@ type ComposeActions = ComposeDialogProps['actions']
 
 const actions = () => {
   const action = () => ({ run: vi.fn(), isPending: false, error: null, clearError: vi.fn() })
-  return { submit: action(), upload: action(), demo: action() } as unknown as ComposeActions
+  return { submit: action(), upload: action() } as unknown as ComposeActions
 }
 
 const show = (open: boolean, onClose = vi.fn()) => {

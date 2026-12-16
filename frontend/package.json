@@ -5,7 +5,7 @@
   "scripts": {
     "clean": "rm -rf node_modules .next",
     "predev": "npm install --no-audit --no-fund",
-    "dev": "node ../scripts/supervise.mjs --clean=.next -- next dev --port 3010",
+    "dev": "node scripts/supervise.mjs --clean=.next -- next dev --port 3010",
     "build": "next build",
     "start": "next start --port 3010",
     "typecheck": "tsc --noEmit",

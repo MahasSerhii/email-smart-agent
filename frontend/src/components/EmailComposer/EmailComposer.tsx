@@ -4,7 +4,6 @@ import { useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react'
 
 import {
   Button,
-  ButtonSize,
   ButtonVariant,
   FormField,
   Select,
@@ -71,8 +70,8 @@ export const EmailComposer = ({
     setReferenceUrls,
     reset,
   } = useRunOptions()
-  const { submit, upload, demo } = actions
-  const isBusy = submit.isPending || upload.isPending || demo.isPending
+  const { submit, upload } = actions
+  const isBusy = submit.isPending || upload.isPending
   const maxChars = meta?.maxEmailChars
   const text = isStructured ? buildRawEmail(parts) : raw
   const isTooLong = maxChars !== undefined && text.length > maxChars
@@ -111,7 +110,6 @@ export const EmailComposer = ({
     [],
   )
   const openFilePicker = useCallback(() => fileInput.current?.click(), [])
-  const loadDemo = useCallback(() => demo.run(), [demo])
   const pickFile = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0]
@@ -198,15 +196,6 @@ export const EmailComposer = ({
         <AttachmentPicker existingCount={files.length} disabled={isBusy} onPick={addFiles} />
         <Button variant={ButtonVariant.Outline} disabled={isBusy} onClick={toggleMode}>
           {isStructured ? t('composer.pasteRaw') : t('composer.useForm')}
-        </Button>
-        <Button
-          variant={ButtonVariant.Ghost}
-          size={ButtonSize.Md}
-          loading={demo.isPending}
-          disabled={isBusy}
-          onClick={loadDemo}
-        >
-          {t('composer.demo', { count: meta?.demoEmailCount ?? 0 })}
         </Button>
         <input
           ref={fileInput}

@@ -11,14 +11,25 @@ from email_agent.api.schemas.email import (
 )
 from email_agent.api.schemas.labels import LabelView
 from email_agent.api.schemas.mailboxes import ConnectionView, MailboxView
-from email_agent.api.schemas.outbox import MetaResponse, OutboxItem, ReviewResult
+from email_agent.api.schemas.models import ModelsView
+from email_agent.api.schemas.outbox import MetaResponse, ReviewResult
+from email_agent.api.schemas.outbox_item import OutboxItem
 from email_agent.api.schemas.overview import (
     CategoryCount,
+    LabelCountView,
     MailboxCountView,
     OverviewView,
     UrgencyCount,
 )
+from email_agent.api.schemas.priority import (
+    PriorityLevelView,
+    PriorityReasonView,
+    PriorityRuleView,
+    PrioritySettingsView,
+    PriorityView,
+)
 from email_agent.api.schemas.scenarios import ScenarioView
+from email_agent.api.schemas.sources import SourceDetailView, SourceUseView, SourceView
 from email_agent.api.schemas.templates import TemplateView
 from email_agent.api.schemas.usage import (
     UsageByKind,
@@ -36,22 +47,33 @@ from email_agent.models.domain import (
     EmailRow,
     LabelRow,
     MailboxRow,
-    OutboxRow,
     RunRow,
-    ScenarioRow,
     StepRow,
     TemplateRow,
 )
+from email_agent.models.outbox import OutboxRow
+from email_agent.models.priority import PriorityLevelRow, PriorityResult, PriorityRuleRow
+from email_agent.models.scenario_row import ScenarioRow
+from email_agent.models.sources import SourceDetailRow, SourceRow
 from email_agent.services.drafts_service import ReviewOutcome
 from email_agent.services.emails_service import EmailDetailData
 from email_agent.services.meta_service import Meta
+from email_agent.services.models_service import ModelOptions
 from email_agent.services.overview_service import Overview
+from email_agent.services.priority_service import PrioritySettings
 from email_agent.services.usage_service import Totals, UsageSummaryData
+from email_agent.utils.email_status import effective_status
+from email_agent.utils.source_usage import used_sources
 from email_agent.utils.text_util import truncate
 
 
 def to_email_summary(email: EmailRow) -> EmailSummary:
-    return EmailSummary.model_validate(email, from_attributes=True)
+    summary = EmailSummary.model_validate(email, from_attributes=True)
+    return summary.model_copy(
+        update={
+            "status": effective_status(email.status_override, email.run_status, email.draft_status)
+        }
+    )
 
 
 def to_attachment_view(row: AttachmentRow) -> AttachmentView:
@@ -64,6 +86,14 @@ def to_attachment_view(row: AttachmentRow) -> AttachmentView:
         preview=truncate(row.extracted_text, ATTACHMENT_PREVIEW_CHARS),
         created_at=row.created_at,
     )
+
+
+def to_source_view(row: SourceRow) -> SourceView:
+    return SourceView.model_validate(row, from_attributes=True)
+
+
+def to_source_detail(row: SourceDetailRow) -> SourceDetailView:
+    return SourceDetailView.model_validate(row, from_attributes=True)
 
 
 def to_draft_view(draft: DraftRow) -> DraftView:
@@ -88,16 +118,51 @@ def _run_view(run: RunRow, steps: list[StepRow]) -> RunView:
     )
 
 
-def to_email_detail(data: EmailDetailData) -> EmailDetail:
+def to_priority_rule(row: PriorityRuleRow) -> PriorityRuleView:
+    return PriorityRuleView.model_validate(row, from_attributes=True)
+
+
+def to_priority_level(row: PriorityLevelRow) -> PriorityLevelView:
+    return PriorityLevelView.model_validate(row, from_attributes=True)
+
+
+def to_priority_settings(settings: PrioritySettings) -> PrioritySettingsView:
+    return PrioritySettingsView(
+        rules=[to_priority_rule(row) for row in settings.rules],
+        levels=[to_priority_level(row) for row in settings.levels],
+    )
+
+
+def to_priority_view(result: PriorityResult) -> PriorityView:
+    return PriorityView(
+        score=result.score,
+        level=to_priority_level(result.level) if result.level else None,
+        reasons=[
+            PriorityReasonView(rule_id=item.rule_id, name=item.name, score=item.score)
+            for item in result.reasons
+        ],
+    )
+
+
+def to_email_detail(data: EmailDetailData, priority: PriorityResult) -> EmailDetail:
     summary = to_email_summary(data.email).model_dump()
     summary["run_status"] = data.run.status if data.run else None
     summary["draft_status"] = data.draft.status if data.draft else None
+    summary["status"] = effective_status(
+        data.email.status_override, summary["run_status"], summary["draft_status"]
+    )
     return EmailDetail(
         email=EmailDetailHead(**summary, body=data.email.body),
         run=_run_view(data.run, data.steps) if data.run else None,
         draft=to_draft_view(data.draft) if data.draft else None,
         audit=[AuditEntry.model_validate(row, from_attributes=True) for row in data.audit],
         attachments=[to_attachment_view(row) for row in data.attachments],
+        priority=to_priority_view(priority),
+        outbox=to_outbox_item(data.outbox) if data.outbox else None,
+        sources_used=[
+            SourceUseView.model_validate(use, from_attributes=True)
+            for use in used_sources(data.steps)
+        ],
     )
 
 
@@ -178,10 +243,14 @@ def to_overview_view(data: Overview) -> OverviewView:
         starred=data.starred,
         spam=data.spam,
         trashed=data.trashed,
+        outbox=data.outbox,
         by_category=[CategoryCount(category=k, count=v) for k, v in data.by_category.items()],
         by_urgency=[UrgencyCount(urgency=k, count=v) for k, v in data.by_urgency.items()],
         by_mailbox=[
             MailboxCountView.model_validate(item, from_attributes=True) for item in data.by_mailbox
+        ],
+        by_label=[
+            LabelCountView.model_validate(item, from_attributes=True) for item in data.by_label
         ],
     )
 
@@ -208,4 +277,13 @@ def to_scenario_view(row: ScenarioRow) -> ScenarioView:
         languages=row.languages,
         mailbox_id=row.mailbox_id,
         keyword=row.keyword,
+    )
+
+
+def to_models_view(options: ModelOptions) -> ModelsView:
+    return ModelsView(
+        chat_model=options.chat,
+        vision_model=options.vision,
+        available=options.available,
+        reachable=options.reachable,
     )

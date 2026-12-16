@@ -17,7 +17,6 @@ const makeActions = () => {
   const actions = {
     submit: action(),
     upload: action(),
-    demo: action(),
     remove: action(),
     trash: action(),
     restore: action(),
@@ -98,12 +97,6 @@ describe('EmailComposer', () => {
     })
     expect(screen.getByText('This text is too long.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Draft a reply' })).toBeDisabled()
-  })
-
-  it('loads the demo emails', async () => {
-    const actions = setup()
-    fireEvent.click(screen.getByRole('button', { name: 'Load 8 demo emails' }))
-    await waitFor(() => expect(actions.demo.run).toHaveBeenCalledTimes(1))
   })
 
   it('uploads an .eml file and rejects other files', async () => {

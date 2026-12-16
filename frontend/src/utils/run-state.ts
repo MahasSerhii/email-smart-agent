@@ -15,5 +15,8 @@ export const hasRunInProgress = (emails: readonly WithRunStatus[]): boolean =>
 export const isDraftOpen = (status: ApiDraftStatus | null | undefined): boolean =>
   status === DraftStatus.Pending
 
+export const needsPerson = (status: ApiRunStatus | null | undefined): boolean =>
+  status === RunStatus.Escalated || status === RunStatus.Failed
+
 export const isFinishedRun = (status: ApiRunStatus | null | undefined): boolean =>
   status === RunStatus.Completed || status === RunStatus.Escalated || status === RunStatus.Failed

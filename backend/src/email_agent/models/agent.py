@@ -88,6 +88,7 @@ class Observation:
     ok: bool
     summary: str
     max_chars: int = OBSERVATION_MAX_CHARS
+    grounded: bool = False
 
 
 @dataclass(frozen=True)

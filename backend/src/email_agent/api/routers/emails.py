@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -14,8 +15,10 @@ from email_agent.api.schemas.email import (
     RunOptionsRequest,
 )
 from email_agent.api.schemas.errors import ErrorBody
-from email_agent.constants.enums import EmailSort, EmailSource, EmailView, SortOrder
+from email_agent.constants.enums import EmailSource, EmailStatus, EmailView
 from email_agent.constants.limits import INSTRUCTION_MAX_LENGTH, SEARCH_MAX_LENGTH
+from email_agent.constants.sorting import EmailSort, SortOrder
+from email_agent.models.email_filters import EmailFilters
 from email_agent.models.email_query import EmailQuery
 from email_agent.models.upload import Upload
 from email_agent.services.emails_service import RunOptions
@@ -125,15 +128,37 @@ async def list_emails(
     q: Annotated[str | None, Query(max_length=SEARCH_MAX_LENGTH)] = None,
     sort: Annotated[EmailSort, Query()] = EmailSort.RECEIVED,
     order: Annotated[SortOrder, Query()] = SortOrder.DESC,
+    status_filter: Annotated[EmailStatus | None, Query(alias="status")] = None,
+    sender: Annotated[str | None, Query(alias="from", max_length=SEARCH_MAX_LENGTH)] = None,
+    subject: Annotated[str | None, Query(max_length=SEARCH_MAX_LENGTH)] = None,
+    has_words: Annotated[str | None, Query(alias="has", max_length=SEARCH_MAX_LENGTH)] = None,
+    not_words: Annotated[str | None, Query(alias="without", max_length=SEARCH_MAX_LENGTH)] = None,
+    min_size: Annotated[int | None, Query(alias="minSize", ge=0)] = None,
+    max_size: Annotated[int | None, Query(alias="maxSize", ge=0)] = None,
+    date_from: Annotated[date | None, Query(alias="dateFrom")] = None,
+    date_to: Annotated[date | None, Query(alias="dateTo")] = None,
+    has_attachment: Annotated[bool, Query(alias="hasAttachment")] = False,
 ) -> EmailList:
-    query = EmailQuery(view, mailbox_id, label_id, q, sort, order)
+    filters = EmailFilters(
+        sender,
+        subject,
+        has_words,
+        not_words,
+        min_size,
+        max_size,
+        date_from,
+        date_to,
+        has_attachment,
+    )
+    query = EmailQuery(view, mailbox_id, label_id, q, sort, order, status_filter, filters)
     rows = await container.emails.list_all(owner, query)
     return EmailList(emails=[to_email_summary(row) for row in rows])
 
 
 @router.get("/{email_id}", summary="One email with steps, draft and audit log")
 async def email_detail(email_id: UUID, container: ContainerDep, owner: OwnerDep) -> EmailDetail:
-    return to_email_detail(await container.emails.detail(owner, email_id))
+    data = await container.emails.detail(owner, email_id)
+    return to_email_detail(data, await container.priority.evaluate(owner, data.email))
 
 
 @router.post(

@@ -10,6 +10,7 @@ import type {
   RunStepView,
   ScenarioView,
   RunView,
+  ModelsView,
 } from '@generated/openapi'
 
 export const META: MetaResponse = {
@@ -42,6 +43,7 @@ export const SUMMARY: EmailSummary = {
   mailboxId: null,
   starred: false,
   spam: false,
+  threadStatus: 'open',
   trashedAt: null,
   labelIds: [],
   commentCount: 0,
@@ -100,6 +102,21 @@ export const DETAIL: EmailDetail = {
   draft: DRAFT,
   audit: [],
   attachments: [],
+  outbox: null,
+  sourcesUsed: [],
+  priority: {
+    score: 40,
+    level: {
+      id: '5f8fad5b-d9cb-469f-a165-70867728950e',
+      name: 'High',
+      color: 'orange',
+      minScore: 40,
+    },
+    reasons: [
+      { ruleId: '3f8fad5b-d9cb-469f-a165-70867728950e', name: 'Urgent words', score: 30 },
+      { ruleId: '4f8fad5b-d9cb-469f-a165-70867728950e', name: 'New email', score: 10 },
+    ],
+  },
 }
 
 export const TONES: TemplateView[] = [
@@ -110,6 +127,10 @@ export const TONES: TemplateView[] = [
     content: 'warm and helpful',
     enabled: true,
     isDefault: false,
+    triggers: [],
+    sourceIds: [],
+    toneId: null,
+    labelId: null,
   },
   {
     id: 'tone-2',
@@ -118,6 +139,10 @@ export const TONES: TemplateView[] = [
     content: 'polite and precise',
     enabled: true,
     isDefault: true,
+    triggers: [],
+    sourceIds: [],
+    toneId: null,
+    labelId: null,
   },
 ]
 
@@ -129,6 +154,10 @@ export const INSTRUCTIONS: TemplateView[] = [
     content: 'Offer a short call.',
     enabled: true,
     isDefault: false,
+    triggers: [],
+    sourceIds: [],
+    toneId: null,
+    labelId: null,
   },
 ]
 
@@ -140,7 +169,9 @@ export const MAILBOXES: MailboxView[] = [
   },
 ]
 
-export const LABELS: LabelView[] = [{ id: 'label-1', name: 'VIP', color: 'violet' }]
+export const LABELS: LabelView[] = [
+  { id: 'label-1', name: 'VIP', color: 'violet', showInSidebar: true, showInList: true },
+]
 
 export const OVERVIEW: OverviewView = {
   total: 8,
@@ -153,9 +184,11 @@ export const OVERVIEW: OverviewView = {
   starred: 2,
   spam: 4,
   trashed: 1,
+  outbox: 3,
   byCategory: [],
   byUrgency: [],
   byMailbox: [],
+  byLabel: [{ labelId: 'label-1', total: 5 }],
 }
 
 export const SCENARIOS: ScenarioView[] = [
@@ -174,3 +207,10 @@ export const SCENARIOS: ScenarioView[] = [
     keyword: '',
   },
 ]
+
+export const MODELS_VIEW: ModelsView = {
+  chatModel: 'qwen2.5:7b',
+  visionModel: '',
+  available: ['llama3.2-vision', 'qwen2.5:7b', 'mistral:7b'],
+  reachable: true,
+}

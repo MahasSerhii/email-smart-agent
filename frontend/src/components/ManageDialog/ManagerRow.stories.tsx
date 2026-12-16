@@ -11,7 +11,7 @@ const meta = {
     subtitle: 'warm and helpful',
     onEdit: () => undefined,
     onToggle: () => undefined,
-    onDelete: () => undefined,
+    onDelete: () => Promise.resolve(),
   },
   decorators: [
     (Story) => (

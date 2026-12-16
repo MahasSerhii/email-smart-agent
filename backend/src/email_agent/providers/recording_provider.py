@@ -25,6 +25,9 @@ class RecordingProvider(LlmProvider):
         path.write_text(recording.model_dump_json(indent=JSON_INDENT) + "\n", encoding="utf-8")
         return completion
 
+    async def list_models(self) -> list[str]:
+        return await self._inner.list_models()
+
     async def transcribe(self, request: TranscribeInput) -> str:
         return await self._inner.transcribe(request)
 

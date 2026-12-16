@@ -13,13 +13,15 @@ export const useRefreshable = <Data>(
   const refreshWith = useCallback(
     async (signal?: AbortSignal) => {
       try {
-        setData(await load(signal))
+        const loaded = await load(signal)
+        if (signal?.aborted) return
+        setData(loaded)
         setError(null)
       } catch (caught) {
-        if (!signal?.aborted) setError(toError(caught))
-      } finally {
-        setIsLoaded(true)
+        if (signal?.aborted) return
+        setError(toError(caught))
       }
+      setIsLoaded(true)
     },
     [load],
   )

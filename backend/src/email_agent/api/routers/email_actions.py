@@ -1,18 +1,30 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, File, Form, Response, UploadFile, status
 
 from email_agent.api.deps import ContainerDep, OwnerDep
-from email_agent.api.mappers import to_comment_view
+from email_agent.api.mappers import to_comment_view, to_outbox_item
 from email_agent.api.schemas.actions import (
     CommentList,
     CommentRequest,
     CommentView,
+    ForwardRequest,
     TranslateRequest,
     TranslationView,
 )
 from email_agent.api.schemas.email import UpdateEmailRequest
 from email_agent.api.schemas.errors import ErrorBody
+from email_agent.api.schemas.outbox_item import OutboxItem
+from email_agent.constants.limits import (
+    ADDRESS_MAX_LENGTH,
+    ADDRESS_PATTERN,
+    FORWARD_BODY_MAX_LENGTH,
+    FORWARD_SUBJECT_MAX_LENGTH,
+)
+from email_agent.models.email_patch import EmailPatch
+from email_agent.models.upload import Upload
+from email_agent.services.forward_service import ForwardTarget
 
 ERRORS: dict[int | str, dict[str, type[ErrorBody]]] = {
     code: {"model": ErrorBody} for code in (400, 404, 409)
@@ -51,12 +63,53 @@ async def restore_email(email_id: UUID, container: ContainerDep, owner: OwnerDep
     return _no_content()
 
 
-@router.patch("/emails/{email_id}", summary="Mark an email important or as spam, or set its labels")
+@router.patch("/emails/{email_id}", summary="Change an email's flags, thread status or labels")
 async def update_email(
     email_id: UUID, body: UpdateEmailRequest, container: ContainerDep, owner: OwnerDep
 ) -> Response:
-    await container.emails.update_flags(owner, email_id, body.starred, body.spam, body.label_ids)
+    await container.emails.update_flags(
+        owner,
+        email_id,
+        EmailPatch(body.starred, body.spam, body.thread_status, body.label_ids, body.status),
+    )
     return _no_content()
+
+
+@router.post(
+    "/emails/{email_id}/forward",
+    status_code=status.HTTP_201_CREATED,
+    summary="Forward an email by saving it to the outbox",
+)
+async def forward_email(
+    email_id: UUID, body: ForwardRequest, container: ContainerDep, owner: OwnerDep
+) -> OutboxItem:
+    row = await container.forward.forward(
+        owner, email_id, ForwardTarget(body.to_address, body.note, body.subject, body.body)
+    )
+    return to_outbox_item(row)
+
+
+@router.post(
+    "/emails/{email_id}/reply",
+    status_code=status.HTTP_201_CREATED,
+    summary="Save or send a reply that the person wrote, with optional files",
+)
+async def reply_to_email(
+    email_id: UUID,
+    container: ContainerDep,
+    owner: OwnerDep,
+    to_address: Annotated[
+        str, Form(alias="toAddress", max_length=ADDRESS_MAX_LENGTH, pattern=ADDRESS_PATTERN)
+    ],
+    subject: Annotated[str, Form(min_length=1, max_length=FORWARD_SUBJECT_MAX_LENGTH)],
+    body: Annotated[str, Form(min_length=1, max_length=FORWARD_BODY_MAX_LENGTH)],
+    files: Annotated[list[UploadFile] | None, File()] = None,
+) -> OutboxItem:
+    uploads = tuple(Upload(file.filename or "", file.read) for file in files or [])
+    row = await container.forward.forward(
+        owner, email_id, ForwardTarget(to_address, None, subject, body, uploads)
+    )
+    return to_outbox_item(row)
 
 
 @router.get("/emails/{email_id}/comments", summary="Comments on an email")

@@ -4,7 +4,6 @@ import {
   createEmail,
   deleteEmail,
   emptyTrash,
-  loadDemoEmails,
   restoreEmail,
   trashEmail,
   updateEmailFlags,
@@ -13,6 +12,9 @@ import {
   type NewEmail,
   type RunOptions,
 } from '@requests/emails.requests'
+
+import { applyBulk } from '@requests/bulk.requests'
+import type { BulkAction } from '@constants/bulk.constants'
 
 import { useAsyncAction } from './useAsyncAction'
 
@@ -33,10 +35,6 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
   const upload = useCallback(
     async (file: File, options: RunOptions) =>
       onCreated((await uploadEmail(file, options)).emailIds),
-    [onCreated],
-  )
-  const loadDemo = useCallback(
-    async () => onCreated((await loadDemoEmails()).emailIds),
     [onCreated],
   )
   const remove = useCallback(
@@ -71,46 +69,53 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
     },
     [onChanged],
   )
+  const bulk = useCallback(
+    async (emailIds: string[], action: BulkAction) => {
+      await Promise.all(emailIds.map((emailId) => applyBulk(emailId, action)))
+      await onRemoved(null)
+    },
+    [onRemoved],
+  )
 
   const submitAction = useAsyncAction(submit)
   const uploadAction = useAsyncAction(upload)
-  const demoAction = useAsyncAction(loadDemo)
   const removeAction = useAsyncAction(remove)
   const trashAction = useAsyncAction(trash)
   const restoreAction = useAsyncAction(restore)
   const emptyAction = useAsyncAction(clearTrash)
   const flagAction = useAsyncAction(flag)
+  const bulkAction = useAsyncAction(bulk)
 
   const error =
     submitAction.error ??
     uploadAction.error ??
-    demoAction.error ??
     removeAction.error ??
     trashAction.error ??
     restoreAction.error ??
     emptyAction.error ??
-    flagAction.error
+    flagAction.error ??
+    bulkAction.error
   return useMemo(
     () => ({
       submit: submitAction,
       upload: uploadAction,
-      demo: demoAction,
       remove: removeAction,
       trash: trashAction,
       restore: restoreAction,
       emptyTrash: emptyAction,
       flag: flagAction,
+      bulk: bulkAction,
       error,
     }),
     [
       submitAction,
       uploadAction,
-      demoAction,
       removeAction,
       trashAction,
       restoreAction,
       emptyAction,
       flagAction,
+      bulkAction,
       error,
     ],
   )

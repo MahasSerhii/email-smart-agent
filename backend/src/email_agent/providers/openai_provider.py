@@ -10,6 +10,7 @@ from email_agent.models.llm import (
     Completion,
     ImageInput,
     LlmProvider,
+    ModelChoice,
     TranscribeInput,
 )
 
@@ -18,16 +19,21 @@ NO_CONTENT = "The model returned no content"
 
 class OpenAiProvider(LlmProvider):
     def __init__(
-        self, settings: Settings, base_url: str | None = None, api_key: str | None = None
+        self,
+        settings: Settings,
+        choice: ModelChoice,
+        base_url: str | None = None,
+        api_key: str | None = None,
     ) -> None:
         self._settings = settings
+        self._choice = choice
         self._client = AsyncOpenAI(
             api_key=api_key or settings.LLM_API_KEY or None, base_url=base_url or None
         )
 
     async def complete(self, prompt: ChatPrompt, timeout_seconds: float) -> Completion:
         response = await self._client.chat.completions.create(
-            model=self._settings.LLM_CHAT_MODEL,
+            model=self._choice.chat,
             messages=[
                 {"role": "system", "content": prompt.system},
                 {"role": "user", "content": prompt.user},
@@ -45,6 +51,10 @@ class OpenAiProvider(LlmProvider):
             tokens_out=usage.completion_tokens if usage else 0,
         )
 
+    async def list_models(self) -> list[str]:
+        page = await self._client.models.list()
+        return sorted({item.id for item in page.data})
+
     async def transcribe(self, request: TranscribeInput) -> str:
         result = await self._client.audio.transcriptions.create(
             model=self._settings.LLM_TRANSCRIPTION_MODEL,
@@ -56,7 +66,7 @@ class OpenAiProvider(LlmProvider):
     async def describe_image(self, image: ImageInput) -> str:
         encoded = base64.b64encode(image.data).decode("ascii")
         response = await self._client.chat.completions.create(
-            model=self._settings.LLM_VISION_MODEL or self._settings.LLM_CHAT_MODEL,
+            model=self._choice.vision_or_chat,
             messages=[
                 {
                     "role": "user",

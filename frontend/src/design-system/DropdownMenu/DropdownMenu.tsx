@@ -69,6 +69,7 @@ export const DropdownMenu = ({ label, value, options, onChange, icon }: Dropdown
         type="button"
         className={DROPDOWN_TRIGGER}
         aria-label={label}
+        title={label}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={menuId}

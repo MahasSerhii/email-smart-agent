@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { CommentsSection } from '@components/CommentsSection/CommentsSection'
 import type { useEmailComments } from '@hooks/useEmailComments'
 
-import { renderWithProviders } from '../../helpers/render'
+import { confirmDeletion, renderWithProviders } from '../../helpers/render'
 
 const action = () => ({
   run: vi.fn().mockResolvedValue(undefined),
@@ -53,9 +53,11 @@ describe('CommentsSection', () => {
     await waitFor(() => expect(comments.edit.run).toHaveBeenCalledWith('c1', 'Call back today'))
   })
 
-  it('deletes a comment', () => {
+  it('deletes a comment after a confirmation', async () => {
     const comments = show()
     fireEvent.click(screen.getByRole('button', { name: 'Delete comment' }))
-    expect(comments.remove.run).toHaveBeenCalledWith('c1')
+    expect(comments.remove.run).not.toHaveBeenCalled()
+    confirmDeletion()
+    await waitFor(() => expect(comments.remove.run).toHaveBeenCalledWith('c1'))
   })
 })

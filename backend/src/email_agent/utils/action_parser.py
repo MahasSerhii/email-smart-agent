@@ -1,5 +1,6 @@
 from pydantic import ValidationError
 
+from email_agent.constants.enums import ToolName
 from email_agent.constants.limits import DRAFT_BODY_MAX_LENGTH, SUBJECT_MAX_LENGTH
 from email_agent.exceptions import AgentOutputInvalidError
 from email_agent.models.agent import (
@@ -60,8 +61,29 @@ def _draft_from(data: dict[str, object]) -> DraftAction:
     return DraftAction(draft=content)
 
 
+ARGS_KEY = "args"
+TOOL_NAMES = frozenset(str(name) for name in ToolName)
+
+
+def _normalised(data: dict[str, object]) -> dict[str, object]:
+    kind = data.get(ACTION_KEY)
+    if isinstance(kind, str) and kind in TOOL_NAMES:
+        nested = data.get(ARGS_KEY)
+        args = (
+            nested
+            if isinstance(nested, dict)
+            else {key: value for key, value in data.items() if key != ACTION_KEY}
+        )
+        return {ACTION_KEY: TOOL_KEY, TOOL_KEY: kind, ARGS_KEY: args}
+    if kind is None and isinstance(data.get(TOOL_KEY), str):
+        return {**data, ACTION_KEY: TOOL_KEY}
+    if kind is None and SUBJECT_KEY in data and BODY_KEY in data:
+        return {**data, ACTION_KEY: DRAFT_KEY}
+    return data
+
+
 def parse_action(text: str) -> AgentAction:
-    data = _object_from(text)
+    data = _normalised(_object_from(text))
     kind = data.get(ACTION_KEY)
     if kind == DRAFT_KEY:
         return _draft_from(data)

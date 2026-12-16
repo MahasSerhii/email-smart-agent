@@ -40,6 +40,8 @@ class FakeMailClient(MailClient):
         raw = f"Message-ID: <parcel-7@example.com>\n{mail('Parcel', 'Where is my parcel?')}"
         self.inbox = [FetchedMail(7, raw.encode())]
         self.drafts: list[DraftMessage] = []
+        self.sent: list[DraftMessage] = []
+        self.reject_send = False
         self.periods: list[MailPeriod] = []
         self.used_passwords: list[str] = []
 
@@ -64,6 +66,11 @@ class FakeMailClient(MailClient):
 
     async def save_draft(self, settings: MailSettings, draft: DraftMessage) -> None:
         self.drafts.append(draft)
+
+    async def send(self, settings: MailSettings, message: DraftMessage) -> None:
+        if self.reject_send:
+            raise MailAuthFailedError
+        self.sent.append(message)
 
 
 @pytest_asyncio.fixture

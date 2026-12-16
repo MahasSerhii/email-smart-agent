@@ -1,3 +1,4 @@
+from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
@@ -10,16 +11,18 @@ from email_agent.constants.enums import (
     DraftStatus,
     EmailCategory,
     EmailSource,
+    EmailStatus,
     LabelColor,
     MailProvider,
     OrderStatus,
     RunStatus,
-    ScenarioKind,
     StepStatus,
     StepType,
     TemplateKind,
+    ThreadStatus,
     Urgency,
 )
+from email_agent.constants.instruction import InstructionSource
 from email_agent.models.json_types import JsonObject
 
 
@@ -49,6 +52,8 @@ class EmailRow(BaseModel):
     mailbox_id: UUID | None = None
     starred: bool = False
     spam: bool = False
+    thread_status: ThreadStatus = ThreadStatus.OPEN
+    status_override: EmailStatus | None = None
     trashed_at: datetime | None = None
     label_ids: list[UUID] = []
     comment_count: int = 0
@@ -68,7 +73,9 @@ class RunRow(BaseModel):
     tone: str
     tone_guide: str
     instruction: str | None
+    instruction_source: InstructionSource = InstructionSource.NONE
     reference_urls: list[str] = []
+    source_ids: list[UUID] = []
     total_tokens: int
     cost_usd: float
     error: str | None
@@ -134,18 +141,6 @@ class AuditRow(BaseModel):
     created_at: datetime
 
 
-class OutboxRow(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    id: UUID
-    draft_id: UUID
-    to_address: str
-    subject: str
-    body: str
-    created_at: datetime
-    sent_at: datetime | None
-
-
 class KbHit(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -172,6 +167,14 @@ class Order(BaseModel):
     estimated_delivery: str | None
 
 
+@dataclass(frozen=True)
+class TemplateLinks:
+    triggers: list[str] = field(default_factory=list)
+    source_ids: list[UUID] = field(default_factory=list)
+    tone_id: UUID | None = None
+    label_id: UUID | None = None
+
+
 class TemplateRow(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -182,6 +185,10 @@ class TemplateRow(BaseModel):
     content: str
     enabled: bool
     is_default: bool
+    triggers: list[str] = []
+    source_ids: list[UUID] = []
+    tone_id: UUID | None = None
+    label_id: UUID | None = None
 
 
 class MailboxRow(BaseModel):
@@ -201,9 +208,17 @@ class OverviewRow(BaseModel):
     urgency: Urgency | None
     run_status: RunStatus | None
     draft_status: DraftStatus | None
+    status_override: EmailStatus | None
     trashed: bool
     starred: bool
     spam: bool
+    total: int
+
+
+class LabelCountRow(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    label_id: UUID
     total: int
 
 
@@ -214,6 +229,8 @@ class LabelRow(BaseModel):
     owner_id: UUID
     name: str
     color: LabelColor
+    show_in_sidebar: bool = True
+    show_in_list: bool = True
 
 
 class CommentRow(BaseModel):
@@ -263,21 +280,3 @@ class ConnectionRow(BaseModel):
     last_uid: int
     last_synced_at: datetime | None
     last_error: str | None
-
-
-class ScenarioRow(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    id: UUID
-    owner_id: UUID
-    name: str
-    kind: ScenarioKind
-    enabled: bool
-    url: str
-    auth_header: str | None
-    auth_secret_enc: str | None
-    categories: list[EmailCategory]
-    urgencies: list[Urgency]
-    languages: list[str]
-    mailbox_id: UUID | None
-    keyword: str

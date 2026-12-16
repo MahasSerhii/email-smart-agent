@@ -12,7 +12,7 @@ help:
 	@echo "make verify       ruff, mypy and pytest for the backend"
 	@echo "make eval         run the evaluation set with the provider from .env"
 	@echo "make eval-record  re-record model replies with the fake model into eval/recordings"
-	@echo "make openapi      export backend/openapi.json and regenerate the frontend client"
+	@echo "make openapi      export frontend/openapi.json from the API and regenerate the frontend client"
 
 install:
 	uv sync
@@ -58,7 +58,7 @@ eval-record: setup
 	set -a; . ./.env; set +a; LLM_PROVIDER=fake LLM_RECORD=true uv run python -m email_agent.scripts.run_eval
 
 openapi:
-	uv run python -m email_agent.scripts.export_openapi openapi.json
+	uv run python -m email_agent.scripts.export_openapi $(ROOT)/frontend/openapi.json
 	npm --prefix $(ROOT)/frontend run generate:types
 
 check:

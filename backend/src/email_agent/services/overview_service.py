@@ -1,14 +1,13 @@
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from uuid import UUID
 
-from email_agent.constants.enums import DraftStatus, EmailCategory, RunStatus, Urgency
-from email_agent.models.domain import OverviewRow
+from email_agent.constants.enums import EmailCategory, EmailStatus, Urgency
+from email_agent.models.domain import LabelCountRow, OverviewRow
+from email_agent.repositories.outbox import OutboxRepository
 from email_agent.repositories.overview import OverviewRepository
-
-PROCESSING = {RunStatus.QUEUED, RunStatus.RUNNING}
-APPROVED = {DraftStatus.APPROVED, DraftStatus.EDITED}
+from email_agent.utils.email_status import effective_status
 
 
 @dataclass(frozen=True)
@@ -30,13 +29,19 @@ class Overview:
     starred: int = 0
     spam: int = 0
     trashed: int = 0
+    outbox: int = 0
     by_category: dict[EmailCategory, int] = field(default_factory=dict)
     by_urgency: dict[Urgency, int] = field(default_factory=dict)
     by_mailbox: list[MailboxCount] = field(default_factory=list)
+    by_label: list[LabelCountRow] = field(default_factory=list)
+
+
+def _status(row: OverviewRow) -> EmailStatus | None:
+    return effective_status(row.status_override, row.run_status, row.draft_status)
 
 
 def _awaiting(row: OverviewRow) -> bool:
-    return row.draft_status is DraftStatus.PENDING
+    return _status(row) is EmailStatus.AWAITING_REVIEW
 
 
 def _count(rows: list[OverviewRow], predicate: Callable[[OverviewRow], bool]) -> int:
@@ -61,11 +66,11 @@ def build_overview(rows: list[OverviewRow], mailbox_id: UUID | None) -> Overview
     return Overview(
         total=sum(row.total for row in scoped),
         awaiting_review=_count(scoped, _awaiting),
-        approved=_count(scoped, lambda row: row.draft_status in APPROVED),
-        rejected=_count(scoped, lambda row: row.draft_status is DraftStatus.REJECTED),
-        escalated=_count(scoped, lambda row: row.run_status is RunStatus.ESCALATED),
-        processing=_count(scoped, lambda row: row.run_status in PROCESSING),
-        failed=_count(scoped, lambda row: row.run_status is RunStatus.FAILED),
+        approved=_count(scoped, lambda row: _status(row) is EmailStatus.APPROVED),
+        rejected=_count(scoped, lambda row: _status(row) is EmailStatus.REJECTED),
+        escalated=_count(scoped, lambda row: _status(row) is EmailStatus.ESCALATED),
+        processing=_count(scoped, lambda row: _status(row) is EmailStatus.PROCESSING),
+        failed=_count(scoped, lambda row: _status(row) is EmailStatus.FAILED),
         starred=_count(scoped, lambda row: row.starred),
         spam=_count(in_mailbox, lambda row: row.spam and not row.trashed),
         trashed=_count(in_mailbox, lambda row: row.trashed),
@@ -83,8 +88,14 @@ def build_overview(rows: list[OverviewRow], mailbox_id: UUID | None) -> Overview
 
 
 class OverviewService:
-    def __init__(self, overview: OverviewRepository) -> None:
+    def __init__(self, overview: OverviewRepository, outbox: OutboxRepository) -> None:
         self._overview = overview
+        self._outbox = outbox
 
     async def get(self, owner_id: UUID, mailbox_id: UUID | None) -> Overview:
-        return build_overview(await self._overview.groups(owner_id), mailbox_id)
+        built = build_overview(await self._overview.groups(owner_id), mailbox_id)
+        return replace(
+            built,
+            outbox=await self._outbox.count(owner_id),
+            by_label=await self._overview.label_counts(owner_id),
+        )

@@ -75,10 +75,36 @@ async def test_sorting_and_search(client: httpx.AsyncClient, container: Containe
     assert [item["subject"] for item in by_subject] == ["Apple", "Banana order"]
     by_subject_desc = await _listing(client, sort="subject", order="desc")
     assert by_subject_desc[0]["subject"] == "Banana order"
-    assert len(await _listing(client, sort="urgency")) == 2
+    for sort in ("urgency", "category", "sender", "status", "label", "starred", "attachments"):
+        assert len(await _listing(client, sort=sort, order="desc")) == 2
+    await client.patch(f"/api/emails/{by_subject[1]['id']}", json={"starred": True})
+    starred_first = await _listing(client, sort="starred", order="desc")
+    assert starred_first[0]["subject"] == "Banana order"
+    await client.patch(f"/api/emails/{by_subject[0]['id']}", json={"status": "rejected"})
+    by_status = await _listing(client, sort="status", order="asc")
+    assert by_status[-1]["subject"] == "Apple"
     found = await _listing(client, q="banana")
     assert [item["subject"] for item in found] == ["Banana order"]
     assert await _listing(client, q="100%_") == []
+
+
+async def test_advanced_filters_narrow_the_list(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    await _send(client, container, "Banana order", "Where is my order ORD-1001 today?")
+    await _send(client, container, "Apple", "The heater is broken asap")
+    assert [i["subject"] for i in await _listing(client, subject="banana")] == ["Banana order"]
+    assert [i["subject"] for i in await _listing(client, has="heater broken")] == ["Apple"]
+    assert [i["subject"] for i in await _listing(client, without="heater")] == ["Banana order"]
+    assert len(await _listing(client, **{"from": "example"})) == 2
+    assert await _listing(client, **{"from": "nobody-here"}) == []
+    assert await _listing(client, hasAttachment="true") == []
+    assert len(await _listing(client, minSize="1", maxSize="100000")) == 2
+    assert await _listing(client, minSize="100000") == []
+    assert len(await _listing(client, dateFrom="2000-01-01", dateTo="2999-12-31")) == 2
+    assert await _listing(client, dateTo="2000-01-01") == []
+    assert await _listing(client, dateFrom="2999-01-01") == []
+    assert (await client.get("/api/emails", params={"dateFrom": "x"})).status_code == 400
 
 
 async def test_mailboxes_filter_hide_and_delete(
@@ -226,3 +252,138 @@ async def test_important_hides_spam_and_trashed_emails(
     await client.post(f"/api/emails/{first}/trash")
     assert await _listing(client, view="important") == []
     assert [item["id"] for item in await _listing(client, view="spam")] == [second]
+
+
+async def test_overview_counts_the_outbox(client: httpx.AsyncClient, container: Container) -> None:
+    assert (await client.get("/api/overview")).json()["outbox"] == 0
+    email_id = await _send(client, container, "Order ORD-1001", "Where is it?")
+    draft_id = (await client.get(f"/api/emails/{email_id}")).json()["draft"]["id"]
+    approved = await client.post(f"/api/drafts/{draft_id}/approve", json={})
+    assert approved.status_code == 200
+    assert (await client.get("/api/overview")).json()["outbox"] == 1
+
+
+async def test_status_filter_matches_the_overview_counts(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    waiting = await _send(client, container, "Order ORD-1001", "Where is my order ORD-1001?")
+    approved = await _send(client, container, "Order ORD-1002", "Where is my order ORD-1002?")
+    escalated = await _send(client, container, "Lawsuit", "I will sue you, my lawyer is involved")
+    draft_id = (await client.get(f"/api/emails/{approved}")).json()["draft"]["id"]
+    await client.post(f"/api/drafts/{draft_id}/approve", json={})
+    overview = (await client.get("/api/overview")).json()
+
+    def ids(items: list[dict[str, object]]) -> set[object]:
+        return {item["id"] for item in items}
+
+    assert ids(await _listing(client, status="approved")) == {approved}
+    assert ids(await _listing(client, status="awaiting_review")) == {waiting}
+    assert ids(await _listing(client, status="escalated")) == {escalated}
+    assert len(await _listing(client, status="approved")) == overview["approved"]
+    assert len(await _listing(client, status="awaiting_review")) == overview["awaitingReview"]
+    assert len(await _listing(client, status="escalated")) == overview["escalated"]
+    assert await _listing(client, status="failed") == []
+
+
+async def test_unknown_status_is_rejected(client: httpx.AsyncClient) -> None:
+    response = await client.get("/api/emails", params={"status": "nope"})
+    assert response.status_code == 400
+
+
+async def test_overview_counts_emails_per_label(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    label = (await client.post("/api/labels", json={"name": "VIP", "color": "blue"})).json()
+    first = await _send(client, container, "Order ORD-1001", "Where is it?")
+    second = await _send(client, container, "Hello", "hi")
+    for email_id in (first, second):
+        await client.patch(f"/api/emails/{email_id}", json={"labelIds": [label["id"]]})
+    counts = (await client.get("/api/overview")).json()["byLabel"]
+    assert counts == [{"labelId": label["id"], "total": 2}]
+    await client.post(f"/api/emails/{second}/trash")
+    assert (await client.get("/api/overview")).json()["byLabel"][0]["total"] == 1
+
+
+async def test_thread_status_defaults_to_open_and_can_change(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    email_id = await _send(client, container, "Order ORD-1001", "Where is it?")
+    assert (await _listing(client))[0]["threadStatus"] == "open"
+    patched = await client.patch(f"/api/emails/{email_id}", json={"threadStatus": "pending"})
+    assert patched.status_code == 204
+    assert (await client.get(f"/api/emails/{email_id}")).json()["email"]["threadStatus"] == (
+        "pending"
+    )
+    assert (
+        await client.patch(f"/api/emails/{email_id}", json={"threadStatus": "x"})
+    ).status_code == 400
+    await client.patch(f"/api/emails/{email_id}", json={"threadStatus": "closed"})
+    assert (await _listing(client))[0]["threadStatus"] == "closed"
+
+
+async def test_status_can_be_set_by_hand_and_drives_filters_and_counts(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    email_id = await _send(client, container, "Order ORD-1001", "Where is it?")
+    patched = await client.patch(f"/api/emails/{email_id}", json={"status": "escalated"})
+    assert patched.status_code == 204
+    assert (await client.get(f"/api/emails/{email_id}")).json()["email"]["status"] == "escalated"
+    assert (await _listing(client, status="escalated"))[0]["id"] == email_id
+    assert await _listing(client, status="awaiting_review") == []
+    assert (await client.get("/api/overview")).json()["escalated"] == 1
+    assert (await client.patch(f"/api/emails/{email_id}", json={"status": "x"})).status_code == 400
+
+
+async def test_forwarding_saves_a_quoted_message_to_the_outbox(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    email_id = await _send(client, container, "Order ORD-1001", "Where is it?")
+    response = await client.post(
+        f"/api/emails/{email_id}/forward",
+        json={"toAddress": "boss@example.com", "note": "Please check"},
+    )
+    assert response.status_code == 201
+    item = response.json()
+    assert item["toAddress"] == "boss@example.com"
+    assert item["subject"] == "Fwd: Order ORD-1001"
+    assert item["body"].startswith("Please check")
+    assert "Forwarded message" in item["body"]
+    assert "Where is it?" in item["body"]
+    assert (await client.get("/api/overview")).json()["outbox"] == 1
+    again = await client.post(
+        f"/api/emails/{email_id}/forward", json={"toAddress": "x@example.com"}
+    )
+    assert again.status_code == 201
+
+
+async def test_forwarding_rejects_a_bad_address_and_an_unknown_email(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    email_id = await _send(client, container, "Order ORD-1001", "Where is it?")
+    bad = await client.post(f"/api/emails/{email_id}/forward", json={"toAddress": "not-an-address"})
+    assert bad.status_code == 400
+    missing = await client.post(
+        "/api/emails/00000000-0000-0000-0000-000000000000/forward",
+        json={"toAddress": "a@example.com"},
+    )
+    assert missing.status_code == 404
+
+
+async def test_reset_removes_your_data_and_brings_the_defaults_back(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    await _send(client, container, "Order ORD-1001", "Where is it?")
+    await client.post("/api/labels", json={"name": "VIP", "color": "red"})
+    assert len(await _listing(client)) == 1
+    await container.db.execute(
+        "INSERT INTO llm_usage (kind, model, tokens_in, tokens_out, cost_usd, latency_ms)"
+        " VALUES ('chat', 'm', 1, 1, 0, 1)"
+    )
+    assert (await client.post("/api/reset")).status_code == 204
+    left = await container.db.execute("DELETE FROM llm_usage")
+    assert left == 0
+    assert await _listing(client) == []
+    assert (await client.get("/api/labels")).json()["labels"] == []
+    tones = (await client.get("/api/templates", params={"kind": "tone"})).json()["templates"]
+    assert tones
+    assert (await client.get("/api/priority")).status_code == 200

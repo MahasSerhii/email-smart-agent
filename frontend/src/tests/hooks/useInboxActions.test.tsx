@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 
+import { BulkAction } from '@constants/bulk.constants'
 import { useInboxActions } from '@hooks/useInboxActions'
 import * as requests from '@requests/emails.requests'
 
@@ -57,18 +58,27 @@ describe('useInboxActions', () => {
     expect(onCreated).toHaveBeenCalledWith(['a'])
   })
 
-  it('loads the demo emails', async () => {
-    vi.spyOn(requests, 'loadDemoEmails').mockResolvedValue({ emailIds: ['a'] })
-    const { result, onCreated } = setup()
-    await act(() => result.current.demo.run())
-    expect(onCreated).toHaveBeenCalledWith(['a'])
-  })
-
   it('deletes an email and then tells the screen', async () => {
     const remove = vi.spyOn(requests, 'deleteEmail').mockResolvedValue(undefined)
     const { result, onRemoved } = setup()
     await act(() => result.current.remove.run('a'))
     expect(remove).toHaveBeenCalledWith('a')
     expect(onRemoved).toHaveBeenCalledWith('a')
+  })
+
+  it('applies a bulk action to every id and refreshes once', async () => {
+    const trash = vi.spyOn(requests, 'trashEmail').mockResolvedValue(undefined)
+    const { result, onRemoved } = setup()
+    await act(() => result.current.bulk.run(['a', 'b', 'c'], BulkAction.Trash))
+    expect(trash).toHaveBeenCalledTimes(3)
+    expect(onRemoved).toHaveBeenCalledTimes(1)
+    expect(onRemoved).toHaveBeenCalledWith(null)
+  })
+
+  it('sends the flag for a bulk status change', async () => {
+    const flags = vi.spyOn(requests, 'updateEmailFlags').mockResolvedValue(undefined)
+    const { result } = setup()
+    await act(() => result.current.bulk.run(['a'], BulkAction.MarkApproved))
+    expect(flags).toHaveBeenCalledWith('a', { status: 'approved' })
   })
 })

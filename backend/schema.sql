@@ -225,3 +225,101 @@ CREATE TABLE IF NOT EXISTS api_scenarios (
 CREATE INDEX IF NOT EXISTS api_scenarios_owner_idx ON api_scenarios (owner_id, created_at);
 
 ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS reference_urls text[] NOT NULL DEFAULT '{}';
+
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS thread_status text NOT NULL DEFAULT 'open';
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS status_override text;
+ALTER TABLE outbox ALTER COLUMN draft_id DROP NOT NULL;
+
+CREATE TABLE IF NOT EXISTS app_settings (
+  key text PRIMARY KEY,
+  value text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS priority_rules (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  kind text NOT NULL,
+  name text NOT NULL,
+  score integer NOT NULL,
+  keywords text[] NOT NULL DEFAULT '{}',
+  enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS priority_rules_owner_idx ON priority_rules (owner_id, created_at);
+
+CREATE TABLE IF NOT EXISTS priority_levels (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  name text NOT NULL,
+  color text NOT NULL,
+  min_score integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS priority_levels_owner_idx ON priority_levels (owner_id, min_score);
+
+CREATE TABLE IF NOT EXISTS priority_seeded (
+  owner_id uuid PRIMARY KEY,
+  seeded_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE priority_seeded ADD COLUMN IF NOT EXISTS seed_version int NOT NULL DEFAULT 1;
+ALTER TABLE priority_seeded ALTER COLUMN seed_version SET DEFAULT 2;
+INSERT INTO priority_levels (owner_id, name, color, min_score)
+  SELECT owner_id, 'Normal', 'blue', 10 FROM priority_seeded WHERE seed_version < 2;
+INSERT INTO priority_rules (owner_id, kind, name, score, keywords, enabled)
+  SELECT owner_id, 'keywords', 'Order or payment words', 15,
+         ARRAY['order', 'payment', 'invoice', 'delivery', 'price', 'stock'], true
+  FROM priority_seeded WHERE seed_version < 2;
+UPDATE priority_seeded SET seed_version = 2 WHERE seed_version < 2;
+
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS email_id uuid REFERENCES emails(id) ON DELETE SET NULL;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS send_at timestamptz;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS cancelled_at timestamptz;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS failed_at timestamptz;
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS origin text NOT NULL DEFAULT 'manual';
+CREATE INDEX IF NOT EXISTS outbox_due_idx ON outbox (send_at) WHERE claimed_at IS NULL AND cancelled_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS data_sources (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL,
+  name text NOT NULL,
+  filename text NOT NULL,
+  content_type text NOT NULL,
+  kind text NOT NULL,
+  size_bytes integer NOT NULL,
+  extracted_text text NOT NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  tsv tsvector GENERATED ALWAYS AS (
+    to_tsvector('simple', name || ' ' || extracted_text)
+  ) STORED
+);
+CREATE INDEX IF NOT EXISTS data_sources_owner_idx ON data_sources (owner_id, created_at);
+CREATE INDEX IF NOT EXISTS data_sources_tsv_idx ON data_sources USING gin (tsv);
+
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS triggers text[] NOT NULL DEFAULT '{}';
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS source_ids uuid[] NOT NULL DEFAULT '{}';
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS tone_id uuid;
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS label_id uuid REFERENCES labels(id) ON DELETE SET NULL;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS source_ids uuid[] NOT NULL DEFAULT '{}';
+CREATE TABLE IF NOT EXISTS outbox_attachments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  outbox_id uuid NOT NULL REFERENCES outbox(id) ON DELETE CASCADE,
+  filename text NOT NULL,
+  content_type text NOT NULL,
+  data bytea NOT NULL
+);
+CREATE INDEX IF NOT EXISTS outbox_attachments_idx ON outbox_attachments (outbox_id);
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS instruction_source text NOT NULL DEFAULT 'none';
+
+ALTER TABLE labels ADD COLUMN IF NOT EXISTS show_in_sidebar boolean NOT NULL DEFAULT true;
+ALTER TABLE labels ADD COLUMN IF NOT EXISTS show_in_list boolean NOT NULL DEFAULT true;
+
+CREATE TABLE IF NOT EXISTS hidden_badges (
+  owner_id uuid NOT NULL,
+  badge_key text NOT NULL,
+  PRIMARY KEY (owner_id, badge_key)
+);
+
+UPDATE emails SET category = 'other' WHERE category = 'medical';
+DELETE FROM hidden_badges WHERE badge_key = 'category_medical';

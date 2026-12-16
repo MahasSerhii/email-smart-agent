@@ -11,6 +11,7 @@ from email_agent.constants.limits import (
 from email_agent.repositories.emails import EmailsRepository
 from email_agent.repositories.runs import RunsRepository
 from email_agent.services.agent_runner import AgentRunner
+from email_agent.services.screening_step import ScreeningStep
 
 logger = logging.getLogger(__name__)
 
@@ -23,11 +24,13 @@ class AgentWorker:
         runs: RunsRepository,
         emails: EmailsRepository,
         runner: AgentRunner,
+        screening: ScreeningStep,
         settings: Settings,
     ) -> None:
         self._runs = runs
         self._emails = emails
         self._runner = runner
+        self._screening = screening
         self._settings = settings
         self._tasks: list[asyncio.Task[None]] = []
 
@@ -50,7 +53,8 @@ class AgentWorker:
         run = await self._runs.claim()
         if run is None:
             return False
-        await self._runner.execute(run)
+        if not await self._screening.ignored(run):
+            await self._runner.execute(run)
         return True
 
     async def drain(self) -> int:

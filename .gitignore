@@ -50,7 +50,25 @@ __pycache__/
 
 .claude/
 
-backend/openapi.json
+# update tarballs and archives
+*.tgz
+_to_delete/
 
-backend/openapi.json
-backend/.env
+# test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+.hypothesis/
+
+# local services and runtime data
+*.pid
+*.sqlite
+*.sqlite3
+pgdata/
+.docker/
+
+# editors and OS
+*.code-workspace
+.history/
+.fleet/

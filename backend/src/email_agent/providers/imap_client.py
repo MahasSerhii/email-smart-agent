@@ -16,6 +16,7 @@ from email_agent.models.mail import (
     MailPeriod,
     MailSettings,
 )
+from email_agent.providers.smtp_sender import send_message
 
 SSL_PORT = 993
 MAX_MESSAGE_BYTES = 200_000
@@ -167,3 +168,6 @@ class ImapMailClient(MailClient):
 
     async def save_draft(self, settings: MailSettings, draft: DraftMessage) -> None:
         await asyncio.to_thread(_save_draft, settings, draft)
+
+    async def send(self, settings: MailSettings, message: DraftMessage) -> None:
+        await asyncio.to_thread(send_message, settings, message)

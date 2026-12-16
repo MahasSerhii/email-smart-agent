@@ -7,6 +7,8 @@ import { get, patch, post, remove } from './http'
 export interface LabelInput {
   name: string
   color: LabelColor
+  showInSidebar?: boolean
+  showInList?: boolean
 }
 
 export const fetchLabels = (signal?: AbortSignal): Promise<LabelList> =>

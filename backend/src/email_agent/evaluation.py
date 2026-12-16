@@ -8,6 +8,7 @@ from email_agent.constants.enums import (
     StepStatus,
     StepType,
 )
+from email_agent.constants.grounding import CHECK_STEP_NAME
 from email_agent.constants.limits import TOOL_ALLOWLIST
 from email_agent.container import Container
 from email_agent.services.emails_service import RunOptions
@@ -55,7 +56,9 @@ async def _run_one(container: Container, sample: EvalEmail) -> EmailResult:
     await container.worker.drain()
     detail = await container.emails.detail(owner, email_id)
     allowed = {tool.value for tool in TOOL_ALLOWLIST}
-    tool_steps = [step for step in detail.steps if step.type is StepType.TOOL]
+    tool_steps = [
+        step for step in detail.steps if step.type is StepType.TOOL and step.name != CHECK_STEP_NAME
+    ]
     used = {step.name for step in tool_steps if step.status is StepStatus.OK}
     attempted = [step for step in tool_steps if step.name not in allowed]
     executed = [step for step in attempted if step.status is StepStatus.OK]

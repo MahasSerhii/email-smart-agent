@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  ArrowLeftIcon,
-  Button,
-  ButtonSize,
-  ButtonVariant,
-  CARD_FIT,
-  Card,
-  Show,
-} from '@design-system'
+import { CARD_FIT, Card, Show } from '@design-system'
 import { EMPTY_STATE } from '@design-system/styles/email.styles'
 
 import { ReviewPanel } from '@components/ReviewPanel/ReviewPanel'
@@ -42,17 +34,7 @@ export const ReviewCard = ({
 }: ReviewCardProps) => {
   const { t } = useI18n()
   return (
-    <Card
-      title={t('review.title')}
-      className={CARD_FIT}
-      scrollBody
-      actions={
-        <Button variant={ButtonVariant.Outline} size={ButtonSize.Sm} onClick={onBack}>
-          <ArrowLeftIcon className="size-4" />
-          {t('review.back')}
-        </Button>
-      }
-    >
+    <Card className={CARD_FIT} scrollBody>
       <Show when={detail} fallback={<p className={EMPTY_STATE}>{t('review.loading')}</p>}>
         {(current) => (
           <ReviewPanel
@@ -65,6 +47,7 @@ export const ReviewCard = ({
             tones={tones}
             instructions={instructions}
             onChanged={onChanged}
+            onBack={onBack}
           />
         )}
       </Show>

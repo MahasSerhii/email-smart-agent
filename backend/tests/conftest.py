@@ -15,9 +15,9 @@ from email_agent.container import Container, build_container
 from email_agent.main import create_app
 from email_agent.models.llm import LlmProvider
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = Path(__file__).resolve().parents[1] / "schema.sql"
-TABLES = "api_scenarios, mailbox_connections, attachments, email_comments, email_translations, email_labels, labels, reply_templates, mailboxes, seeded_owners, emails, agent_runs, run_steps, drafts, outbox, audit_log, kb_articles, llm_usage"
+TABLES = "api_scenarios, mailbox_connections, attachments, email_comments, email_translations, email_labels, labels, reply_templates, mailboxes, seeded_owners, emails, agent_runs, run_steps, drafts, outbox, audit_log, kb_articles, llm_usage, app_settings, priority_rules, priority_levels, priority_seeded"
 DEFAULT_TEST_URL = "postgresql://pgtest@localhost:5544/emailagent_test"
 
 

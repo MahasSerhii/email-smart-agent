@@ -25,7 +25,13 @@ from email_agent.integration_exceptions import (
     ServerMailboxNotSetError,
 )
 from email_agent.models.domain import ConnectionRow
-from email_agent.models.mail import DraftMessage, MailClient, MailPeriod, MailSettings
+from email_agent.models.mail import (
+    DraftMessage,
+    MailAttachment,
+    MailClient,
+    MailPeriod,
+    MailSettings,
+)
 from email_agent.repositories.connections import ConnectionsRepository
 from email_agent.repositories.emails import EmailsRepository
 from email_agent.services.emails_service import EmailsService, RunOptions
@@ -195,6 +201,35 @@ class ConnectionsService:
             logger.warning("draft_save_failed mailbox=%s code=%s", row.mailbox_id, error.code)
             return False
         return True
+
+    async def send_mail(
+        self,
+        owner_id: UUID,
+        email_id: UUID | None,
+        to_address: str,
+        subject: str,
+        body: str,
+        attachments: tuple[MailAttachment, ...] = (),
+    ) -> bool | None:
+        email = await self._emails_repo.find_owned(email_id, owner_id) if email_id else None
+        row = await self._sending_row(owner_id, email.mailbox_id if email else None)
+        if row is None:
+            return None
+        message = DraftMessage(to_address, row.username, subject, body, None, attachments)
+        try:
+            await self._client.send(self._mail_settings(row), message)
+        except AppException as error:
+            logger.warning("mail_send_failed mailbox=%s code=%s", row.mailbox_id, error.code)
+            return False
+        return True
+
+    async def _sending_row(self, owner_id: UUID, mailbox_id: UUID | None) -> ConnectionRow | None:
+        if mailbox_id is not None:
+            found = await self._connections.find(mailbox_id, owner_id)
+            if found is not None:
+                return found
+        rows = await self._connections.list_for_owner(owner_id)
+        return rows[0] if rows else None
 
     async def _row(self, owner_id: UUID, mailbox_id: UUID) -> ConnectionRow:
         row = await self._connections.find(mailbox_id, owner_id)

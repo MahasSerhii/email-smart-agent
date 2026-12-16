@@ -56,3 +56,24 @@ def test_attachments_are_listed_inside_the_email_block_and_capped() -> None:
 
 def test_prompt_without_attachments_is_unchanged() -> None:
     assert "Attachments" not in build_classify_prompt(EMAIL).user
+
+
+def _act_prompt_for(language: str) -> str:
+    return build_act_prompt(
+        ActPromptInput(
+            email=EMAIL,
+            classification=Classification(
+                category=EmailCategory.OTHER, urgency=Urgency.NORMAL, language=language
+            ),
+            tone="Friendly",
+            tone_guide="warm",
+            instruction="",
+            observations=[],
+            steps_left=2,
+        )
+    ).user
+
+
+def test_act_prompt_names_the_reply_language() -> None:
+    assert "Reply language: Czech." in _act_prompt_for("cs")
+    assert "Reply language: fr." in _act_prompt_for("fr")

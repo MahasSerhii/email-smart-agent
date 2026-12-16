@@ -1,7 +1,7 @@
 from uuid import UUID, uuid4
 
 from email_agent.constants.enums import EmailCategory, ScenarioKind, Urgency
-from email_agent.models.domain import ScenarioRow
+from email_agent.models.scenario_row import ScenarioRow
 from email_agent.utils.scenario_match import MatchContext, matches
 
 

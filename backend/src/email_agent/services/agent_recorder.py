@@ -12,6 +12,13 @@ class AgentRecorder:
         self._runs = runs
         self._audit = audit
 
+    async def tool_error(
+        self, run_id: UUID, tool: str, args: JsonObject, reason: str, duration_ms: int
+    ) -> None:
+        await self.step(
+            run_id, StepType.TOOL, tool, StepStatus.ERROR, args, {"reason": reason}, 0, duration_ms
+        )
+
     async def step(
         self,
         run_id: UUID,

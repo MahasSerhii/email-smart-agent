@@ -22,11 +22,6 @@ CATEGORY_RULES: tuple[Rule[EmailCategory], ...] = (
         r"abogado|avocat",
     ),
     _rule(
-        EmailCategory.MEDICAL,
-        r"allerg|medical|doctor|symptom|medicine|arzt|medikament|lékař|léky|лікар|ліки|médico|"
-        r"médecin",
-    ),
-    _rule(
         EmailCategory.PAYMENT,
         r"refund|charged twice|chargeback|invoice|credit card|erstattung|rechnung|vrácení|faktur|"
         r"повернення коштів|рахунок|reembolso|remboursement",

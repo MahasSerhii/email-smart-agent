@@ -20,6 +20,11 @@ class MailboxCountView(ApiModel):
     awaiting_review: int
 
 
+class LabelCountView(ApiModel):
+    label_id: UUID
+    total: int
+
+
 class OverviewView(ApiModel):
     total: int
     awaiting_review: int
@@ -31,6 +36,8 @@ class OverviewView(ApiModel):
     starred: int
     spam: int
     trashed: int
+    outbox: int
     by_category: list[CategoryCount]
     by_urgency: list[UrgencyCount]
     by_mailbox: list[MailboxCountView]
+    by_label: list[LabelCountView]

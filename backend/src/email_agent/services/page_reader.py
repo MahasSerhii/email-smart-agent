@@ -12,6 +12,7 @@ from email_agent.constants.limits import (
 from email_agent.exceptions import AppException
 from email_agent.services.api_caller import ApiCaller, ApiResponse
 from email_agent.utils.html_text import html_to_text
+from email_agent.utils.page_redirect import redirect_target
 from email_agent.utils.text_util import truncate
 from email_agent.utils.url_template import host_of, is_valid_url
 
@@ -32,7 +33,7 @@ class PageReader:
     def __init__(self, caller: ApiCaller) -> None:
         self._caller = caller
 
-    async def read(self, url: str) -> PageResult:
+    async def read(self, url: str, max_chars: int = PAGE_PROMPT_MAX_CHARS) -> PageResult:
         host = host_of(url)
         try:
             response = await self._get(url)
@@ -46,16 +47,20 @@ class PageReader:
         title, text = html_to_text(response.text) if kind in HTML_TYPES else ("", response.text)
         if not text.strip():
             return PageResult(url, host, False, title, NOT_READABLE)
-        return PageResult(url, host, True, title, truncate(text, PAGE_PROMPT_MAX_CHARS))
+        return PageResult(url, host, True, title, truncate(text, max_chars))
 
     async def _get(self, url: str) -> ApiResponse:
         current = url
         headers = {"Accept": "text/html,text/plain;q=0.9", "User-Agent": CRAWLER_AGENT}
         for _ in range(MAX_REDIRECTS + 1):
             response = await self._caller.call(HttpMethod.GET, current, headers)
-            if response.status not in REDIRECT_STATUSES or not response.location:
-                return response
-            current = urljoin(current, response.location)
+            if response.status in REDIRECT_STATUSES and response.location:
+                current = urljoin(current, response.location)
+            else:
+                stub = redirect_target(response.text, current) if response.ok else None
+                if stub is None:
+                    return response
+                current = stub
             if not is_valid_url(current):
                 return response
         return response

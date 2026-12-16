@@ -1,9 +1,18 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 
+import type { BadgeKey } from '@constants/api.enums'
 import { ManageDialog } from '@components/ManageDialog/ManageDialog'
 
-import { INSTRUCTIONS, LABELS, MAILBOXES, META, SCENARIOS, TONES } from '../../helpers/fixtures'
-import { renderWithProviders } from '../../helpers/render'
+import {
+  INSTRUCTIONS,
+  LABELS,
+  MAILBOXES,
+  META,
+  MODELS_VIEW,
+  SCENARIOS,
+  TONES,
+} from '../../helpers/fixtures'
+import { confirmDeletion, renderWithProviders } from '../../helpers/render'
 
 const stubFetch = () => {
   const mock = vi.fn<typeof fetch>(async () =>
@@ -14,6 +23,10 @@ const stubFetch = () => {
       content: 'y',
       enabled: true,
       isDefault: false,
+      triggers: [],
+      sourceIds: [],
+      toneId: null,
+      labelId: null,
     }),
   )
   vi.stubGlobal('fetch', mock)
@@ -51,6 +64,42 @@ const show = () => {
     isLoaded: true,
     refresh: refresh(),
   }
+  const models = {
+    models: MODELS_VIEW,
+    error: null,
+    isLoaded: true,
+    refresh: refresh(),
+    action: {
+      run: vi.fn().mockResolvedValue(undefined),
+      isPending: false,
+      error: null,
+      clearError: vi.fn(),
+    },
+  }
+  const action = {
+    run: vi.fn().mockResolvedValue(undefined),
+    isPending: false,
+    error: null,
+    clearError: vi.fn(),
+  }
+  const sources = {
+    sources: [],
+    error: null,
+    isLoaded: true,
+    isBusy: false,
+    refresh: vi.fn().mockResolvedValue(undefined),
+    add: action,
+    addUrl: action,
+    toggle: action,
+    remove: action,
+  }
+  const badges = {
+    hidden: new Set<BadgeKey>(),
+    error: null,
+    isLoaded: true,
+    isBusy: false,
+    setVisible: action,
+  }
   renderWithProviders(
     <ManageDialog
       open
@@ -59,10 +108,14 @@ const show = () => {
       mailboxes={mailboxes}
       labels={labels}
       scenarios={scenarios}
+      models={models}
+      sources={sources}
+      badges={badges}
+      onOpenEmail={vi.fn()}
       onClose={vi.fn()}
     />,
   )
-  return { templates, mailboxes, labels, scenarios }
+  return { templates, mailboxes, labels, scenarios, models }
 }
 
 describe('ManageDialog', () => {
@@ -86,21 +139,33 @@ describe('ManageDialog', () => {
   it('hides a tone from the lists', async () => {
     const fetchMock = stubFetch()
     show()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Hide from lists' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('switch', { name: 'Visible' })[0] as HTMLElement)
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('PATCH')
     expect(sentBody(fetchMock)).toEqual({ enabled: false })
   })
 
+  it('hides a label from the sidebar and the list with one switch', async () => {
+    const fetchMock = stubFetch()
+    show()
+    fireEvent.click(screen.getByRole('tab', { name: 'Labels' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'Visible' }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('PATCH')
+    expect(sentBody(fetchMock)).toMatchObject({ showInSidebar: false, showInList: false })
+  })
+
   it('marks a tone as the default and removes the mark again', async () => {
     const fetchMock = stubFetch()
     show()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Use as default' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('switch', { name: 'Default' })[0] as HTMLElement)
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('PUT')
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/api/templates/tone-1/default')
-    expect(screen.getByText('Default')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Remove as default' }))
+    const defaults = screen.getAllByRole('switch', { name: 'Default' })
+    expect(defaults[0]).not.toBeChecked()
+    expect(defaults[1]).toBeChecked()
+    fireEvent.click(defaults[1] as HTMLElement)
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
     expect(fetchMock.mock.calls[1]?.[1]?.method).toBe('DELETE')
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain('/api/templates/tone-2/default')
@@ -110,6 +175,7 @@ describe('ManageDialog', () => {
     const fetchMock = stubFetch()
     show()
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0] as HTMLElement)
+    confirmDeletion()
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE')
   })

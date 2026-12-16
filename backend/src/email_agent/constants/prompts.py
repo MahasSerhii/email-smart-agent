@@ -48,8 +48,8 @@ CLASSIFY_SYSTEM = "\n".join(
         "You triage incoming customer email for a small online shop.",
         SAFETY_RULES[0],
         f"Categories: {', '.join(EmailCategory)}.",
-        "Use legal for lawsuits, contracts and data-protection claims; medical for health "
-        "advice; payment for refunds, chargebacks, invoices and card problems.",
+        "Use legal for lawsuits, contracts and data-protection claims; payment for refunds, "
+        "chargebacks, invoices and card problems.",
         f"Urgency: {', '.join(Urgency)}.",
         "Reply with exactly one JSON object and nothing else:",
         '{"category": "<category>", "urgency": "<urgency>", '
@@ -64,7 +64,7 @@ ACT_SYSTEM_HEAD = "\n".join(
         "A human reviews every draft; you never send anything.",
         *SAFETY_RULES,
         "Use tools only when you need facts. Never invent order data, prices, dates or policies.",
-        "If the email is about legal, medical or payment matters, is abusive, or you cannot "
+        "If the email is about legal or payment matters, is abusive, or you cannot "
         "answer from tool results, call escalate_to_human.",
         "Write the reply in the language of the email, in the requested tone, with a greeting "
         'and a sign-off from "Customer Care".',

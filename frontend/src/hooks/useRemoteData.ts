@@ -13,6 +13,7 @@ const IDLE = { data: null, loading: false, error: null }
 export const useRemoteData = <T>(
   load: (signal: AbortSignal) => Promise<T>,
   enabled: boolean,
+  reloadKey = 0,
 ): RemoteData<T> => {
   const [state, setState] = useState<RemoteData<T>>(IDLE)
 
@@ -27,7 +28,7 @@ export const useRemoteData = <T>(
         setState({ data: null, loading: false, error: toError(caught) })
       })
     return () => controller.abort()
-  }, [load, enabled])
+  }, [load, enabled, reloadKey])
 
   return state
 }

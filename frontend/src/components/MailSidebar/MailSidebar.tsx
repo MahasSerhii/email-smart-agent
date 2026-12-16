@@ -1,27 +1,28 @@
 'use client'
 
-import { Fragment, useCallback, useState } from 'react'
+import { Fragment, useCallback, useMemo } from 'react'
 
-import { Button, ButtonSize, ButtonVariant, PencilIcon, SendIcon, Show } from '@design-system'
-import { SIDEBAR_COLUMN, SIDEBAR_ITEM } from '@design-system/styles/layout.styles'
-import { LABEL_PICKER_ROW } from '@design-system/styles/label.styles'
+import { Button, ButtonSize, PencilIcon, SendIcon, Show } from '@design-system'
+import { SIDEBAR_COLUMN } from '@design-system/styles/layout.styles'
+import { LABEL_DOT_CLASSES } from '@design-system/styles/label.styles'
 
-import { LabelBadge } from '@components/LabelBadge/LabelBadge'
-import { OutboxDialog } from '@components/OutboxDialog/OutboxDialog'
-import { OverviewBar } from '@components/OverviewBar/OverviewBar'
+import type { EmailStatus } from '@constants/api.enums'
 import { EmailView } from '@constants/api.enums'
 import { VIEW_LABELS } from '@constants/email.constants'
+import { STATUS_ITEMS, VIEW_ICONS } from '@constants/sidebar.constants'
 import { useI18n } from '@contexts/I18nContext'
 import type { LabelView, OverviewView } from '@generated/openapi'
 import type { EmailQuery } from '@requests/emails.requests'
 
+import { SidebarItem } from './SidebarItem'
 import { SidebarSection } from './SidebarSection'
 
 export type MailSidebarProps = {
   query: EmailQuery
   overview: OverviewView | null
   labels: LabelView[]
-  sendingEnabled: boolean
+  isOutboxOpen: boolean
+  onOpenOutbox: () => void
   onChange: (patch: Partial<EmailQuery>) => void
   onCompose: () => void
 }
@@ -32,17 +33,23 @@ export const MailSidebar = ({
   query,
   overview,
   labels,
-  sendingEnabled,
+  isOutboxOpen,
+  onOpenOutbox,
   onChange,
   onCompose,
 }: MailSidebarProps) => {
   const { t } = useI18n()
-  const [isOutboxOpen, setIsOutboxOpen] = useState(false)
-  const openOutbox = useCallback(() => setIsOutboxOpen(true), [])
-  const closeOutbox = useCallback(() => setIsOutboxOpen(false), [])
-  const selectView = useCallback((view: EmailView) => () => onChange({ view }), [onChange])
+  const selectView = useCallback(
+    (view: EmailView) => () => onChange({ view, status: null }),
+    [onChange],
+  )
+  const selectStatus = useCallback(
+    (status: EmailStatus) => () =>
+      onChange(query.status === status ? { status: null } : { view: EmailView.Inbox, status }),
+    [onChange, query.status],
+  )
   const pickLabel = useCallback(
-    (id: string) => onChange({ labelId: query.labelId === id ? null : id }),
+    (id: string) => () => onChange({ labelId: query.labelId === id ? null : id }),
     [onChange, query.labelId],
   )
   const counts: Record<EmailView, number> = {
@@ -52,60 +59,66 @@ export const MailSidebar = ({
     [EmailView.Spam]: overview?.spam ?? 0,
     [EmailView.Trash]: overview?.trashed ?? 0,
   }
-  const variantFor = (selected: boolean) =>
-    selected ? ButtonVariant.Secondary : ButtonVariant.Ghost
+  const sidebarLabels = useMemo(() => labels.filter((label) => label.showInSidebar), [labels])
+  const labelCounts = useMemo(
+    () => new Map((overview?.byLabel ?? []).map((item) => [item.labelId, item.total])),
+    [overview],
+  )
 
   return (
     <aside className={SIDEBAR_COLUMN}>
-      <Button onClick={onCompose}>
+      <Button size={ButtonSize.Sm} onClick={onCompose}>
         <PencilIcon className="size-4" />
         {t('compose.open')}
       </Button>
       <SidebarSection title={t('sidebar.mail')}>
         {VIEWS.map((view) => (
           <Fragment key={view}>
-            <Button
-              size={ButtonSize.Sm}
-              variant={variantFor(query.view === view)}
-              aria-current={query.view === view ? 'page' : undefined}
-              className={SIDEBAR_ITEM}
+            <SidebarItem
+              icon={VIEW_ICONS[view]}
+              label={t(VIEW_LABELS[view])}
+              count={counts[view]}
+              active={!isOutboxOpen && query.view === view && query.status === null}
               onClick={selectView(view)}
-            >
-              <span>{t(VIEW_LABELS[view])}</span>
-              <span>{counts[view]}</span>
-            </Button>
+            />
             <Show when={view === EmailView.Inbox}>
-              <Button
-                size={ButtonSize.Sm}
-                variant={ButtonVariant.Ghost}
-                className={SIDEBAR_ITEM}
-                onClick={openOutbox}
-              >
-                <span>{t('outbox.link')}</span>
-                <SendIcon className="size-4" />
-              </Button>
+              <SidebarItem
+                icon={SendIcon}
+                label={t('outbox.link')}
+                count={overview?.outbox ?? 0}
+                active={isOutboxOpen}
+                onClick={onOpenOutbox}
+              />
             </Show>
           </Fragment>
         ))}
       </SidebarSection>
-      <Show when={labels.length > 0}>
+      <Show when={sidebarLabels.length > 0}>
         <SidebarSection title={t('sidebar.labels')}>
-          <div className={`${LABEL_PICKER_ROW} px-3`}>
-            {labels.map((label) => (
-              <LabelBadge
-                key={label.id}
-                label={label}
-                selected={query.labelId === label.id}
-                onClick={pickLabel}
-              />
-            ))}
-          </div>
+          {sidebarLabels.map((label) => (
+            <SidebarItem
+              key={label.id}
+              dotClassName={LABEL_DOT_CLASSES[label.color]}
+              label={label.name}
+              count={labelCounts.get(label.id) ?? 0}
+              active={query.labelId === label.id}
+              onClick={pickLabel(label.id)}
+            />
+          ))}
         </SidebarSection>
       </Show>
       <SidebarSection title={t('sidebar.status')}>
-        <OverviewBar overview={overview} compact />
+        {STATUS_ITEMS.map((item) => (
+          <SidebarItem
+            key={item.status}
+            icon={item.icon}
+            label={t(item.label)}
+            count={overview?.[item.count] ?? 0}
+            active={!isOutboxOpen && query.status === item.status}
+            onClick={selectStatus(item.status)}
+          />
+        ))}
       </SidebarSection>
-      <OutboxDialog open={isOutboxOpen} sendingEnabled={sendingEnabled} onClose={closeOutbox} />
     </aside>
   )
 }

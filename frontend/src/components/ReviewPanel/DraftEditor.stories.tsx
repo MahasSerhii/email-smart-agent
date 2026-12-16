@@ -11,6 +11,8 @@ const meta = {
     maxLength: 8000,
     onApprove: async () => undefined,
     onReject: async () => undefined,
+    onRegenerate: async () => undefined,
+    isRegenerating: false,
   },
 } satisfies Meta<typeof DraftEditor>
 

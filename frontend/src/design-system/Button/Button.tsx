@@ -15,6 +15,13 @@ import { cn } from '../utils/cn'
 import { Show } from '../Show/Show'
 import { Spinner } from '../Spinner/Spinner'
 import { buttonVariants } from './Button.styles'
+import { ButtonSize } from './Button.types'
+
+const ICON_ONLY_SIZES: (ButtonSize | null | undefined)[] = [
+  ButtonSize.Icon,
+  ButtonSize.IconSm,
+  ButtonSize.IconRound,
+]
 
 type ClickResult = void | Promise<void>
 
@@ -60,10 +67,12 @@ export const Button = ({
   )
 
   const isBusy = loading || isPending
+  const replacesContent = isBusy && spinner && ICON_ONLY_SIZES.includes(size)
 
   return (
     <button
       {...rest}
+      title={rest.title ?? rest['aria-label']}
       type={type}
       disabled={disabled || isBusy}
       aria-busy={isBusy}
@@ -73,7 +82,7 @@ export const Button = ({
       <Show when={isBusy && spinner}>
         <Spinner />
       </Show>
-      {children}
+      <Show when={!replacesContent}>{children}</Show>
     </button>
   )
 }

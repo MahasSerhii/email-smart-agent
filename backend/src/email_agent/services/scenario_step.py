@@ -50,7 +50,9 @@ class ScenarioStep:
             if detect_injection(text):
                 await self._recorder.log(run.id, AuditActor.SYSTEM, AuditAction.INJECTION_SUSPECTED)
             observations.append(
-                Observation(name, outcome.ok, truncate(text, OBSERVATION_MAX_CHARS))
+                Observation(
+                    name, outcome.ok, truncate(text, OBSERVATION_MAX_CHARS), grounded=outcome.ok
+                )
             )
         return observations
 

@@ -2,10 +2,10 @@ from uuid import UUID
 
 from email_agent.constants.enums import TemplateKind
 from email_agent.database import Database
-from email_agent.models.domain import TemplateRow
+from email_agent.models.domain import TemplateLinks, TemplateRow
 from email_agent.models.usage import TotalRow
 
-COLUMNS = "id, owner_id, kind, name, content, enabled, is_default"
+COLUMNS = "id, owner_id, kind, name, content, enabled, is_default, triggers, source_ids, tone_id, label_id"
 
 
 class TemplatesRepository:
@@ -68,13 +68,29 @@ class TemplatesRepository:
         return int(row.total) if row else 0
 
     async def insert(
-        self, owner_id: UUID, kind: TemplateKind, name: str, content: str
+        self,
+        owner_id: UUID,
+        kind: TemplateKind,
+        name: str,
+        content: str,
+        links: TemplateLinks | None = None,
     ) -> TemplateRow:
+        links = links or TemplateLinks()
         row = await self._db.fetch_one(
             TemplateRow,
-            f"""INSERT INTO reply_templates (owner_id, kind, name, content)
-                VALUES (%s, %s, %s, %s) RETURNING {COLUMNS}""",
-            (owner_id, kind, name, content),
+            f"""INSERT INTO reply_templates
+                (owner_id, kind, name, content, triggers, source_ids, tone_id, label_id)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING {COLUMNS}""",
+            (
+                owner_id,
+                kind,
+                name,
+                content,
+                links.triggers,
+                links.source_ids,
+                links.tone_id,
+                links.label_id,
+            ),
         )
         if row is None:
             message = "Template insert returned no row"
@@ -82,13 +98,40 @@ class TemplatesRepository:
         return row
 
     async def update(
-        self, template_id: UUID, owner_id: UUID, name: str, content: str, enabled: bool
+        self,
+        template_id: UUID,
+        owner_id: UUID,
+        name: str,
+        content: str,
+        enabled: bool,
+        links: TemplateLinks,
     ) -> TemplateRow | None:
         return await self._db.fetch_one(
             TemplateRow,
-            f"""UPDATE reply_templates SET name = %s, content = %s, enabled = %s
+            f"""UPDATE reply_templates
+                SET name = %s, content = %s, enabled = %s,
+                    triggers = %s, source_ids = %s, tone_id = %s, label_id = %s
                 WHERE id = %s AND owner_id = %s RETURNING {COLUMNS}""",
-            (name, content, enabled, template_id, owner_id),
+            (
+                name,
+                content,
+                enabled,
+                links.triggers,
+                links.source_ids,
+                links.tone_id,
+                links.label_id,
+                template_id,
+                owner_id,
+            ),
+        )
+
+    async def list_instructions_with_triggers(self, owner_id: UUID) -> list[TemplateRow]:
+        return await self._db.fetch(
+            TemplateRow,
+            f"""SELECT {COLUMNS} FROM reply_templates
+                WHERE owner_id = %s AND kind = %s AND enabled AND cardinality(triggers) > 0
+                ORDER BY created_at, id""",
+            (owner_id, TemplateKind.INSTRUCTION),
         )
 
     async def delete(self, template_id: UUID, owner_id: UUID) -> bool:

@@ -3,14 +3,30 @@
 import { Badge, BadgeVariant, Show } from '@design-system'
 import { BADGE_ROW } from '@design-system/styles/email.styles'
 
+import { BadgeKey } from '@constants/api.enums'
+import {
+  CATEGORY_KEYS,
+  DRAFT_KEYS,
+  RUN_KEYS,
+  THREAD_KEYS,
+  URGENCY_KEYS,
+} from '@constants/badge.constants'
 import {
   CATEGORY_BADGES,
   DRAFT_STATUS_BADGES,
   RUN_STATUS_BADGES,
+  THREAD_STATUS_BADGES,
   URGENCY_BADGES,
 } from '@constants/email.constants'
 import { useI18n } from '@contexts/I18nContext'
-import type { DraftStatus, EmailCategory, RunStatus, Urgency } from '@generated/openapi'
+import type { MessageKey } from '@locales'
+import type {
+  DraftStatus,
+  EmailCategory,
+  RunStatus,
+  ThreadStatus,
+  Urgency,
+} from '@generated/openapi'
 
 export type EmailBadgesProps = {
   category: EmailCategory | null
@@ -19,7 +35,11 @@ export type EmailBadgesProps = {
   injectionSuspected: boolean
   runStatus: RunStatus | null
   draftStatus: DraftStatus | null
+  threadStatus?: ThreadStatus | null
+  hidden?: ReadonlySet<BadgeKey>
 }
+
+const NONE_HIDDEN: ReadonlySet<BadgeKey> = new Set()
 
 export const EmailBadges = ({
   category,
@@ -28,37 +48,65 @@ export const EmailBadges = ({
   injectionSuspected,
   runStatus,
   draftStatus,
+  threadStatus = null,
+  hidden = NONE_HIDDEN,
 }: EmailBadgesProps) => {
   const { t } = useI18n()
+  const shown = (key: BadgeKey) => !hidden.has(key)
+  const hint = (key: MessageKey | undefined) => (key ? t(key) : undefined)
   return (
     <div className={BADGE_ROW}>
-      <Show when={runStatus}>
+      <Show when={runStatus && shown(RUN_KEYS[runStatus]) ? runStatus : null}>
         {(status) => (
-          <Badge variant={RUN_STATUS_BADGES[status].variant}>
+          <Badge
+            variant={RUN_STATUS_BADGES[status].variant}
+            title={hint(RUN_STATUS_BADGES[status].hint)}
+          >
             {t(RUN_STATUS_BADGES[status].label)}
           </Badge>
         )}
       </Show>
-      <Show when={category}>
+      <Show when={category && shown(CATEGORY_KEYS[category]) ? category : null}>
         {(value) => (
-          <Badge variant={CATEGORY_BADGES[value].variant}>{t(CATEGORY_BADGES[value].label)}</Badge>
+          <Badge variant={CATEGORY_BADGES[value].variant} title={hint(CATEGORY_BADGES[value].hint)}>
+            {t(CATEGORY_BADGES[value].label)}
+          </Badge>
         )}
       </Show>
-      <Show when={urgency}>
+      <Show when={urgency && shown(URGENCY_KEYS[urgency]) ? urgency : null}>
         {(value) => (
-          <Badge variant={URGENCY_BADGES[value].variant}>{t(URGENCY_BADGES[value].label)}</Badge>
+          <Badge variant={URGENCY_BADGES[value].variant} title={hint(URGENCY_BADGES[value].hint)}>
+            {t(URGENCY_BADGES[value].label)}
+          </Badge>
         )}
       </Show>
-      <Show when={language}>{(value) => <Badge>{value.toUpperCase()}</Badge>}</Show>
-      <Show when={draftStatus}>
+      <Show when={shown(BadgeKey.Language) ? language : null}>
+        {(value) => <Badge title={t('badge.language.hint')}>{value.toUpperCase()}</Badge>}
+      </Show>
+      <Show when={draftStatus && shown(DRAFT_KEYS[draftStatus]) ? draftStatus : null}>
         {(status) => (
-          <Badge variant={DRAFT_STATUS_BADGES[status].variant}>
+          <Badge
+            variant={DRAFT_STATUS_BADGES[status].variant}
+            title={hint(DRAFT_STATUS_BADGES[status].hint)}
+          >
             {t(DRAFT_STATUS_BADGES[status].label)}
           </Badge>
         )}
       </Show>
-      <Show when={injectionSuspected}>
-        <Badge variant={BadgeVariant.Danger}>{t('badge.injection')}</Badge>
+      <Show when={threadStatus && shown(THREAD_KEYS[threadStatus]) ? threadStatus : null}>
+        {(status) => (
+          <Badge
+            variant={THREAD_STATUS_BADGES[status].variant}
+            title={hint(THREAD_STATUS_BADGES[status].hint)}
+          >
+            {t(THREAD_STATUS_BADGES[status].label)}
+          </Badge>
+        )}
+      </Show>
+      <Show when={injectionSuspected && shown(BadgeKey.Injection)}>
+        <Badge variant={BadgeVariant.Danger} title={t('badge.injection.hint')}>
+          {t('badge.injection')}
+        </Badge>
       </Show>
     </div>
   )

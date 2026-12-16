@@ -14,7 +14,6 @@ class EmailCategory(StrEnum):
     PRODUCT_QUESTION = "product_question"
     COMPLAINT = "complaint"
     LEGAL = "legal"
-    MEDICAL = "medical"
     PAYMENT = "payment"
     OTHER = "other"
 
@@ -48,6 +47,14 @@ class LabelColor(StrEnum):
     PINK = "pink"
 
 
+class PriorityRuleKind(StrEnum):
+    NEW_EMAIL = "new_email"
+    KEYWORDS = "keywords"
+    FIRST_FROM_SENDER_TODAY = "first_from_sender_today"
+    REPEAT_FROM_SENDER_TODAY = "repeat_from_sender_today"
+    HAS_ATTACHMENT = "has_attachment"
+
+
 class EmailView(StrEnum):
     ALL = "all"
     INBOX = "inbox"
@@ -56,17 +63,19 @@ class EmailView(StrEnum):
     TRASH = "trash"
 
 
-class EmailSort(StrEnum):
-    RECEIVED = "received"
-    URGENCY = "urgency"
-    CATEGORY = "category"
-    SENDER = "sender"
-    SUBJECT = "subject"
+class ThreadStatus(StrEnum):
+    OPEN = "open"
+    PENDING = "pending"
+    CLOSED = "closed"
 
 
-class SortOrder(StrEnum):
-    ASC = "asc"
-    DESC = "desc"
+class EmailStatus(StrEnum):
+    AWAITING_REVIEW = "awaiting_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    ESCALATED = "escalated"
+    PROCESSING = "processing"
+    FAILED = "failed"
 
 
 class EmailSource(StrEnum):
@@ -135,6 +144,34 @@ class AuditAction(StrEnum):
     API_CALL_FAILED = "api_call_failed"
     PAGE_READ = "page_read"
     PAGE_FAILED = "page_failed"
+    MAIL_SENT = "mail_sent"
+    MAIL_SEND_FAILED = "mail_send_failed"
+    MAIL_CANCELLED = "mail_cancelled"
+    AUTO_REPLY_QUEUED = "auto_reply_queued"
+    AUTO_REPLY_SKIPPED = "auto_reply_skipped"
+    SOURCE_USED = "source_used"
+    TEMPLATE_MATCHED = "template_matched"
+    EMAIL_IGNORED = "email_ignored"
+
+
+class SourceKind(StrEnum):
+    DOCUMENT = "document"
+    SPREADSHEET = "spreadsheet"
+    IMAGE = "image"
+    WEBPAGE = "webpage"
+
+
+class OutboxStatus(StrEnum):
+    SAVED = "saved"
+    QUEUED = "queued"
+    SENT = "sent"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class OutboxOrigin(StrEnum):
+    MANUAL = "manual"
+    AUTO = "auto"
 
 
 class UsageKind(StrEnum):
@@ -194,6 +231,9 @@ class ErrorCode(StrEnum):
     ATTACHMENT_TOO_LARGE = "ATTACHMENT_TOO_LARGE"
     ATTACHMENT_UNREADABLE = "ATTACHMENT_UNREADABLE"
     TOO_MANY_ATTACHMENTS = "TOO_MANY_ATTACHMENTS"
+    SOURCE_NOT_FOUND = "SOURCE_NOT_FOUND"
+    TOO_MANY_SOURCES = "TOO_MANY_SOURCES"
+    SOURCE_PAGE_UNREADABLE = "SOURCE_PAGE_UNREADABLE"
     MAIL_NOT_CONFIGURED = "MAIL_NOT_CONFIGURED"
     MAIL_CONNECTION_FAILED = "MAIL_CONNECTION_FAILED"
     MAIL_AUTH_FAILED = "MAIL_AUTH_FAILED"
@@ -212,6 +252,12 @@ class ErrorCode(StrEnum):
     AGENT_TIMEOUT = "AGENT_TIMEOUT"
     TOOL_FAILED = "TOOL_FAILED"
     AUDIO_INVALID = "AUDIO_INVALID"
+    MODEL_NOT_AVAILABLE = "MODEL_NOT_AVAILABLE"
+    OUTBOX_NOT_FOUND = "OUTBOX_NOT_FOUND"
+    OUTBOX_NOT_CANCELLABLE = "OUTBOX_NOT_CANCELLABLE"
+    PRIORITY_RULE_NOT_FOUND = "PRIORITY_RULE_NOT_FOUND"
+    PRIORITY_LEVEL_NOT_FOUND = "PRIORITY_LEVEL_NOT_FOUND"
+    PRIORITY_LIMIT_REACHED = "PRIORITY_LIMIT_REACHED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
@@ -230,3 +276,12 @@ class ScenarioKind(StrEnum):
 class HttpMethod(StrEnum):
     GET = "GET"
     POST = "POST"
+
+
+class SettingKey(StrEnum):
+    CHAT_MODEL = "chat_model"
+    VISION_MODEL = "vision_model"
+    AUTO_REPLY = "auto_reply"
+    REQUIRE_DATA = "require_data"
+    HOLDING_REPLY = "holding_reply"
+    AGENT_POLICY = "agent_policy"

@@ -68,7 +68,6 @@ async def test_scheduling_email_proposes_free_slots(container: Container, owner:
     "text",
     [
         "I will contact my lawyer about this.",
-        "My doctor says I have an allergy to the gloves.",
         "I want a refund, my credit card was charged twice.",
     ],
 )

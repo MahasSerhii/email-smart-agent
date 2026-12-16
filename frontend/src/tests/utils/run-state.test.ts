@@ -1,4 +1,10 @@
-import { hasRunInProgress, isDraftOpen, isFinishedRun, isRunInProgress } from '@utils/run-state'
+import {
+  hasRunInProgress,
+  isDraftOpen,
+  isFinishedRun,
+  isRunInProgress,
+  needsPerson,
+} from '@utils/run-state'
 
 describe('run state', () => {
   it('knows which runs are still going', () => {
@@ -7,6 +13,13 @@ describe('run state', () => {
     expect(isRunInProgress('completed')).toBe(false)
     expect(isRunInProgress(null)).toBe(false)
     expect(isRunInProgress(undefined)).toBe(false)
+  })
+
+  it('knows when a run is waiting for a person', () => {
+    expect(needsPerson('escalated')).toBe(true)
+    expect(needsPerson('failed')).toBe(true)
+    expect(needsPerson('completed')).toBe(false)
+    expect(needsPerson(null)).toBe(false)
   })
 
   it('finds a running email in a list', () => {

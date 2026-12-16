@@ -14,7 +14,9 @@ POOL_MIN = 1
 POOL_MAX = 10
 STATEMENT_TIMEOUT_MS = 30000
 
-type SqlParam = str | int | float | bool | datetime | UUID | Jsonb | list[UUID] | list[str] | None
+type SqlParam = (
+    str | int | float | bool | bytes | datetime | UUID | Jsonb | list[UUID] | list[str] | None
+)
 
 
 class Database:
@@ -51,6 +53,11 @@ class Database:
         async with self._pool.connection() as connection:
             cursor = await connection.execute(sql, params)
             return cursor.rowcount
+
+    async def execute_all(self, statements: Sequence[tuple[str, Sequence[SqlParam]]]) -> None:
+        async with self._pool.connection() as connection, connection.transaction():
+            for sql, params in statements:
+                await connection.execute(sql, params)
 
     async def ping(self) -> bool:
         try:

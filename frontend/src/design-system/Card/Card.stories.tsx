@@ -20,3 +20,5 @@ export const Muted: Story = { args: { variant: CardVariant.Muted } }
 export const Outline: Story = { args: { variant: CardVariant.Outline, padding: CardPadding.Lg } }
 
 export const ScrollingBody: Story = { args: { scrollBody: true } }
+
+export const WithCount: Story = { args: { count: 12 } }

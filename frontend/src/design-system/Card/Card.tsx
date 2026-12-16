@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../utils/cn'
 import { Show } from '../Show/Show'
-import { CARD_BODY_SCROLL, ROW_BETWEEN, STACK, TEXT_HEADING } from '../styles'
+import { CARD_BODY_SCROLL, COUNT_PILL, ROW_BETWEEN, STACK, TEXT_HEADING } from '../styles'
 
 export enum CardVariant {
   Default = 'default',
@@ -40,6 +40,7 @@ export type CardProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> &
   VariantProps<typeof cardVariants> & {
     title?: ReactNode
     actions?: ReactNode
+    count?: number
     scrollBody?: boolean
   }
 
@@ -48,6 +49,7 @@ export const Card = ({
   padding,
   title,
   actions,
+  count,
   scrollBody = false,
   className,
   children,
@@ -57,7 +59,12 @@ export const Card = ({
     <Show when={title}>
       {(heading) => (
         <header className={ROW_BETWEEN}>
-          <h2 className={TEXT_HEADING}>{heading}</h2>
+          <div className="flex items-center gap-2.5">
+            <h2 className={TEXT_HEADING}>{heading}</h2>
+            <Show when={count !== undefined}>
+              <span className={COUNT_PILL}>{count}</span>
+            </Show>
+          </div>
           {actions}
         </header>
       )}

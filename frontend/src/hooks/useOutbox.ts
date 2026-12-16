@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import type { OutboxItem } from '@generated/openapi'
 
@@ -10,9 +10,15 @@ export interface OutboxState {
   items: OutboxItem[]
   loading: boolean
   error: Error | null
+  refresh: () => void
 }
 
 export const useOutbox = (enabled: boolean): OutboxState => {
-  const { data, loading, error } = useRemoteData(fetchOutbox, enabled)
-  return useMemo(() => ({ items: data?.items ?? [], loading, error }), [data, loading, error])
+  const [version, setVersion] = useState(0)
+  const { data, loading, error } = useRemoteData(fetchOutbox, enabled, version)
+  const refresh = useCallback(() => setVersion((current) => current + 1), [])
+  return useMemo(
+    () => ({ items: data?.items ?? [], loading, error, refresh }),
+    [data, loading, error, refresh],
+  )
 }

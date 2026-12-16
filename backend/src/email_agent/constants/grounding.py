@@ -1,0 +1,14 @@
+from enum import StrEnum
+
+
+class GroundingKind(StrEnum):
+    GROUNDED = "grounded"
+    HOLD = "hold"
+    ESCALATE = "escalate"
+
+
+CHECK_STEP_NAME = "check_data"
+NO_DATA_REASON = (
+    "No knowledge-base article, data source, order record or instruction could answer this "
+    "email, so a person has to reply."
+)

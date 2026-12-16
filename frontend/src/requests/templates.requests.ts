@@ -8,12 +8,16 @@ export interface NewTemplate {
   kind: TemplateKind
   name: string
   content: string
+  triggers?: string[]
+  labelId?: string | null
 }
 
 export interface TemplateChanges {
   name?: string
   content?: string
   enabled?: boolean
+  triggers?: string[]
+  labelId?: string | null
 }
 
 export const fetchTemplates = (signal?: AbortSignal): Promise<TemplateList> =>

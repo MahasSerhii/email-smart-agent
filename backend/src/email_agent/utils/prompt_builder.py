@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 
+from email_agent.constants.enums import Locale
 from email_agent.constants.limits import ATTACHMENT_PROMPT_MAX_CHARS
 from email_agent.constants.prompts import (
     ACT_SYSTEM_HEAD,
     CLASSIFY_SYSTEM,
+    LANGUAGE_NAMES,
     TOOL_CATALOG,
 )
 from email_agent.models.agent import Classification, Observation
@@ -40,6 +42,7 @@ class ActPromptInput:
     instruction: str | None
     observations: list[Observation]
     steps_left: int
+    policy: str = ""
 
 
 def _attachment_lines(attachments: tuple[MaskedAttachment, ...]) -> list[str]:
@@ -83,6 +86,13 @@ def build_classify_prompt(email: MaskedEmail) -> ChatPrompt:
     return ChatPrompt(system=CLASSIFY_SYSTEM, user=_email_block(email))
 
 
+def _language_name(code: str) -> str:
+    try:
+        return LANGUAGE_NAMES[Locale(code)]
+    except ValueError:
+        return code
+
+
 def build_act_prompt(request: ActPromptInput) -> ChatPrompt:
     tools = [f"- {line}" for line in TOOL_CATALOG.values()]
     system = "\n".join([ACT_SYSTEM_HEAD, "Tools:", *tools])
@@ -93,7 +103,10 @@ def build_act_prompt(request: ActPromptInput) -> ChatPrompt:
             f"Reviewer instruction: {request.instruction or NO_INSTRUCTION}",
             f"Classification: category={cls.category}, urgency={cls.urgency}, "
             f"language={cls.language}",
+            f"Reply language: {_language_name(cls.language)}. Write the whole reply in this "
+            "language, whatever language the sender name or the tone guide uses.",
             f"Tool calls left: {request.steps_left}",
+            *([request.policy] if request.policy else []),
             "",
             _email_block(request.email),
             "",

@@ -11,9 +11,10 @@ import {
   Select,
   Show,
   STACK,
+  Switch,
 } from '@design-system'
 import { ACTION_ROW } from '@design-system/styles/email.styles'
-import { MANAGER_FORM, MANAGER_LIST } from '@design-system/styles/manage.styles'
+import { MANAGER_FORM, MANAGER_FORM_ITEM, MANAGER_LIST } from '@design-system/styles/manage.styles'
 import { TEXT_MUTED } from '@design-system/styles/text.styles'
 
 import { LabelBadge } from '@components/LabelBadge/LabelBadge'
@@ -39,12 +40,16 @@ export const LabelManager = ({ items, nameMax = DEFAULT_NAME_MAX, actions }: Lab
   const [editingId, setEditingId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [color, setColor] = useState<LabelView['color']>(LabelColor.Blue)
+  const [showInSidebar, setShowInSidebar] = useState(true)
+  const [showInList, setShowInList] = useState(true)
   const { create, update, remove } = actions
   const busy = create.isPending || update.isPending || remove.isPending
 
   const startNew = useCallback(() => {
     setName('')
     setColor(LabelColor.Blue)
+    setShowInSidebar(true)
+    setShowInList(true)
     setEditingId(NEW_ITEM_ID)
   }, [])
   const startEdit = useCallback(
@@ -53,6 +58,8 @@ export const LabelManager = ({ items, nameMax = DEFAULT_NAME_MAX, actions }: Lab
       if (!item) return
       setName(item.name)
       setColor(item.color)
+      setShowInSidebar(item.showInSidebar)
+      setShowInList(item.showInList)
       setEditingId(id)
     },
     [items],
@@ -66,11 +73,28 @@ export const LabelManager = ({ items, nameMax = DEFAULT_NAME_MAX, actions }: Lab
     const next = COLORS.find((value) => value === event.target.value)
     if (next) setColor(next)
   }, [])
+  const toggleVisible = useCallback(
+    async (id: string) => {
+      const item = items.find((candidate) => candidate.id === id)
+      if (!item) return
+      const visible = !(item.showInSidebar || item.showInList)
+      await update.run(id, {
+        name: item.name,
+        color: item.color,
+        showInSidebar: visible,
+        showInList: visible,
+      })
+    },
+    [items, update],
+  )
+  const hideInSidebar = useCallback((hidden: boolean) => setShowInSidebar(!hidden), [])
+  const hideInList = useCallback((hidden: boolean) => setShowInList(!hidden), [])
   const save = useCallback(async () => {
-    if (editingId === NEW_ITEM_ID) await create.run({ name, color })
-    else if (editingId) await update.run(editingId, { name, color })
+    const values = { name, color, showInSidebar, showInList }
+    if (editingId === NEW_ITEM_ID) await create.run(values)
+    else if (editingId) await update.run(editingId, values)
     setEditingId(null)
-  }, [editingId, create, update, name, color])
+  }, [editingId, create, update, name, color, showInSidebar, showInList])
 
   const form = (
     <div className={MANAGER_FORM}>
@@ -86,6 +110,14 @@ export const LabelManager = ({ items, nameMax = DEFAULT_NAME_MAX, actions }: Lab
           ))}
         </Select>
       </FormField>
+      <div className={ACTION_ROW}>
+        <Switch checked={!showInSidebar} onChange={hideInSidebar}>
+          {t('manage.label.hideSidebar')}
+        </Switch>
+        <Switch checked={!showInList} onChange={hideInList}>
+          {t('manage.label.hideList')}
+        </Switch>
+      </div>
       <div className={ACTION_ROW}>
         <Button disabled={name.trim() === ''} loading={busy} onClick={save}>
           {t('manage.save')}
@@ -104,13 +136,18 @@ export const LabelManager = ({ items, nameMax = DEFAULT_NAME_MAX, actions }: Lab
       <ul className={MANAGER_LIST}>
         {items.map((item) =>
           item.id === editingId ? (
-            <li key={item.id}>{form}</li>
+            <li key={item.id} className={MANAGER_FORM_ITEM}>
+              {form}
+            </li>
           ) : (
             <ManagerRow
               key={item.id}
               id={item.id}
               title={<LabelBadge label={item} />}
+              itemName={item.name}
               busy={busy}
+              enabled={item.showInSidebar || item.showInList}
+              onToggle={toggleVisible}
               onEdit={startEdit}
               onDelete={remove.run}
             />

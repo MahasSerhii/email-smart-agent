@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from email_agent.constants.enums import EmailCategory, Urgency
-from email_agent.models.domain import ScenarioRow
+from email_agent.models.scenario_row import ScenarioRow
 
 
 @dataclass(frozen=True)

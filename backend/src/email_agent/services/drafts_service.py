@@ -3,10 +3,11 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from email_agent.config import Settings
-from email_agent.constants.enums import AuditAction, AuditActor, DraftStatus
+from email_agent.constants.enums import AuditAction, AuditActor, DraftStatus, OutboxOrigin
 from email_agent.exceptions import DraftAlreadyReviewedError, DraftNotFoundError
-from email_agent.models.domain import DraftOwner, DraftRow, OutboxRow
+from email_agent.models.domain import DraftOwner, DraftRow
 from email_agent.models.json_types import JsonObject
+from email_agent.models.outbox import OutboxRow
 from email_agent.repositories.audit import AuditRepository
 from email_agent.repositories.drafts import DraftsRepository
 from email_agent.repositories.outbox import OutboxRepository
@@ -40,14 +41,27 @@ class DraftsService:
         self._audit = audit
         self._settings = settings
 
-    async def approve(self, owner_id: UUID, draft_id: UUID, body: str | None) -> ReviewOutcome:
+    async def approve(
+        self,
+        owner_id: UUID,
+        draft_id: UUID,
+        body: str | None,
+        origin: OutboxOrigin = OutboxOrigin.MANUAL,
+    ) -> ReviewOutcome:
         owned = await self._pending(owner_id, draft_id)
         final_body = body if body is not None else owned.draft.body
         edited = final_body != owned.draft.original_body
         status = DraftStatus.EDITED if edited else DraftStatus.APPROVED
         reviewed = await self._review(owned, status, final_body, None)
         message = await self._outbox.create(
-            draft_id, owner_id, owned.sender, reviewed.subject, final_body
+            draft_id,
+            owned.email_id,
+            owner_id,
+            owned.sender,
+            reviewed.subject,
+            final_body,
+            self._delay(),
+            origin,
         )
         action = AuditAction.DRAFT_EDITED if edited else AuditAction.DRAFT_APPROVED
         await self._log(reviewed, action, {"sendingEnabled": self._settings.MAIL_SENDING_ENABLED})
@@ -55,6 +69,11 @@ class DraftsService:
         await self._save_to_mailbox(owner_id, owned, reviewed.subject, final_body, reviewed)
         await self._send_to_apis(owner_id, owned, reviewed.subject, final_body, reviewed)
         return ReviewOutcome(reviewed, message)
+
+    def _delay(self) -> int | None:
+        if not self._settings.MAIL_SENDING_ENABLED:
+            return None
+        return self._settings.MAIL_SEND_DELAY_SECONDS
 
     async def reject(self, owner_id: UUID, draft_id: UUID, reason: str | None) -> ReviewOutcome:
         owned = await self._pending(owner_id, draft_id)

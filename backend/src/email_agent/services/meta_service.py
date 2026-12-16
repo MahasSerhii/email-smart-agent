@@ -12,7 +12,8 @@ from email_agent.constants.limits import (
     NAME_MAX_LENGTH,
     TONE_GUIDE_MAX_LENGTH,
 )
-from email_agent.models.domain import OutboxRow
+from email_agent.models.llm import ModelChoice
+from email_agent.models.outbox import OutboxRow
 from email_agent.repositories.outbox import OutboxRepository
 
 
@@ -33,13 +34,14 @@ class Meta:
 
 
 class MetaService:
-    def __init__(self, outbox: OutboxRepository, settings: Settings) -> None:
+    def __init__(self, outbox: OutboxRepository, settings: Settings, choice: ModelChoice) -> None:
         self._outbox = outbox
+        self._choice = choice
         self._settings = settings
 
     def meta(self) -> Meta:
         return Meta(
-            model=self._settings.LLM_CHAT_MODEL,
+            model=self._choice.chat,
             sending_enabled=self._settings.MAIL_SENDING_ENABLED,
             instruction_max_length=INSTRUCTION_MAX_LENGTH,
             tone_guide_max_length=TONE_GUIDE_MAX_LENGTH,

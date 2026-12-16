@@ -11,6 +11,8 @@ class LabelView(ApiModel):
     id: UUID
     name: str
     color: LabelColor
+    show_in_sidebar: bool
+    show_in_list: bool
 
 
 class LabelList(ApiModel):
@@ -20,8 +22,12 @@ class LabelList(ApiModel):
 class CreateLabelRequest(ApiModel):
     name: str = Field(min_length=1, max_length=NAME_MAX_LENGTH)
     color: LabelColor = LabelColor.BLUE
+    show_in_sidebar: bool = True
+    show_in_list: bool = True
 
 
 class UpdateLabelRequest(ApiModel):
     name: str | None = Field(default=None, min_length=1, max_length=NAME_MAX_LENGTH)
     color: LabelColor | None = None
+    show_in_sidebar: bool | None = None
+    show_in_list: bool | None = None

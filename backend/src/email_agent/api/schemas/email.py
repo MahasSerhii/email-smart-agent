@@ -3,6 +3,9 @@ from uuid import UUID
 from pydantic import Field
 
 from email_agent.api.schemas.base import ApiModel, UtcDatetime
+from email_agent.api.schemas.outbox_item import OutboxItem
+from email_agent.api.schemas.priority import PriorityView
+from email_agent.api.schemas.sources import SourceUseView
 from email_agent.constants.enums import (
     AttachmentKind,
     AuditAction,
@@ -10,9 +13,11 @@ from email_agent.constants.enums import (
     DraftStatus,
     EmailCategory,
     EmailSource,
+    EmailStatus,
     RunStatus,
     StepStatus,
     StepType,
+    ThreadStatus,
     Urgency,
 )
 from email_agent.constants.limits import (
@@ -56,6 +61,7 @@ class EmailSummary(ApiModel):
     mailbox_id: UUID | None
     starred: bool
     spam: bool
+    thread_status: ThreadStatus
     trashed_at: UtcDatetime | None
     label_ids: list[UUID]
     comment_count: int
@@ -63,6 +69,7 @@ class EmailSummary(ApiModel):
     received_at: UtcDatetime
     run_status: RunStatus | None
     draft_status: DraftStatus | None
+    status: EmailStatus | None = None
 
 
 class EmailList(ApiModel):
@@ -133,6 +140,9 @@ class EmailDetail(ApiModel):
     draft: DraftView | None
     audit: list[AuditEntry]
     attachments: list[AttachmentView]
+    priority: PriorityView
+    outbox: OutboxItem | None
+    sources_used: list[SourceUseView]
 
 
 class CreatedEmails(ApiModel):
@@ -142,4 +152,6 @@ class CreatedEmails(ApiModel):
 class UpdateEmailRequest(ApiModel):
     starred: bool | None = None
     spam: bool | None = None
+    thread_status: ThreadStatus | None = None
+    status: EmailStatus | None = None
     label_ids: list[UUID] | None = Field(default=None, max_length=MAX_LABELS)

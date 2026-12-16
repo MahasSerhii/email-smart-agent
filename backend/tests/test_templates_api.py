@@ -1,3 +1,4 @@
+import asyncio
 from uuid import uuid4
 
 import httpx
@@ -88,3 +89,11 @@ async def test_templates_are_private_to_a_visitor(
     async with new_client(container) as other:
         response = await other.delete(f"/api/templates/{created.json()['id']}")
     assert response.status_code == 404
+
+
+async def test_parallel_first_requests_all_see_the_starter_templates(
+    client: httpx.AsyncClient,
+) -> None:
+    responses = await asyncio.gather(*(client.get("/api/templates") for _ in range(6)))
+    counts = {len(response.json()["templates"]) for response in responses}
+    assert counts == {5}

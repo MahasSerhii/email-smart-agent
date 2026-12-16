@@ -24,8 +24,9 @@ from email_agent.integration_exceptions import (
     ScenarioNotTestableError,
 )
 from email_agent.models.agent import Classification
-from email_agent.models.domain import EmailRow, ScenarioRow
+from email_agent.models.domain import EmailRow
 from email_agent.models.json_types import JsonObject
+from email_agent.models.scenario_row import ScenarioRow
 from email_agent.repositories.emails import EmailsRepository
 from email_agent.repositories.scenarios import ScenariosRepository
 from email_agent.services.api_caller import ApiCaller

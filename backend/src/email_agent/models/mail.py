@@ -36,12 +36,20 @@ class FetchResult:
 
 
 @dataclass(frozen=True)
+class MailAttachment:
+    filename: str
+    content_type: str
+    data: bytes
+
+
+@dataclass(frozen=True)
 class DraftMessage:
     to_address: str
     from_address: str
     subject: str
     body: str
     in_reply_to: str | None
+    attachments: tuple[MailAttachment, ...] = ()
 
 
 class MailClient(ABC):
@@ -60,3 +68,6 @@ class MailClient(ABC):
 
     @abstractmethod
     async def save_draft(self, settings: MailSettings, draft: DraftMessage) -> None: ...
+
+    @abstractmethod
+    async def send(self, settings: MailSettings, message: DraftMessage) -> None: ...

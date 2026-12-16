@@ -3,11 +3,12 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from email_agent.constants.enums import RunStatus
+from email_agent.constants.instruction import InstructionSource
 from email_agent.database import Database
 from email_agent.models.domain import NewStep, RunRow, StepRow
 from email_agent.models.usage import TotalRow
 
-RUN_COLUMNS = """id, email_id, status, tone, tone_guide, instruction, reference_urls, total_tokens, cost_usd, error,
+RUN_COLUMNS = """id, email_id, status, tone, tone_guide, instruction, instruction_source, reference_urls, source_ids, total_tokens, cost_usd, error,
     started_at, finished_at, created_at"""
 
 
@@ -21,13 +22,25 @@ class RunsRepository:
         tone: str,
         tone_guide: str,
         instruction: str | None,
+        instruction_source: InstructionSource,
         reference_urls: list[str],
+        source_ids: list[UUID],
     ) -> RunRow:
         row = await self._db.fetch_one(
             RunRow,
-            f"""INSERT INTO agent_runs (email_id, status, tone, tone_guide, instruction, reference_urls)
-                VALUES (%s, %s, %s, %s, %s, %s) RETURNING {RUN_COLUMNS}""",
-            (email_id, RunStatus.QUEUED, tone, tone_guide, instruction, reference_urls),
+            f"""INSERT INTO agent_runs (email_id, status, tone, tone_guide, instruction, instruction_source,
+                                        reference_urls, source_ids)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING {RUN_COLUMNS}""",
+            (
+                email_id,
+                RunStatus.QUEUED,
+                tone,
+                tone_guide,
+                instruction,
+                instruction_source,
+                reference_urls,
+                source_ids,
+            ),
         )
         if row is None:
             message = "Run insert returned no row"

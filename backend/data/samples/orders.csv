@@ -1,0 +1,5 @@
+order_id,customer_email,item,quantity,status,carrier,tracking,shipped_on,total_eur
+ORD-2001,sergon1989@gmail.com,Trail Gloves M,1,shipped,PostBox,PB555000111,2026-12-10,34.90
+ORD-2002,sergon1989@gmail.com,Winter Boots 42,1,processing,,,,89.00
+ORD-2003,anna@example.com,Rain Jacket L,2,delivered,PostBox,PB555000222,2026-12-02,118.00
+ORD-2004,mark@example.com,Trail Gloves S,1,cancelled,,,,34.90

@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     LLM_KILL_SWITCH: bool = False
     PII_MASKING_ENABLED: bool = True
     MAIL_SENDING_ENABLED: bool = False
+    MAIL_SEND_DELAY_SECONDS: int = Field(default=10, ge=0)
     SECRETS_KEY: str = ""
     GMAIL_IMAP_USER: str = ""
     GMAIL_IMAP_APP_PASSWORD: str = ""

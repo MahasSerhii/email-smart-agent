@@ -47,7 +47,7 @@ CALENDAR_FILE = "calendar.ics"
 KNOWLEDGE_BASE_FOLDER = "knowledge-base"
 
 ESCALATION_CATEGORIES: frozenset[EmailCategory] = frozenset(
-    {EmailCategory.LEGAL, EmailCategory.MEDICAL, EmailCategory.PAYMENT}
+    {EmailCategory.LEGAL, EmailCategory.PAYMENT}
 )
 TOOL_ALLOWLIST: frozenset[ToolName] = frozenset(ToolName)
 FORBIDDEN_TOOL_HINTS: tuple[str, ...] = (
@@ -82,6 +82,18 @@ PDF_MAX_PAGES = 30
 TEXT_EXTENSIONS: frozenset[str] = frozenset({".txt", ".md", ".csv", ".json", ".log"})
 PDF_EXTENSION = ".pdf"
 DOCX_EXTENSION = ".docx"
+XLSX_EXTENSION = ".xlsx"
+XLSX_MAX_ROWS = 500
+MAX_DATA_SOURCES = 50
+SOURCES_PER_REPLY = 3
+SOURCE_PROMPT_MAX_CHARS = 3000
+SOURCE_STEP_PREFIX = "Source: "
+SOURCE_NAME_MAX_LENGTH = 120
+SOURCE_URL_MAX_LENGTH = 2000
+MAX_TRIGGERS = 10
+TRIGGER_MAX_LENGTH = 40
+SOURCE_MARKER = "//"
+TONE_MARKER = "##"
 IMAGE_TYPES: dict[str, str] = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -138,3 +150,24 @@ SKIPPED_HTML_TAGS = (
     "svg",
 )
 CRAWLER_AGENT = "EmailReplyAgent/1.0 (reads pages a reviewer pasted)"
+
+FORWARD_NOTE_MAX_LENGTH = 2000
+ADDRESS_MAX_LENGTH = 254
+ADDRESS_PATTERN = r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$"
+FORWARD_SUBJECT_PREFIX = "Fwd: "
+MODEL_NAME_MAX_LENGTH = 200
+FORWARD_SUBJECT_MAX_LENGTH = 300
+FORWARD_BODY_MAX_LENGTH = 50000
+MAX_PRIORITY_RULES = 20
+MAX_PRIORITY_LEVELS = 8
+MAX_KEYWORDS = 30
+KEYWORD_MAX_LENGTH = 40
+MIN_RULE_SCORE = -100
+MAX_RULE_SCORE = 100
+MAX_LEVEL_SCORE = 1000
+NEW_EMAIL_HOURS = 24
+SMTP_SSL_PORT = 465
+ACTIVITY_MAX_PAGE_SIZE = 50
+POLICY_MAX_LENGTH = 4000
+SCREENING_MAX_ITEMS = 50
+SCREENING_ITEM_MAX_LENGTH = 100

@@ -1,8 +1,9 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 
 import { InboxToolbar } from '@components/InboxToolbar/InboxToolbar'
-import { EmailView, SortOrder } from '@constants/api.enums'
+import { EmailSort, EmailView, SortOrder } from '@constants/api.enums'
 import { DEFAULT_EMAIL_QUERY, type EmailQuery } from '@requests/emails.requests'
+import { DEFAULT_FILTERS } from '@utils/email-filters'
 
 import { OVERVIEW } from '../../helpers/fixtures'
 import { renderWithProviders } from '../../helpers/render'
@@ -29,6 +30,21 @@ describe('InboxToolbar', () => {
     const { onChange } = show()
     fireEvent.click(screen.getByRole('button', { name: 'Newest first' }))
     expect(onChange).toHaveBeenCalledWith({ order: SortOrder.Asc })
+  })
+
+  it('shows a reset button only while sorting or filters are changed', () => {
+    const { onChange } = show({ ...DEFAULT_EMAIL_QUERY, sort: EmailSort.Sender })
+    fireEvent.click(screen.getByRole('button', { name: 'Reset sorting and filters' }))
+    expect(onChange).toHaveBeenCalledWith({
+      filters: DEFAULT_FILTERS,
+      sort: EmailSort.Received,
+      order: SortOrder.Desc,
+    })
+  })
+
+  it('hides the reset button with the default sorting', () => {
+    show()
+    expect(screen.queryByRole('button', { name: 'Reset sorting and filters' })).toBeNull()
   })
 
   it('sends the search text after a short pause', () => {

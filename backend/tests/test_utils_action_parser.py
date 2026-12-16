@@ -49,3 +49,21 @@ def test_rejects_empty_draft() -> None:
 def test_rejects_unknown_action() -> None:
     with pytest.raises(AgentOutputInvalidError):
         parse_action('{"action": "send"}')
+
+
+def test_accepts_tool_name_used_as_action_with_flat_args() -> None:
+    action = parse_action('{"action": "search_knowledge_base", "query": "gloves"}')
+    assert isinstance(action, ToolAction)
+    assert action.tool_name == "search_knowledge_base"
+    assert action.args == {"query": "gloves"}
+
+
+def test_accepts_tool_name_used_as_action_with_nested_args() -> None:
+    action = parse_action('{"action": "lookup_order", "args": {"orderId": "ORD-1001"}}')
+    assert isinstance(action, ToolAction)
+    assert action.args == {"orderId": "ORD-1001"}
+
+
+def test_accepts_missing_action_when_tool_or_draft_fields_are_present() -> None:
+    assert isinstance(parse_action('{"tool": "check_calendar", "args": {}}'), ToolAction)
+    assert isinstance(parse_action('{"subject": "Re: Hi", "body": "Hello"}'), DraftAction)
