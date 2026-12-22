@@ -81,4 +81,21 @@ describe('useInboxActions', () => {
     await act(() => result.current.bulk.run(['a'], BulkAction.MarkApproved))
     expect(flags).toHaveBeenCalledWith('a', { status: 'approved' })
   })
+
+  it('refreshes the data sources after the demo data is loaded', async () => {
+    vi.spyOn(requests, 'loadDemoEmails').mockResolvedValue(undefined)
+    const onDemoLoaded = vi.fn().mockResolvedValue(undefined)
+    const onChanged = vi.fn().mockResolvedValue(undefined)
+    const { result } = renderHook(() =>
+      useInboxActions({
+        onCreated: vi.fn(),
+        onRemoved: vi.fn(),
+        onChanged,
+        onDemoLoaded,
+      }),
+    )
+    await act(() => result.current.loadDemo.run())
+    expect(onChanged).toHaveBeenCalledTimes(1)
+    expect(onDemoLoaded).toHaveBeenCalledTimes(1)
+  })
 })

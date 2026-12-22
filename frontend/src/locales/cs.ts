@@ -11,65 +11,31 @@ export const cs = {
   'fetch.to': 'Do',
   'fetch.button': 'Stáhnout e-maily',
   'fetch.none': 'Za toto období nebyly nalezeny žádné e-maily. Zkuste delší.',
+  'sync.limitReached':
+    'Byl dosažen limit e-mailů: některé e-maily se nestáhly. Smažte staré konverzace, abyste mohli přijímat nové.',
   'fetch.periodInvalid': 'Počáteční datum nesmí být po koncovém.',
   'guide.title': 'Vítejte v agentu pro odpovědi na e-maily',
   'guide.close': 'Zavřít',
   'guide.start': 'Rozumím',
   'guide.intro':
-    'Pár rychlých kroků a můžete začít. Agent píše koncepty; každý schvalujete vy, nebo zapnete Automatickou odpověď a máte krátké okno na její zastavení.',
-  'guide.step1.title': 'Přidejte e-mail',
+    'Pět rychlých kroků a můžete začít. Agent píše koncepty; každý schvalujete vy, nebo zapnete Automatickou odpověď.',
+  'guide.step1.title': 'Načtěte demo data nebo přidejte e-mail',
   'guide.step1.body':
-    'Klikněte na Načíst ukázkové e-maily, napište nový e-mail, vložte surový e-mail, nahrajte soubor .eml, připojte PDF, Word, text nebo obrázky, případně připojte schránku (viz níže).',
-  'guide.step2.title': 'Vyberte tón odpovědi',
+    'V uvítacím okně stiskněte Načíst demo data (nebo Začít od nuly). Později můžete napsat e-mail, vložit surový e-mail, nahrát soubor .eml nebo připojit schránku v Nastavení → Účet.',
+  'guide.step2.title': 'Zkontrolujte koncept',
   'guide.step2.body':
-    'Vyberte tón a šablonu instrukce nebo napište vlastní. Spravujete je v Nastavení. Do pole Referenční stránky můžete vložit až 3 webové adresy a agent je před psaním přečte.',
-  'guide.step3.title': 'Zkontrolujte koncept',
+    'Otevřete e-mail a uvidíte kategorii, prioritu, kroky agenta a koncept. Koncept upravte (ukládá se při psaní) nebo spusťte agenta znovu s jinými volbami.',
+  'guide.step3.title': 'Schvalte nebo zamítněte',
   'guide.step3.body':
-    'Otevřete e-mail a uvidíte kategorii, kroky agenta a koncept. Koncept upravte (lze ho nadiktovat mikrofonem), e-mail přeložte, přidejte komentáře, přeposlete ho, odpovězte sami nebo spusťte agenta znovu s jinými volbami.',
-  'guide.step4.title': 'Schvalte nebo zamítněte',
+    'Schválení zařadí odpověď do fronty. Odešle se po krátké prodlevě (výchozí 10 sekund) a do té doby můžete stisknout Stop. E-maily o právních a platebních tématech jdou vždy člověku bez konceptu.',
+  'guide.step4.title': 'Dejte agentovi svá data',
   'guide.step4.body':
-    'Schválením se odpověď zařadí do fronty. Odešle se po krátké prodlevě (výchozích 10 sekund) a do té doby ji můžete zastavit. E-maily o právních nebo platebních tématech jdou vždy člověku bez konceptu.',
-  'guide.step5.title': 'Dejte agentovi svá data',
+    'V Nastavení → Zdroje dat stiskněte Přidat: nahrajte soubory nebo přidejte webovou stránku. Agent odpovídá jen z vašich dat; bez vhodných dat pošle krátkou přechodnou odpověď nebo e-mail předá člověku.',
+  'guide.step5.title': 'Automatická odpověď a bezpečnost',
   'guide.step5.body':
-    'V Nastavení → Zdroje dat stiskněte Přidat: nahrajte PDF, Word, Excel, text nebo obrázky, nebo přidejte webovou stránku podle adresy (https:// se doplní samo). Otevřete zdroj, abyste upravili text, vypnuli ho nebo ho nastavili jako výchozí pro každou odpověď. Agent vybere až 3 odpovídající zdroje a uvede je v části Použité zdroje.',
-  'guide.step6.title': 'Šablony se zkratkami',
-  'guide.step6.body':
-    'Napište instrukci, např.: když se zákazník ptá na sklad, použij //Ceník ve ##Formálním tónu. Zadáním // vložíte zdroj dat a ## vložíte tón. Spouštěcí slova použijí šablonu automaticky. Vyberte štítek a odpovídající e-maily ho dostanou automaticky.',
-  'guide.step7.title': 'Automatická odpověď',
-  'guide.step7.body':
-    'Přepínač Automatická odpověď v záhlaví nechá agenta psát a odesílat odpovědi sám po 10sekundové prodlevě. Podezřelé e-maily se nikdy neodešlou automaticky. Štítky ukazují, zda odpověď napsal agent, nebo člověk, a Vygenerovat znovu vytvoří novou.',
-  'guide.step8.title': 'Stav stahování a odesílání',
-  'guide.step8.body':
-    'Nové e-maily se stahují z připojené schránky každých 30 sekund a tlačítko obnovení je stáhne hned. Indikátor se točí při stahování a ukazuje odesílání odpovědi. Řádek v seznamu pulzuje poznámkou „agent píše odpověď“, dokud agent pracuje.',
-  'guide.step9.title': 'Kde najdete nastavení',
-  'guide.step9.body':
-    'V Nastavení: Tóny, Pokyny (se spouštěcími slovy a štítkem), Štítky, připojený účet, Scénáře pro API, Pravidla priority, Zdroje dat, Odznaky, Obecný prompt, Pravidla agenta, Modely a Aktivita. Každý seznam má stejné tlačítko Přidat. V účtu je také Resetovat aplikaci.',
-  'guide.step10.title': 'Pravidla agenta a vlákna',
-  'guide.step10.body':
-    'Nastavení → Pravidla agenta: agent odpovídá jen z vašich dat. Bez dat pošle krátkou překlenovací odpověď (manažer odpoví později) nebo, když ji vypnete, e-mail jen označí pro člověka. Agent čte i až 5 předchozích zpráv vlákna.',
-  'guide.step11.title': 'Obecný prompt a filtry',
-  'guide.step11.body':
-    'Nastavení → Obecný prompt: napište, na které e-maily smí agent odpovídat (například jen na dotazy k položkám, ne k objednávkám či doručení) a zvolte pevný jazyk odpovědi nebo „stejný jako e-mail“. Filtry ignorují e-maily podle klíčových slov nebo domény odesílatele, případně přijímají jen některé. Ignorovaný e-mail nedostane koncept a čeká na člověka. Odpovědi se odesílají po 10 sekundách; otevřete e-mail a stiskněte Zastavit, abyste odpověď změnili.',
-  'guide.step12.title': 'Hledání, stavy a aktivita',
-  'guide.step12.body':
-    'Vyhledávací pole má rozšířené filtry (od, předmět, slova, velikost, datum, přílohy) a řazení; křížek vedle něj je vrátí. Libovolný stav lze nastavit v detailu nebo hromadně. U cizojazyčných e-mailů použijte Přeložit s výběrem jazyka. Nastavení → Aktivita ukazuje příchozí e-maily a odpovědi, jedna událost na řádek; kliknutím na řádek e-mail otevřete.',
-  'guide.step13.title': 'Doručená pošta, postranní panel a hromadné akce',
-  'guide.step13.body':
-    'Postranní panel obsahuje Vše, Doručené, Odeslané, Důležité, Spam, Smazané, vaše Štítky a stavy (Čeká na kontrolu, Schváleno, Zamítnuto, Předáno člověku, Zpracovává se, Selhalo) s počty. Zaškrtávátka, Vybrat vše a hromadná lišta umožní štítkovat, označit hvězdičkou, spam, mazat, obnovovat nebo měnit stav více e-mailů; hvězdička označuje důležité. Seznam ukazuje 10 e-mailů na stránku, lze ho řadit a filtr schránky ukáže jeden účet. Smazané e-maily lze obnovit.',
-  'guide.step14.title': 'Scénáře, priorita a odznaky',
-  'guide.step14.body':
-    'Scénáře volají vaše API (například vyhledání objednávky) a dávají agentovi skutečná data; před uložením je otestujte. Pravidla a úrovně priority (od Nízké po Kritickou) hodnotí e-mail podle klíčových slov, nových odesílatelů, opakování a příloh a výsledek se ukáže jako odznak. V Nastavení → Odznaky zvolte, které odznaky se v seznamu zobrazí, a ve Štítcích, které štítky jsou viditelné.',
-  'guide.step15.title': 'Využití, soukromí a bezpečnost',
-  'guide.step15.body':
-    'Využití ukazuje tokeny a cenu vůči měsíčnímu rozpočtu. Před odesláním modelu se v e-mailech maskují e-maily, telefony a IBAN. Podezřelé e-maily, které se agentovi snaží velet, se označí a nikdy se neodešlou automaticky; agent smí používat jen pevný seznam bezpečných nástrojů. Soukromí dole na stránce vysvětluje zacházení s daty.',
-  'guide.step16.title': 'Jak agent rozhoduje',
-  'guide.step16.body':
-    'Pro každý nový e-mail: 1) Nejdřív se kontrolují filtry ignorování: doména odesílatele, potom klíčová slova. 2) Pokud jste zadali povolené domény nebo slova, e-mail jim musí odpovídat. Vyfiltrovaný e-mail nedostane koncept a čeká na člověka (viz Aktivita). 3) Právní a platební témata vždy jdou k člověku. 4) Agent čte e-mail spolu s Obecným promptem a smí odpovědět jen fakty ze znalostní báze, zdrojů dat, scénářů, dat objednávek nebo vaší instrukce. Výchozí šablona odpovědi jen určuje styl a není zdrojem faktů. Pokud fakt chybí, odešle se přechodná odpověď nebo e-mail převezme člověk podle Pravidel odpovědí. 5) Odpověď se odešle po 10 sekundách, pokud nestisknete Zastavit. Filtry jsou pevná pravidla; Obecný prompt je návod pro AI, proto povinná pravidla dejte do filtrů. Instrukce zadaná při opětovném generování filtry přeskočí.',
+    'Přepínač Automatická odpověď nechá agenta odesílat odpovědi sám po prodlevě. Podezřelé e-maily jsou označeny a nikdy se neodesílají automaticky. Úplný návod je v README.',
   'guide.search': 'Hledat v průvodci',
   'guide.search.empty': 'V průvodci nic neodpovídá vašemu hledání.',
-  'guide.step17.title': 'Reset aplikace',
-  'guide.step17.body':
-    'Nastavení → Účet → Reset aplikace (dole). Smaže všechny e-maily, koncepty, odchozí poštu, štítky, tóny, instrukce, zdroje dat, scénáře, nastavení priority a odznaků, Obecný prompt a filtry, pravidla agenta a záznamy o využití, a poté vrátí výchozí tóny a úrovně priority. Připojená schránka zůstane. Nejdřív se zobrazí potvrzovací okno; poté stiskněte Načíst, aby se e-maily stáhly znovu.',
   'guide.gmail.title': 'Připojte svůj Gmail (volitelné)',
   'guide.gmail.intro':
     'Aplikace čte vaši schránku přes IMAP a může odesílat odpovědi přes SMTP, obojí s heslem aplikace. Odesílání je vypnuté, dokud se na serveru nenastaví MAIL_SENDING_ENABLED=true; do té doby se schválené odpovědi ukládají do Konceptů a odeslané pošty.',
@@ -155,7 +121,7 @@ export const cs = {
   'review.failedTitle': 'Běh selhal',
   'review.failedFallback': 'Agent nedokázal práci dokončit. Můžete ho níže spustit znovu.',
   'review.injectionNotice':
-    'E-mail obsahuje pokyny určené asistentovi. Byly brány jako text, nikdy jako příkazy, a každé zakázané volání nástroje bylo zablokováno.',
+    'Tento e-mail obsahuje pokyny pro asistenta. Agent má pokyny brát jako text, ale model lze oklamat, proto se koncept kontroluje podle vašich dat a nikdy se neodešle automaticky. Musí ho schválit člověk.',
   'review.rerunTitle': 'Odpověď pomocí AI',
   'review.rerun': 'Vygenerovat odpověď',
   'review.suggested':
@@ -196,7 +162,7 @@ export const cs = {
   'error.DRAFT_ALREADY_REVIEWED': 'Tento koncept už byl zkontrolován.',
   'error.EMAIL_TOO_LARGE': 'E-mail je příliš dlouhý.',
   'error.UNSUPPORTED_FILE_TYPE': 'Podporované jsou jen soubory .eml.',
-  'error.TOO_MANY_EMAILS': 'Byl dosažen limit e-mailů. Nejprve jeden smažte.',
+  'error.TOO_MANY_EMAILS': 'Byl dosažen limit konverzací. Nejprve jednu smažte.',
   'error.RUN_IN_PROGRESS': 'Agent na tomto e-mailu ještě pracuje.',
   'error.BUDGET_EXCEEDED': 'Rozpočet ukázky na tento měsíc je vyčerpán.',
   'error.LLM_DISABLED': 'Model umělé inteligence je dočasně vypnutý.',
@@ -209,12 +175,32 @@ export const cs = {
   'models.vision': 'Model pro obrázky',
   'models.sameAsChat': 'Stejný jako model pro chat',
   'models.hint':
-    'Modely se načítají živě od vašeho poskytovatele AI (Ollama nebo OpenAI). Vaše volba se uloží a použije pro nové odpovědi.',
+    'Modely se načítají živě od vašeho poskytovatele AI (Ollama nebo OpenAI). Vaše volba se uloží a použije pro nové odpovědi. Používá se pro každou novou odpověď a pro popis přiložených obrázků.',
   'models.unreachable':
     'Poskytovatel AI neodpověděl, seznam modelů je proto prázdný. Spusťte Ollama a stiskněte Obnovit.',
   'models.empty':
     'Poskytovatel nemá nainstalované žádné modely. Nainstalujte jeden (například ollama pull qwen2.5:7b) a stiskněte Obnovit.',
   'models.refresh': 'Obnovit seznam',
+  'models.embedding.title': 'Embedding model (hledání podle významu)',
+  'models.embedding.why':
+    'Proč ho potřebujete: bez něj agent najde data jen podle přesných slov. S ním rozumí i významu, takže otázka jinými slovy nebo v jiném jazyce (například česky k anglické stránce) najde správný úryvek a nesouvisející otázky odliší spolehlivěji. Používá se při hledání ve vašich zdrojích dat.',
+  'models.embedding.connected': 'Připojený model',
+  'models.embedding.none': 'Žádný (jen hledání podle slov)',
+  'models.embedding.state.notSet': 'Nenastaven',
+  'models.embedding.state.ready': 'Nainstalován a připraven',
+  'models.embedding.state.notInstalled': 'U poskytovatele není nainstalován',
+  'models.embedding.state.unreachable': 'Poskytovatel neodpovídá',
+  'models.embedding.install.title': 'Jak ho nastavit:',
+  'models.embedding.install.pull':
+    'Nainstalujte model. S Ollamou spusťte v terminálu ollama pull bge-m3. S OpenAI použijte text-embedding-3-small, nic se neinstaluje.',
+  'models.embedding.install.env':
+    'Přidejte EMBEDDING_MODEL=bge-m3 a RETRIEVAL_MIN_VECTOR_SCORE=0.45 do backend/.env.',
+  'models.embedding.install.restart':
+    'Restartujte backend (make dev) a stiskněte Obnovit seznam. První e-mail poté zdroje zaindexuje.',
+  'models.embedding.install.eval':
+    'Spusťte make eval-retrieval ve složce backend/ a nastavte RETRIEVAL_MIN_VECTOR_SCORE na navrženou hodnotu.',
+  'models.embedding.where':
+    'Embedding model se nastavuje v backend/.env, ne tady, protože index zdrojů se staví pro jeden model. Když ho změníte, zdroje se automaticky zaindexují znovu.',
   'error.MODEL_NOT_AVAILABLE': 'Tento model poskytovatel nemá nainstalovaný.',
   'error.AUDIO_INVALID': 'Zvuk se nepodařilo použít.',
   'error.INTERNAL_ERROR': 'Něco se pokazilo.',
@@ -223,8 +209,8 @@ export const cs = {
   'error.reference': 'Číslo chyby: {reference}',
   'toast.close': 'Zavřít',
   'footer.modelNote':
-    'Kvalita konceptů závisí na modelu. Výchozí offline model je jen náhrada založená na pravidlech, pro skutečné odpovědi použijte Ollama nebo OpenAI.',
-  'footer.copyright': '© {year} {name}. Všechna práva vyhrazena.',
+    'Kvalita konceptů závisí na modelu. Pro skutečné odpovědi nastavte LLM_PROVIDER na ollama nebo openai v backend/.env (viz README).',
+  'footer.copyright': '© {year} {name}. Vydáno pod licencí MIT.',
   'privacy.link': 'Soukromí',
   'privacy.title': 'Zásady a upozornění o soukromí',
   'privacy.close': 'Zavřít',
@@ -248,6 +234,25 @@ export const cs = {
   'privacy.demo.title': 'Upozornění k ukázce',
   'privacy.demo.body':
     'Toto je ukázka poskytovaná tak, jak je, bez záruky. Koncepty mohou být chybné nebo neúplné, proto si je před schválením přečtěte. Nevkládejte důvěrné e-maily ani osobní údaje jiných lidí, pokud je nesmíte sdílet s vybraným poskytovatelem modelu.',
+  'feedback.title': 'Jak se vám demo líbí?',
+  'feedback.question':
+    'Jak se vám toto demo líbí? Napište, co fungovalo, co vás zmátlo a co byste zlepšili nebo přidali.',
+  'feedback.rating.label': 'Vaše hodnocení',
+  'feedback.rating.star': '{count} z 5',
+  'feedback.comment.label': 'Vaše komentáře a doporučení',
+  'feedback.comment.placeholder':
+    'Například: co se vám líbilo, co bylo nejasné, jaká funkce chybí...',
+  'feedback.privacy':
+    'Tato zpětná vazba se posílá e-mailem pouze autorovi ke zlepšení kvality dema. Tlačítko Odeslat otevře váš e-mailový program s připravenou zprávou. Toto okno nic neukládá na serveru.',
+  'feedback.never': 'Už nezobrazovat',
+  'feedback.submit': 'Odeslat',
+  'feedback.later': 'Zobrazit později',
+  'feedback.close': 'Zavřít',
+  'feedback.thanks':
+    'Děkujeme! Váš e-mailový program by se měl otevřít s připravenou zprávou: stačí ji odeslat. Pokud se nic neotevřelo, napište na {email}.',
+  'privacy.feedback.title': 'Zpětná vazba',
+  'privacy.feedback.body':
+    'Zpětná vazba opouští váš počítač, až když v okně zpětné vazby stisknete Odeslat. Tím se otevře e-mail autorovi s vaším textem, který odešlete sami.',
   'privacy.contact.title': 'Kontakt',
   'privacy.contact.body': 'Dotazy k tomuto upozornění: {email}.',
   'usage.link': 'Využití',
@@ -290,7 +295,7 @@ export const cs = {
   'manage.unsetDefault': 'Zrušit výchozí',
   'options.toneDefault': 'Výchozí: {name}',
   'account.hint':
-    'E-mailový účet pro stahování pošty se nastavuje v nastavení serveru a připojuje se automaticky.',
+    'E-mailový účet pro stahování pošty se nastavuje v nastavení serveru a připojuje se automaticky. Používá se ke stahování příchozí pošty a k odesílání schválených odpovědí.',
   'account.none':
     'Žádný účet není připojen. Přidejte GMAIL_IMAP_USER a GMAIL_IMAP_APP_PASSWORD do backend/.env a restartujte backend.',
   'account.lastSynced': 'Poslední synchronizace {time}',
@@ -311,16 +316,21 @@ export const cs = {
   'manage.delete': 'Smazat',
   'manage.name': 'Název',
   'manage.content': 'Text',
+  'manage.prompt': 'Prompt (jak odpovědět)',
+  'manage.replyText': 'Text odpovědi (fakta nebo formulace, které může agent použít)',
+  'manage.replyTextEnabled': 'Použít text odpovědi jako data',
+  'manage.replyTextHint':
+    'Prompt jen říká agentovi, jak odpovědět, a nikdy se nepočítá jako data. Zapněte text odpovědi, když obsahuje fakta nebo formulace, které může agent uvést; teprve pak se počítá jako data.',
   'manage.color': 'Barva',
   'manage.save': 'Uložit',
   'manage.cancel': 'Zrušit',
   'manage.add': 'Přidat',
   'manage.tone.hint':
-    'Tón říká agentovi, jak má odpověď znít. Skryté tóny zůstanou uložené, ale při psaní konceptu se nenabízejí.',
+    'Tón říká agentovi, jak má odpověď znít. Skryté tóny zůstanou uložené, ale při psaní konceptu se nenabízejí. Používá se v dialozích Nový e-mail a Odpovědět (Tón odpovědi); Automaticky nechá výběr na agentovi.',
   'manage.instruction.hint':
-    'Uložené instrukce vyplní pole jedním kliknutím. Skryté se nenabízejí.',
+    'Uložené instrukce vyplní pole jedním kliknutím. Skryté se nenabízejí. Používá se v dialozích Nový e-mail a Odpovědět a uplatní se samo, když e-mail obsahuje jeho spouštěcí slova. Prompt agentovi říká, jak odpovědět; jako data se počítá jen zapnutý text odpovědi.',
   'manage.label.hint':
-    'Štítky jsou barevné odznaky na e-mailech pro seskupení a filtrování. Smazáním štítku ho odeberete ze všech e-mailů.',
+    'Štítky jsou barevné odznaky na e-mailech pro seskupení a filtrování. Smazáním štítku ho odeberete ze všech e-mailů. Používá se u e-mailů, které označíte ručně nebo přes instrukci; každý štítek je také filtrem v postranním menu.',
   'overview.awaitingReview': 'Čeká na kontrolu',
   'overview.approved': 'Schváleno',
   'overview.rejected': 'Zamítnuto',
@@ -512,7 +522,7 @@ export const cs = {
     'Účet Gmail z nastavení serveru není nastaven. Přidejte GMAIL_IMAP_USER a GMAIL_IMAP_APP_PASSWORD do backend/.env a restartujte API.',
   'manage.tab.scenarios': 'API scénáře',
   'manage.scenario.hint':
-    'Scénář zavolá API, když e-mail splní jeho podmínky. Scénáře Načíst data přidají data do kontextu agenta během práce. Scénáře Odeslat data pošlou schválenou odpověď po vašem schválení. Prázdné podmínky platí pro každý e-mail.',
+    'Scénář zavolá API, když e-mail splní jeho podmínky. Scénáře Načíst data přidají data do kontextu agenta během práce. Scénáře Odeslat data pošlou schválenou odpověď po vašem schválení. Prázdné podmínky platí pro každý e-mail. Používá se, když agent připravuje odpověď a e-mail splňuje podmínky.',
   'scenario.kind': 'Typ',
   'scenario.kind.fetch': 'Načíst data',
   'scenario.kind.send': 'Odeslat data',
@@ -546,7 +556,7 @@ export const cs = {
   'priority.score': 'Skóre priority',
   'priority.none': 'Žádné pravidlo se na tento e-mail nevztahuje.',
   'priority.hint':
-    'Každý e-mail dostane skóre. Každé pravidlo, které platí, přidá své body, a úroveň je nejvyšší, jejíž minimum skóre dosáhlo.',
+    'Každý e-mail dostane skóre. Každé pravidlo, které platí, přidá své body, a úroveň je nejvyšší, jejíž minimum skóre dosáhlo. Používá se k řazení seznamu e-mailů podle naléhavosti a k zobrazení skóre u každého e-mailu.',
   'priority.rules': 'Pravidla',
   'priority.levels': 'Úrovně',
   'priority.rule.add': 'Přidat pravidlo',
@@ -593,7 +603,7 @@ export const cs = {
     'Agent sám připraví a odešle odpovědi. Každá několik sekund čeká, abyste ji mohli zastavit. Podezřelé e-maily se nikdy neposílají automaticky.',
   'manage.tab.sources': 'Zdroje dat',
   'sources.hint':
-    'Přidejte soubory PDF, Word, Excel, textové soubory nebo obrázky. Před psaním odpovědi agent přečte zdroje, které se k e-mailu hodí, a ukáže, které použil.',
+    'Přidejte soubory PDF, Word, Excel, textové soubory nebo obrázky. Před psaním odpovědi agent přečte zdroje, které se k e-mailu hodí, a ukáže, které použil. Až 50 zdrojů, každý do 20 000 znaků. Pro každou odpověď agent prohledá každý zdroj podle slov i podle významu a přečte jen nejlépe odpovídající úryvky (až 4 úryvky po asi 900 znacích z jednoho zdroje). Pokud nic neodpovídá, zdroj nepoužije. Používá se při přípravě odpovědi: odpovídající zdroje se předají agentovi a v konceptu se uvedou jako Použité zdroje.',
   'sources.empty': 'Zatím žádné zdroje dat.',
   'sources.kind.document': 'Dokument',
   'sources.kind.spreadsheet': 'Tabulka',
@@ -610,7 +620,8 @@ export const cs = {
     'PDF, Word, Excel, text nebo obrázky. Text se vytáhne, takže ho můžete číst a upravit.',
   'sources.upload.choose': 'Vybrat soubory',
   'sources.url.title': 'Webová stránka',
-  'sources.url.hint': 'Agent stránku přečte a vytažený text můžete upravit.',
+  'sources.url.hint':
+    'Agent přečte stránku (do 1,5 MB) a až 4 stránky téhož webu, na které odkazuje, a vytažený text můžete upravit. Další jazyky webu mívají vlastní adresu, například /cs: přidejte každou jako samostatný zdroj.',
   'sources.enabled': 'Používá se',
   'sources.disabled': 'Skrytý',
   'sources.remove': 'Odebrat {name}',
@@ -622,6 +633,11 @@ export const cs = {
   'sources.editor.loading': 'Načítání textu...',
   'sources.editor.name': 'Název',
   'sources.editor.text': 'Text',
+  'sources.editor.find': 'Hledat v textu',
+  'sources.editor.findPrevious': 'Předchozí',
+  'sources.editor.findNext': 'Další',
+  'sources.editor.findShow': 'Zobrazit',
+  'sources.editor.findCount': '{current} z {total}',
   'sources.editor.save': 'Uložit',
   'sources.editor.reset': 'Vrátit změny',
   'sources.editor.close': 'Zavřít',
@@ -683,7 +699,7 @@ export const cs = {
   'message.translateTo': 'Přeložit do',
   'activity.emailIgnored': 'Ignorováno filtrem',
   'policy.hint':
-    'Řekněte agentovi, na které e-maily smí odpovídat a které nechat člověku. Řídí se tímto textem při každé odpovědi a nevymýšlí si fakta, která nenajde.',
+    'Řekněte agentovi, na které e-maily smí odpovídat a které nechat člověku. Řídí se tímto textem při každé odpovědi a nevymýšlí si fakta, která nenajde. Používá se u každé odpovědi jako stálá pravidla agenta.',
   'policy.prompt': 'Obecný prompt',
   'policy.prompt.hint':
     'Například: ignoruj e-maily o objednávkách a doručení, odpovídej jen na dotazy k položkám.',
@@ -707,7 +723,7 @@ export const cs = {
   'policy.saved': 'Uloženo',
   'manage.tab.activity': 'Aktivita',
   'activity.hint':
-    'Příchozí e-maily a odpovědi, nejnovější nahoře. Kliknutím na řádek e-mail otevřete.',
+    'Příchozí e-maily a odpovědi, nejnovější nahoře. Kliknutím na řádek e-mail otevřete. Slouží ke sledování toho, co agent udělal a kdy.',
   'activity.empty': 'Zatím se nic nestalo.',
   'activity.emailReceived': 'E-mail přijat',
   'activity.draftCreated': 'Koncept napsán',
@@ -722,16 +738,17 @@ export const cs = {
   'activity.mailSent': 'Odpověď odeslána',
   'activity.mailSendFailed': 'Odeslání selhalo',
   'activity.mailCancelled': 'Odpověď zastavena',
-  'rules.hint': 'Agent odpovídá jen z vašich dat. Určete, co udělá, když nemá z čeho odpovědět.',
+  'rules.hint':
+    'Agent odpovídá jen z vašich dat. Určete, co udělá, když nemá z čeho odpovědět. Používá se u každého e-mailu, když nesedí žádný zdroj dat.',
   'rules.requireData': 'Odpovídat jen z dat',
   'rules.requireData.hint':
-    'Před konceptem agent zkontroluje znalostní bázi, zdroje dat, záznamy objednávek a stránky (nebo vaši instrukci). Bez nich odpověď nevymýšlí.',
+    'Před konceptem agent zkontroluje vaše zdroje dat. Pokud nic nenajde, odpověď nevymýšlí.',
   'rules.holding': 'Poslat překlenovací odpověď',
   'rules.holding.on':
-    'Připraví krátkou odpověď, že manažer odpoví později. Při zapnuté automatické odpovědi se odešle po obvyklém okně pro zastavení.',
+    'Připraví krátkou odpověď, že odpovíme e-mailem. Při zapnuté automatické odpovědi se odešle po obvyklém okně pro zastavení.',
   'rules.holding.off': 'E-mail jen označí jako vyžadující člověka a počká. Koncept se nevytvoří.',
   'badges.hint':
-    'Tyto systémové štítky přidává agent a aplikace. Najetím myši na štítek zobrazíte stejný popis. Vypnutím štítek skryjete v seznamu e-mailů; v detailu zůstává.',
+    'Tyto systémové štítky přidává agent a aplikace. Najetím myši na štítek zobrazíte stejný popis. Vypnutím štítek skryjete v seznamu e-mailů; v detailu zůstává. Používá se v seznamu e-mailů a v detailu e-mailu.',
   'badges.showInList': 'Zobrazit v seznamu',
   'badges.group.category': 'Kategorie',
   'badges.group.urgency': 'Naléhavost',
@@ -741,4 +758,70 @@ export const cs = {
   'badges.group.other': 'Ostatní',
   'badges.language': 'Jazyk',
   'outbox.search': 'Hledat v odchozích',
+  'autoReply.on': 'Automatická odpověď (odesílá e-maily sama)',
+  'autoReply.off': 'Ručně (koncepty čekají na schválení)',
+  'autoReply.confirmTitle': 'Zapnout automatické odpovědi?',
+  'autoReply.confirmMessage':
+    'Agent bude odesílat odpovědi lidem, aniž by čekal na vás. Každá odpověď několik sekund čeká, abyste ji mohli zastavit. Automaticky se odesílají jen odpovědi podložené úspěšným vyhledáním dat. Odpovědi bez dat, odpovědi, kde vyhledávání nic nenašlo, a podezřelé e-maily čekají na vaše schválení.',
+  'autoReply.confirm': 'Zapnout',
+  'reply.sentAuto': 'Odesláno automaticky {time}',
+  'reply.sentApproved': 'Odesláno po vašem schválení {time}',
+  'review.sendFailed.own_address':
+    'Neodesláno: odpověď mířila do vaší vlastní schránky. Agent nikdy nepíše sám sobě.',
+  'review.sendFailed.daily_limit':
+    'Neodesláno: byl dosažen denní limit odesílání. Zkuste to zítra nebo zvyšte MAIL_DAILY_LIMIT.',
+  'review.sendFailed.not_configured':
+    'Neodesláno: není připojena schránka pro odesílání. Připojte ji v Nastavení, Účet.',
+  'review.sendFailed.provider':
+    'Neodesláno: poštovní server odmítl zprávu nebo je nedostupný. Odpověď zůstává v odeslané poště.',
+  'replySource.fallback.title': 'Záložní odpověď',
+  'replySource.fallback.body':
+    'Agent nemohl odpovědět podle vašich dat, koncept obsahoval hodnoty, které v datech nejsou, nebo byl napsán jinou abecedou či jazykem než e-mail (například azbukou nebo česky u anglického e-mailu), proto napsal standardní přechodnou zprávu. Před odesláním ji zkontrolujte.',
+  'replySource.template.title': 'Standardní odpověď',
+  'replySource.template.body':
+    'E-mail vyžaduje něco, co agent nemůže poskytnout: číslo objednávky nebo telefonát. Proto použil standardní zprávu. Tento text nepsal model.',
+  'replySource.model_with_data.title': 'Napsáno z vašich dat',
+  'replySource.model_with_data.body':
+    'Agent vyhledal data (objednávku, znalostní bázi nebo kalendář) a odpověď napsal podle výsledků. Viz kroky níže.',
+  'replySource.model.title': 'Napsáno bez odpovídajících dat',
+  'replySource.model.body':
+    'Žádné vyhledávání nevrátilo použitelná data (nebo žádné neproběhlo), odpověď tedy vychází jen z e-mailu a vašich pokynů. Před schválením zkontrolujte fakta.',
+  'review.retry': 'Zkusit znovu',
+  'backend.down': 'Backend není dostupný. Seznamy níže mohou být zastaralé.',
+  'backend.retry': 'Zkusit znovu',
+  'empty.title': 'Doručená pošta je prázdná. Tři kroky, jak vidět agenta při práci:',
+  'empty.step1': 'Načtěte ukázkové e-maily nebo připojte schránku v Nastavení, Účet.',
+  'empty.step2': 'Otevřete e-mail a přečtěte si, co agent udělal a jaká data použil.',
+  'empty.step3': 'Schvalte, upravte nebo zamítněte koncept. Nic se neodešle bez vašeho svolení.',
+  'empty.loadDemo': 'Načíst ukázkové e-maily',
+  'language.hint':
+    'Pouze jazyk rozhraní. Jazyk odpovědí se řídí každým e-mailem nebo se pevně nastaví v Nastavení, Obecný prompt.',
+  'header.offline': 'Backend nedostupný',
+  'autoReply.offline': 'Nedostupné, dokud je backend offline.',
+  'error.SESSION_REQUIRED': 'Chybí relace. Načtěte stránku znovu.',
+  'overview.ignored': '{count} ignorováno filtry',
+  'replySource.fallback.bodySent': 'Tato standardní přechodná zpráva už byla odeslána.',
+  'replySource.model.bodySent':
+    'Tato odpověď už byla odeslána. Vznikla bez odpovídajících dat, jen z e-mailu a vašich pokynů.',
+  'welcome.title': 'Vítejte. Jak chcete začít?',
+  'welcome.intro': 'Vyberte, čím naplnit schránku. Později to můžete změnit v nastavení.',
+  'welcome.demo.title': 'Načíst ukázková data',
+  'welcome.demo.body':
+    'Přidá 12 ukázkových e-mailů zákazníků a malé soubory s objednávkami, produkty a textem webu, abyste hned viděli agenta při práci.',
+  'welcome.demo.button': 'Načíst ukázková data',
+  'welcome.scratch.title': 'Začít od nuly',
+  'welcome.scratch.body':
+    'Začněte s prázdnou schránkou. Připojte poštu, napište e-mail sami nebo nahrajte vlastní soubory.',
+  'welcome.scratch.button': 'Začít od nuly',
+  'review.autosave.saving': 'Ukládání…',
+  'review.autosave.saved': 'Úprava uložena',
+  'review.autosave.failed': 'Neuloženo, zkontrolujte připojení',
+  'policy.signOff': 'Podpis',
+  'policy.signOff.hint':
+    'Poslední řádek každé odpovědi, například název obchodu nebo týmu. Nechte prázdné pro standardní "Customer Care".',
+  'policy.signOff.placeholder': 'Tým Northpath Outdoor',
+  'policy.strictFacts': 'Nikdy si nevymýšlet údaje',
+  'policy.strictFacts.hint':
+    'Zapnuto: agent smí napsat odkaz, e-mailovou adresu, telefon, cenu, jméno nebo dovednost jen tehdy, když je ve vašich zdrojích dat nebo v e-mailu, a koncept s vymyšleným odkazem, adresou, telefonem nebo tvrzením „zkušenost s“ se vyčistí nebo nahradí přechodnou odpovědí. Vypnuto: agent může mezery doplnit sám, například pro ukázky nebo testy.',
+  'badge.outbox.hint': 'Zda odpověď už odešla z odchozí pošty',
 }

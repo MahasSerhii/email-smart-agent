@@ -39,3 +39,30 @@ class SourceUse(BaseModel):
     id: UUID
     name: str
     kind: SourceKind
+
+
+class UnindexedSource(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    id: UUID
+    text: str
+    hash: str
+
+
+class ChunkRow(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    id: UUID
+    source_id: UUID
+    name: str
+    kind: SourceKind
+    position: int
+    text: str
+    embedding: list[float] | None = None
+
+
+class PendingChunk(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    id: UUID
+    text: str

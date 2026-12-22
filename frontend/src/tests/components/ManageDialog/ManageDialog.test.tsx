@@ -27,6 +27,8 @@ const stubFetch = () => {
       sourceIds: [],
       toneId: null,
       labelId: null,
+      replyText: '',
+      replyTextEnabled: false,
     }),
   )
   vi.stubGlobal('fetch', mock)

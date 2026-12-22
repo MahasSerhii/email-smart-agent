@@ -110,6 +110,20 @@ export enum AuditAction {
   EmailIgnored = 'email_ignored',
 }
 
+export enum ReplySource {
+  ModelWithData = 'model_with_data',
+  Model = 'model',
+  Fallback = 'fallback',
+  Template = 'template',
+}
+
+export enum SendFailure {
+  OwnAddress = 'own_address',
+  DailyLimit = 'daily_limit',
+  NotConfigured = 'not_configured',
+  Provider = 'provider',
+}
+
 export enum OutboxStatus {
   Saved = 'saved',
   Queued = 'queued',

@@ -4,6 +4,7 @@ import {
   createEmail,
   deleteEmail,
   emptyTrash,
+  loadDemoEmails,
   restoreEmail,
   trashEmail,
   updateEmailFlags,
@@ -22,9 +23,15 @@ export interface InboxActionsOptions {
   onCreated: (emailIds: string[]) => Promise<void>
   onRemoved: (emailId: string | null) => Promise<void>
   onChanged: () => Promise<void>
+  onDemoLoaded?: () => Promise<void>
 }
 
-export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxActionsOptions) => {
+export const useInboxActions = ({
+  onCreated,
+  onRemoved,
+  onChanged,
+  onDemoLoaded,
+}: InboxActionsOptions) => {
   const submit = useCallback(
     async (email: NewEmail, onDone: () => void) => {
       await onCreated((await createEmail(email)).emailIds)
@@ -77,6 +84,11 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
     [onRemoved],
   )
 
+  const loadDemo = useCallback(async () => {
+    await loadDemoEmails()
+    await Promise.all([onChanged(), onDemoLoaded?.()])
+  }, [onChanged, onDemoLoaded])
+
   const submitAction = useAsyncAction(submit)
   const uploadAction = useAsyncAction(upload)
   const removeAction = useAsyncAction(remove)
@@ -85,6 +97,7 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
   const emptyAction = useAsyncAction(clearTrash)
   const flagAction = useAsyncAction(flag)
   const bulkAction = useAsyncAction(bulk)
+  const demoAction = useAsyncAction(loadDemo)
 
   const error =
     submitAction.error ??
@@ -94,7 +107,8 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
     restoreAction.error ??
     emptyAction.error ??
     flagAction.error ??
-    bulkAction.error
+    bulkAction.error ??
+    demoAction.error
   return useMemo(
     () => ({
       submit: submitAction,
@@ -105,6 +119,7 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
       emptyTrash: emptyAction,
       flag: flagAction,
       bulk: bulkAction,
+      loadDemo: demoAction,
       error,
     }),
     [
@@ -116,6 +131,7 @@ export const useInboxActions = ({ onCreated, onRemoved, onChanged }: InboxAction
       emptyAction,
       flagAction,
       bulkAction,
+      demoAction,
       error,
     ],
   )

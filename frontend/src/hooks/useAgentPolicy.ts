@@ -12,6 +12,8 @@ import { useRefreshable } from './useRefreshable'
 export const EMPTY_POLICY: AgentPolicyView = {
   prompt: '',
   replyLanguage: null,
+  signOff: '',
+  strictFacts: true,
   rules: { ignoreKeywords: [], ignoreDomains: [], acceptKeywords: [], acceptDomains: [] },
 }
 

@@ -25,13 +25,21 @@ export type DropdownOption = {
 
 export type DropdownMenuProps = {
   label: string
+  title?: string
   value: string
   options: DropdownOption[]
   onChange: (value: string) => void
   icon?: ReactNode
 }
 
-export const DropdownMenu = ({ label, value, options, onChange, icon }: DropdownMenuProps) => {
+export const DropdownMenu = ({
+  label,
+  title,
+  value,
+  options,
+  onChange,
+  icon,
+}: DropdownMenuProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -68,8 +76,8 @@ export const DropdownMenu = ({ label, value, options, onChange, icon }: Dropdown
       <button
         type="button"
         className={DROPDOWN_TRIGGER}
-        aria-label={label}
-        title={label}
+        aria-label={current?.badge ? `${current.badge} ${label}` : label}
+        title={title ?? label}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls={menuId}

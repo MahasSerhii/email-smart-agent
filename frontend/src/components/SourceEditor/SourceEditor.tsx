@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, type ChangeEvent } from 'react'
+import { useCallback, useRef, type ChangeEvent } from 'react'
 
 import {
   Button,
@@ -19,6 +19,8 @@ import { SOURCE_NAME_MAX_LENGTH, SOURCE_TEXT_MAX_LENGTH } from '@constants/app.c
 import { useI18n } from '@contexts/I18nContext'
 import { useSourceEditor } from '@hooks/useSourceEditor'
 
+import { SourceTextSearch } from './SourceTextSearch'
+
 export type SourceEditorProps = {
   id: string
   isImage: boolean
@@ -30,6 +32,7 @@ export const SourceEditor = ({ id, isImage, onSaved, onClose }: SourceEditorProp
   const { t } = useI18n()
   const editor = useSourceEditor(id, onSaved)
   const { setName, setText, save } = editor
+  const textBox = useRef<HTMLTextAreaElement>(null)
   const changeName = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => setName(event.target.value),
     [setName],
@@ -54,7 +57,9 @@ export const SourceEditor = ({ id, isImage, onSaved, onClose }: SourceEditorProp
           aria-label={t('sources.editor.name')}
           onChange={changeName}
         />
+        <SourceTextSearch text={editor.text} target={textBox} />
         <Textarea
+          ref={textBox}
           value={editor.text}
           maxLength={SOURCE_TEXT_MAX_LENGTH}
           rows={12}

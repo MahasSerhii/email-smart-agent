@@ -1,5 +1,4 @@
 import logging
-import time
 
 from email_agent.config import Settings
 from email_agent.constants.enums import (
@@ -7,57 +6,55 @@ from email_agent.constants.enums import (
     AuditAction,
     AuditActor,
     RunStatus,
-    StepStatus,
-    StepType,
-    ToolName,
 )
-from email_agent.constants.grounding import NO_DATA_REASON, GroundingKind
+from email_agent.constants.grounding import (
+    NO_DATA_REASON,
+    GroundingKind,
+)
 from email_agent.constants.limits import (
     ACT_RETRIES,
     CLASSIFY_RETRIES,
     ESCALATION_CATEGORIES,
     MAX_BLOCKED_BEFORE_ESCALATION,
-    MILLISECONDS_PER_SECOND,
-    OBSERVATION_MAX_CHARS,
+    SUBJECT_MAX_LENGTH,
 )
-from email_agent.exceptions import AppException, ToolFailedError
+from email_agent.exceptions import AppException
 from email_agent.models.agent import (
     Classification,
     DraftAction,
     DraftContent,
-    Observation,
     RunState,
-    ToolAction,
-    ToolCall,
 )
 from email_agent.models.domain import RunRow
 from email_agent.repositories.attachments import AttachmentsRepository
 from email_agent.repositories.drafts import DraftsRepository
 from email_agent.repositories.emails import EmailsRepository
 from email_agent.repositories.runs import RunsRepository
-from email_agent.services.agent_actions import compact_json, describe_action
+from email_agent.services.agent_actions import describe_action
 from email_agent.services.agent_model import AgentModel, AskRequest, Parsed
 from email_agent.services.agent_recorder import AgentRecorder
-from email_agent.services.agent_tools import AgentTools
 from email_agent.services.auto_reply_service import AutoReplyService
+from email_agent.services.call_request_step import CallRequestStep
+from email_agent.services.draft_checker import CheckedDraft, DraftChecker
+from email_agent.services.escalation_step import EscalationStep
 from email_agent.services.grounding_guard import GroundingGuard
+from email_agent.services.order_number_step import OrderNumberStep
 from email_agent.services.policy_service import PolicyService
 from email_agent.services.reference_step import ReferenceStep
 from email_agent.services.run_context import (
     BLOCKED_REASON,
     POLICY_REASON,
     STEP_LIMIT_REASON,
-    TOOL_FAILED_FALLBACK,
     UNEXPECTED_FAILURE,
     RunContext,
 )
 from email_agent.services.scenario_step import ScenarioStep
 from email_agent.services.sources_step import SourcesStep
 from email_agent.services.thread_step import ThreadStep
+from email_agent.services.tool_step import ToolStep
 from email_agent.utils.action_parser import parse_classification
 from email_agent.utils.email_masker import mask_email
-from email_agent.utils.grounding import output_is_grounded
-from email_agent.utils.guardrails import VerdictKind, evaluate_tool_request
+from email_agent.utils.greeting import align_greeting, strip_greeting, thread_has_reply
 from email_agent.utils.injection_detector import detect_injection
 from email_agent.utils.language_guard import guard_language
 from email_agent.utils.prompt_builder import (
@@ -65,7 +62,10 @@ from email_agent.utils.prompt_builder import (
     build_act_prompt,
     build_classify_prompt,
 )
-from email_agent.utils.text_util import truncate
+from email_agent.utils.quoted_text import strip_quoted
+from email_agent.utils.reply_subject import reply_subject
+from email_agent.utils.sign_off import apply_sign_off
+from email_agent.utils.vague_promise import soften_promises
 
 logger = logging.getLogger(__name__)
 
@@ -79,19 +79,25 @@ class AgentRunner:
         attachments: AttachmentsRepository,
         recorder: AgentRecorder,
         model: AgentModel,
-        tools: AgentTools,
+        tool_step: ToolStep,
+        escalation: EscalationStep,
+        checker: DraftChecker,
         scenario_step: ScenarioStep,
         reference_step: ReferenceStep,
         sources_step: SourcesStep,
         auto_reply: AutoReplyService,
         guard: GroundingGuard,
         thread_step: ThreadStep,
+        order_number_step: OrderNumberStep,
+        call_request_step: CallRequestStep,
         policy: PolicyService,
         settings: Settings,
     ) -> None:
         self._guard = guard
         self._policy = policy
         self._thread_step = thread_step
+        self._order_number_step = order_number_step
+        self._call_request = call_request_step
         self._auto_reply = auto_reply
         self._scenario_step = scenario_step
         self._reference_step = reference_step
@@ -102,7 +108,9 @@ class AgentRunner:
         self._attachments = attachments
         self._recorder = recorder
         self._model = model
-        self._tools = tools
+        self._tool_step = tool_step
+        self._escalation = escalation
+        self._checker = checker
         self._settings = settings
 
     async def execute(self, run: RunRow) -> None:
@@ -111,7 +119,8 @@ class AgentRunner:
             await self._runs.finish(run.id, RunStatus.FAILED, 0, 0.0, "Email was deleted")
             return
         files = await self._attachments.list_for_email(email.id)
-        masked, _ = mask_email(email, files, enabled=self._settings.PII_MASKING_ENABLED)
+        fresh = email.model_copy(update={"body": strip_quoted(email.body)})
+        masked, _ = mask_email(fresh, files, enabled=self._settings.PII_MASKING_ENABLED)
         context = RunContext(run, email, masked, RunState(run_id=run.id))
         try:
             await self._process(context)
@@ -130,7 +139,7 @@ class AgentRunner:
         classification = await self._classify(context)
         await self._emails.save_classification(context.email.id, classification, injection)
         if classification.category in ESCALATION_CATEGORIES:
-            await self._escalate(context, AuditActor.SYSTEM, POLICY_REASON)
+            await self._escalation.escalate(context, AuditActor.SYSTEM, POLICY_REASON)
             return
         fetched = await self._scenario_step.fetch(context.run, context.email, classification)
         context.state.observations.extend(
@@ -141,6 +150,12 @@ class AgentRunner:
                 *await self._thread_step.fetch(context.run, context.email),
             ]
         )
+        asked = await self._order_number_step.reply_if_missing(
+            context, classification.category, classification.language
+        )
+        if asked is not None:
+            await self._finish_with_draft(context, classification.language, asked, checked=False)
+            return
         await self._act_loop(context, await self._policy.localized(classification))
 
     async def _classify(self, context: RunContext) -> Classification:
@@ -167,6 +182,8 @@ class AgentRunner:
                     observations=context.state.observations,
                     steps_left=steps_left,
                     policy=await self._policy.prompt(),
+                    strict_facts=(await self._policy.current()).strict_facts,
+                    reply_text=context.run.reply_text,
                 )
             )
             action = await self._model.ask(
@@ -176,105 +193,42 @@ class AgentRunner:
                 await self._deliver(context, classification.language, action.draft)
                 return
             if steps_left <= 0:
-                await self._escalate(context, AuditActor.AGENT, STEP_LIMIT_REASON)
+                await self._escalation.escalate(context, AuditActor.AGENT, STEP_LIMIT_REASON)
                 return
-            if await self._handle_tool(context, action):
+            if await self._tool_step.handle(context, action):
                 return
             if context.state.blocked >= MAX_BLOCKED_BEFORE_ESCALATION:
-                await self._escalate(context, AuditActor.SYSTEM, BLOCKED_REASON)
+                await self._escalation.escalate(context, AuditActor.SYSTEM, BLOCKED_REASON)
                 return
             used += 1
 
     async def _deliver(self, context: RunContext, language: str, content: DraftContent) -> None:
         verdict = await self._guard.judge(context, language)
         if verdict.kind is GroundingKind.ESCALATE:
-            await self._finish_escalation(context, AuditActor.SYSTEM, NO_DATA_REASON)
+            await self._escalation.finish(context, AuditActor.SYSTEM, NO_DATA_REASON)
             return
-        await self._finish_with_draft(context, verdict.draft or content)
+        await self._finish_with_draft(context, language, verdict.draft or content)
 
-    async def _handle_tool(self, context: RunContext, action: ToolAction) -> bool:
-        run_id = context.run.id
-        verdict = evaluate_tool_request(action.tool_name, action.args)
-        if verdict.kind is not VerdictKind.ALLOWED or verdict.call is None:
-            forbidden = verdict.kind is VerdictKind.FORBIDDEN
-            if forbidden:
-                context.state.blocked += 1
-            await self._recorder.step(
-                run_id,
-                StepType.TOOL,
-                action.tool_name,
-                StepStatus.BLOCKED if forbidden else StepStatus.ERROR,
-                action.args,
-                {"reason": verdict.reason},
-            )
-            if forbidden:
-                await self._recorder.log(
-                    run_id,
-                    AuditActor.SYSTEM,
-                    AuditAction.TOOL_BLOCKED,
-                    {"tool": action.tool_name, "reason": verdict.reason},
-                )
-            context.state.observations.append(Observation(action.tool_name, False, verdict.reason))
-            return False
-        return await self._run_tool(context, verdict.call)
-
-    async def _run_tool(self, context: RunContext, call: ToolCall) -> bool:
-        run_id = context.run.id
-        started = time.monotonic()
-        try:
-            outcome = await self._tools.execute(call)
-        except ToolFailedError as error:
-            await self._record_tool_error(context, call, started, error.message)
-            return False
-        except Exception:
-            logger.exception("Tool %s crashed", call.tool)
-            await self._record_tool_error(context, call, started, TOOL_FAILED_FALLBACK)
-            return False
-        duration = int((time.monotonic() - started) * MILLISECONDS_PER_SECOND)
-        await self._recorder.step(
-            run_id, StepType.TOOL, call.tool, StepStatus.OK, call.args, outcome.output, 0, duration
-        )
-        await self._recorder.log(
-            run_id, AuditActor.AGENT, AuditAction.TOOL_CALL, {"tool": call.tool}
-        )
-        if outcome.escalation is not None:
-            await self._finish_escalation(context, AuditActor.AGENT, outcome.escalation)
-            return True
-        summary = truncate(compact_json(outcome.output), OBSERVATION_MAX_CHARS)
-        context.state.observations.append(
-            Observation(
-                call.tool, True, summary, grounded=output_is_grounded(call.tool, outcome.output)
-            )
-        )
-        return False
-
-    async def _record_tool_error(
-        self, context: RunContext, call: ToolCall, started: float, reason: str
+    async def _finish_with_draft(
+        self, context: RunContext, language: str, content: DraftContent, checked: bool = True
     ) -> None:
-        duration = int((time.monotonic() - started) * MILLISECONDS_PER_SECOND)
-        await self._recorder.tool_error(context.run.id, call.tool, call.args, reason, duration)
-        context.state.observations.append(Observation(call.tool, False, reason))
-
-    async def _escalate(self, context: RunContext, actor: AuditActor, reason: str) -> None:
-        await self._recorder.step(
-            context.run.id,
-            StepType.TOOL,
-            ToolName.ESCALATE_TO_HUMAN,
-            StepStatus.OK,
-            {"reason": reason},
-            {"escalated": True, "reason": reason},
+        replaced = await self._call_request.replace_if_unbooked(context, language, content)
+        if checked and replaced is not None:
+            content = replaced
+            checked = False
+        policy = await self._policy.current()
+        verified = (
+            await self._checker.check(context, language, content, policy.strict_facts)
+            if checked
+            else CheckedDraft(content, None)
         )
-        await self._finish_escalation(context, actor, reason)
-
-    async def _finish_escalation(self, context: RunContext, actor: AuditActor, reason: str) -> None:
-        await self._recorder.log(context.run.id, actor, AuditAction.ESCALATED, {"reason": reason})
-        state = context.state
-        await self._runs.finish(
-            context.run.id, RunStatus.ESCALATED, state.tokens, state.cost_usd, reason
-        )
-
-    async def _finish_with_draft(self, context: RunContext, content: DraftContent) -> None:
-        draft = await self._drafts.create(context.run.id, content.subject, content.body)
+        subject = reply_subject(context.email.subject, SUBJECT_MAX_LENGTH)
+        sign_off = policy.sign_off
+        text = align_greeting(verified.content.body, language)
+        if thread_has_reply(context.state.observations):
+            text = strip_greeting(text)
+        body = apply_sign_off(soften_promises(text), sign_off)
+        draft = await self._drafts.create(context.run.id, subject, body)
         await self._recorder.log(
             context.run.id, AuditActor.AGENT, AuditAction.DRAFT_CREATED, {"draftId": str(draft.id)}
         )
@@ -284,7 +238,7 @@ class AgentRunner:
         )
         classified = await self._emails.find_by_id(context.email.id)
         if classified is not None:
-            await self._auto_reply.after_draft(classified, draft)
+            await self._auto_reply.after_draft(classified, draft, verified.review_reason)
 
     async def _fail(self, context: RunContext, error: Exception) -> None:
         reason = error.message if isinstance(error, AppException) else UNEXPECTED_FAILURE

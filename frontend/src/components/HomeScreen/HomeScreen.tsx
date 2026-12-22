@@ -1,15 +1,21 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { PAGE_CONTAINER, Show, TWO_PANE_GRID } from '@design-system'
+import { AlertVariant, PAGE_CONTAINER, Show, TWO_PANE_GRID, useToast } from '@design-system'
 
+import { IN_PROGRESS_RUN_STATUSES } from '@constants/app.constants'
+import { BackendBanner } from '@components/BackendBanner/BackendBanner'
 import { ErrorNotice } from '@components/ErrorNotice/ErrorNotice'
 import { ComposeDialog } from '@components/ComposeDialog/ComposeDialog'
 import { OutboxCard } from '@components/OutboxCard/OutboxCard'
 import { MailSidebar } from '@components/MailSidebar/MailSidebar'
+import { FeedbackPrompt } from '@components/FeedbackPrompt/FeedbackPrompt'
+import { WelcomeDialog } from '@components/WelcomeDialog/WelcomeDialog'
 import { SiteFooter } from '@components/SiteFooter/SiteFooter'
+import { useBackendHealth } from '@hooks/useBackendHealth'
 import { useBadgeSettings } from '@hooks/useBadgeSettings'
+import { useClearErrorsOnRecovery } from '@hooks/useClearErrorsOnRecovery'
 import { useDraftReview } from '@hooks/useDraftReview'
 import { useEmailDetail } from '@hooks/useEmailDetail'
 import { useEmailList } from '@hooks/useEmailList'
@@ -21,6 +27,7 @@ import { useScenarios } from '@hooks/useScenarios'
 import { useMailboxes } from '@hooks/useMailboxes'
 import { useMeta } from '@hooks/useMeta'
 import { useOverview } from '@hooks/useOverview'
+import { useWelcome } from '@hooks/useWelcome'
 import { useTemplates } from '@hooks/useTemplates'
 import { DEFAULT_EMAIL_QUERY, type EmailQuery } from '@requests/emails.requests'
 
@@ -30,6 +37,9 @@ import { ReviewCard } from './ReviewCard'
 
 export const HomeScreen = () => {
   const { meta, error: metaError } = useMeta()
+  const backend = useBackendHealth()
+  const toast = useToast()
+  const wasDown = useRef(false)
   const [query, setQuery] = useState<EmailQuery>(DEFAULT_EMAIL_QUERY)
   const list = useEmailList(query)
   const templates = useTemplates()
@@ -96,16 +106,44 @@ export const HomeScreen = () => {
     await Promise.all([refreshDetail(), refreshList()])
   }, [refreshDetail, refreshList])
 
+  useEffect(() => {
+    if (!backend.isReachable) {
+      wasDown.current = true
+      return
+    }
+    if (!wasDown.current) return
+    wasDown.current = false
+    toast.clear(AlertVariant.Danger)
+    void handleFetched()
+  }, [backend.isReachable, toast, handleFetched])
+
+  const { refresh: refreshSources } = sources
   const actions = useInboxActions({
     onCreated: handleCreated,
     onRemoved: handleRemoved,
     onChanged: handleChanged,
+    onDemoLoaded: refreshSources,
   })
   const review = useDraftReview(
     detail.detail?.draft?.id ?? null,
     detail.detail?.email.id ?? '',
     handleChanged,
   )
+  const isEmptyStart =
+    overview !== null &&
+    list.isLoaded &&
+    overview.total + overview.spam + overview.trashed === 0 &&
+    list.emails.length === 0
+  const isAgentWorking = list.emails.some(
+    (email) => email.runStatus != null && IN_PROGRESS_RUN_STATUSES.includes(email.runStatus),
+  )
+  const welcome = useWelcome(isEmptyStart)
+  const { run: runLoadDemo } = actions.loadDemo
+  const { dismiss: dismissWelcome } = welcome
+  const loadWelcomeDemo = useCallback(async () => {
+    await runLoadDemo()
+    dismissWelcome()
+  }, [runLoadDemo, dismissWelcome])
   const error =
     [
       metaError,
@@ -119,11 +157,14 @@ export const HomeScreen = () => {
       review.error,
     ].find(Boolean) ?? null
 
+  useClearErrorsOnRecovery(error !== null)
+
   return (
     <main className={PAGE_CONTAINER}>
       <HomeHeader
         mailboxes={mailboxes.active}
         sendingEnabled={meta?.sendingEnabled ?? false}
+        backendUp={backend.isReachable}
         onFetched={handleFetched}
         manage={{
           meta,
@@ -137,6 +178,7 @@ export const HomeScreen = () => {
           onOpenEmail: setSelectedId,
         }}
       />
+      <BackendBanner backend={backend} />
       <div className={TWO_PANE_GRID}>
         <MailSidebar
           query={query}
@@ -190,6 +232,14 @@ export const HomeScreen = () => {
         tones={templates.activeTones}
         instructions={templates.activeInstructions}
       />
+      <WelcomeDialog
+        open={welcome.isOpen}
+        isLoading={actions.loadDemo.isPending}
+        error={actions.loadDemo.error}
+        onLoadDemo={loadWelcomeDemo}
+        onStartEmpty={dismissWelcome}
+      />
+      <FeedbackPrompt isBusy={isAgentWorking} />
       <ErrorNotice error={error} />
       <SiteFooter />
     </main>

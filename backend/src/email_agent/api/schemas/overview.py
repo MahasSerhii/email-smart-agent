@@ -37,6 +37,7 @@ class OverviewView(ApiModel):
     spam: int
     trashed: int
     outbox: int
+    ignored: int
     by_category: list[CategoryCount]
     by_urgency: list[UrgencyCount]
     by_mailbox: list[MailboxCountView]

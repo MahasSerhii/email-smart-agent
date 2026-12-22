@@ -14,6 +14,7 @@ from email_agent.constants.enums import (
     EmailCategory,
     EmailSource,
     EmailStatus,
+    OutboxStatus,
     RunStatus,
     StepStatus,
     StepType,
@@ -27,6 +28,7 @@ from email_agent.constants.limits import (
     MAX_REFERENCE_URLS,
     REJECT_REASON_MAX_LENGTH,
 )
+from email_agent.constants.reply_source import ReplySource
 from email_agent.models.json_types import JsonObject
 
 
@@ -43,6 +45,10 @@ class CreateEmailRequest(RunOptionsRequest):
 
 class ApproveDraftRequest(ApiModel):
     body: str | None = Field(default=None, min_length=1, max_length=DRAFT_BODY_MAX_LENGTH)
+
+
+class SaveDraftBodyRequest(ApiModel):
+    body: str = Field(min_length=1, max_length=DRAFT_BODY_MAX_LENGTH)
 
 
 class RejectDraftRequest(ApiModel):
@@ -69,6 +75,8 @@ class EmailSummary(ApiModel):
     received_at: UtcDatetime
     run_status: RunStatus | None
     draft_status: DraftStatus | None
+    outbox_status: OutboxStatus | None = None
+    outbox_send_at: UtcDatetime | None = None
     status: EmailStatus | None = None
 
 
@@ -143,6 +151,7 @@ class EmailDetail(ApiModel):
     priority: PriorityView
     outbox: OutboxItem | None
     sources_used: list[SourceUseView]
+    reply_source: ReplySource | None = None
 
 
 class CreatedEmails(ApiModel):

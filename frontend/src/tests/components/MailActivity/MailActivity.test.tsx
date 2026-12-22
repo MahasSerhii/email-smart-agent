@@ -58,6 +58,20 @@ describe('MailActivity', () => {
     expect(onFetched).toHaveBeenCalledTimes(2)
   })
 
+  it('warns with a toast when a fetch hits the email limit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async () => Response.json({ fetched: 1, limitReached: true })),
+    )
+    renderWithProviders(
+      <MailActivity mailboxes={[CONNECTED]} sendingEnabled={false} onFetched={vi.fn()} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Fetch new emails' }))
+    expect(
+      await screen.findByText(/Email limit reached: some emails were not fetched/),
+    ).toBeVisible()
+  })
+
   it('does not fetch on its own without a connected mailbox', async () => {
     vi.useFakeTimers()
     const mock = vi.fn<typeof fetch>()

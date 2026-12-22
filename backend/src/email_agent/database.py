@@ -15,7 +15,18 @@ POOL_MAX = 10
 STATEMENT_TIMEOUT_MS = 30000
 
 type SqlParam = (
-    str | int | float | bool | bytes | datetime | UUID | Jsonb | list[UUID] | list[str] | None
+    str
+    | int
+    | float
+    | bool
+    | bytes
+    | datetime
+    | UUID
+    | Jsonb
+    | list[UUID]
+    | list[str]
+    | list[float]
+    | None
 )
 
 

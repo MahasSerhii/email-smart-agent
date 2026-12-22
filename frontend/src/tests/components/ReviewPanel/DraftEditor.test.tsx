@@ -7,6 +7,7 @@ import { renderWithProviders } from '../../helpers/render'
 
 const setup = (overrides: Partial<Parameters<typeof DraftEditor>[0]> = {}) => {
   const onApprove = vi.fn().mockResolvedValue(undefined)
+  const onSave = vi.fn().mockResolvedValue(undefined)
   const onReject = vi.fn().mockResolvedValue(undefined)
   const onRegenerate = vi.fn().mockResolvedValue(undefined)
   renderWithProviders(
@@ -14,13 +15,14 @@ const setup = (overrides: Partial<Parameters<typeof DraftEditor>[0]> = {}) => {
       draft={DRAFT}
       maxLength={8000}
       onApprove={onApprove}
+      onSave={onSave}
       onReject={onReject}
       onRegenerate={onRegenerate}
       isRegenerating={false}
       {...overrides}
     />,
   )
-  return { onApprove, onReject, onRegenerate, field: screen.getByRole('textbox') }
+  return { onApprove, onSave, onReject, onRegenerate, field: screen.getByRole('textbox') }
 }
 
 describe('DraftEditor', () => {
@@ -65,5 +67,14 @@ describe('DraftEditor', () => {
     fireEvent.click(reject)
     expect(onReject).toHaveBeenCalledTimes(1)
     finish()
+  })
+
+  it('saves an edit on its own after a pause and says so', async () => {
+    const { onSave, field } = setup()
+    fireEvent.change(field, { target: { value: 'Your order has shipped. Thank you!' } })
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith('Your order has shipped. Thank you!'), {
+      timeout: 4000,
+    })
+    expect(await screen.findByText('Edit saved')).toBeInTheDocument()
   })
 })

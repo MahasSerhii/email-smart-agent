@@ -30,6 +30,7 @@ from email_agent.repositories.priority import PriorityRepository
 from email_agent.repositories.reset import ResetRepository
 from email_agent.repositories.runs import RunsRepository
 from email_agent.repositories.scenarios import ScenariosRepository
+from email_agent.repositories.source_chunks import SourceChunksRepository
 from email_agent.repositories.sources import SourcesRepository
 from email_agent.repositories.templates import TemplatesRepository
 from email_agent.repositories.thread import ThreadRepository
@@ -46,11 +47,16 @@ from email_agent.services.attachments_service import AttachmentsService
 from email_agent.services.auto_reply_service import AutoReplyService
 from email_agent.services.badge_settings_service import BadgeSettingsService
 from email_agent.services.calendar_service import CalendarService
+from email_agent.services.call_request_step import CallRequestStep
 from email_agent.services.comments_service import CommentsService
 from email_agent.services.connections_service import ConnectionsService
 from email_agent.services.crm_client import CrmClient
+from email_agent.services.demo_service import DemoService
+from email_agent.services.draft_checker import DraftChecker
 from email_agent.services.drafts_service import DraftsService
 from email_agent.services.emails_service import EmailsService
+from email_agent.services.embedder import Embedder
+from email_agent.services.escalation_step import EscalationStep
 from email_agent.services.forward_service import ForwardService
 from email_agent.services.grounding_guard import GroundingGuard
 from email_agent.services.kb_service import KbService
@@ -59,6 +65,8 @@ from email_agent.services.llm_service import LlmService
 from email_agent.services.mailboxes_service import MailboxesService
 from email_agent.services.meta_service import MetaService
 from email_agent.services.models_service import ModelsService
+from email_agent.services.order_lookup import OrderLookup
+from email_agent.services.order_number_step import OrderNumberStep
 from email_agent.services.outbox_sender import OutboxSender
 from email_agent.services.overview_service import OverviewService
 from email_agent.services.page_reader import PageReader
@@ -70,10 +78,12 @@ from email_agent.services.reset_service import ResetService
 from email_agent.services.scenario_step import ScenarioStep
 from email_agent.services.scenarios_service import ScenariosService
 from email_agent.services.screening_step import ScreeningStep
+from email_agent.services.source_retriever import SourceRetriever
 from email_agent.services.sources_service import SourcesService
 from email_agent.services.sources_step import SourcesStep
 from email_agent.services.templates_service import TemplatesService
 from email_agent.services.thread_step import ThreadStep
+from email_agent.services.tool_step import ToolStep
 from email_agent.services.translation_service import TranslationService
 from email_agent.services.usage_service import UsageService
 from email_agent.services.voice_service import VoiceService
@@ -116,6 +126,8 @@ class Container:
     badge_settings: BadgeSettingsService
     reset: ResetService
     sources: SourcesService
+    demo: DemoService
+    calendar: CalendarService
     forward: ForwardService
     templates: TemplatesService
     labels: LabelsService
@@ -140,6 +152,7 @@ class Container:
         await self.db.open()
         await self.kb.load()
         await self.models.restore()
+        await self.models.check(self.settings.LLM_PROVIDER)
         self.sender.start()
 
     async def stop(self) -> None:
@@ -173,15 +186,22 @@ def build_container(
     choice = ModelChoice(settings.LLM_CHAT_MODEL, settings.LLM_VISION_MODEL)
     active_provider = provider or create_provider(settings, choice)
     llm = LlmService(active_provider, usage_repo, settings, choice)
-    models = ModelsService(active_provider, choice, AppSettingsRepository(db))
+    embedder = Embedder(settings)
+    models = ModelsService(
+        active_provider, choice, AppSettingsRepository(db), embedder.active_model
+    )
     recorder = AgentRecorder(runs, audit)
     model = AgentModel(llm, recorder, settings.AGENT_STEP_TIMEOUT_MS)
-    tools = AgentTools(kb, CalendarService(settings.DATA_DIR), crm)
+    calendar = CalendarService(settings.DATA_DIR)
+    order_lookup = OrderLookup(sources_repo, crm)
+    tools = AgentTools(kb, calendar, order_lookup)
+    escalation = EscalationStep(runs, recorder)
     attachments_repo = AttachmentsRepository(db)
     attachments = AttachmentsService(attachments_repo, emails_repo, llm)
     mailboxes = MailboxesService(mailboxes_repo, templates)
     caller = api_caller or ApiCaller(settings)
     scenarios = ScenariosService(ScenariosRepository(db), mailboxes, emails_repo, caller, settings)
+    sources_service = SourcesService(sources_repo, attachments, PageReader(caller))
     emails = EmailsService(
         emails_repo,
         runs,
@@ -213,13 +233,22 @@ def build_container(
         attachments_repo,
         recorder,
         model,
-        tools,
+        ToolStep(recorder, tools, escalation),
+        escalation,
+        DraftChecker(recorder),
         ScenarioStep(scenarios, recorder, settings),
         ReferenceStep(PageReader(caller), recorder, settings),
-        SourcesStep(sources_repo, recorder, settings),
+        SourcesStep(
+            sources_repo,
+            SourceRetriever(SourceChunksRepository(db), embedder, settings),
+            recorder,
+            settings,
+        ),
         auto_reply,
         GroundingGuard(reply_rules, recorder),
         ThreadStep(ThreadRepository(db), recorder, settings),
+        OrderNumberStep(recorder),
+        CallRequestStep(recorder, order_lookup),
         policy,
         settings,
     )
@@ -245,7 +274,9 @@ def build_container(
         policy=policy,
         badge_settings=BadgeSettingsService(BadgeSettingsRepository(db)),
         reset=ResetService(ResetRepository(db)),
-        sources=SourcesService(sources_repo, attachments, PageReader(caller)),
+        sources=sources_service,
+        demo=DemoService(emails, sources_service, settings),
+        calendar=calendar,
         forward=ForwardService(emails_repo, outbox, OutboxAttachmentsRepository(db), settings),
         meta=MetaService(outbox, settings, choice),
         models=models,
@@ -257,7 +288,12 @@ def build_container(
             runs, emails_repo, runner, ScreeningStep(policy, emails_repo, runs, recorder), settings
         ),
         sender=OutboxSender(
-            outbox, OutboxAttachmentsRepository(db), drafts_repo, audit, connections
+            outbox,
+            OutboxAttachmentsRepository(db),
+            drafts_repo,
+            audit,
+            connections,
+            settings.MAIL_DAILY_LIMIT,
         ),
         runner=runner,
     )

@@ -30,3 +30,29 @@ def test_plain_fragment_and_empty_input() -> None:
 def test_long_title_is_cut() -> None:
     title, _ = html_to_text(f"<title>{'x' * 500}</title>")
     assert len(title) == 120
+
+
+def test_links_keep_their_address_next_to_the_text() -> None:
+    html = (
+        '<p><a href="/cv.pdf">Download CV</a> and <a href="#top">Top</a> '
+        '<a href="https://github.com/x">GitHub</a> <a href="javascript:void(0)">Menu</a></p>'
+    )
+    _, text = html_to_text(html, "https://example.com/")
+    assert "Download CV (https://example.com/cv.pdf)" in text
+    assert "GitHub (https://github.com/x)" in text
+    assert "Top (" not in text
+    assert "Menu (" not in text
+
+
+def test_links_in_the_menu_and_footer_are_listed_at_the_end() -> None:
+    html = (
+        '<nav><a href="/blog">Blog</a></nav><p>Hello</p>'
+        '<footer><a href="https://www.linkedin.com/in/x/" aria-label="LinkedIn"><svg></svg></a>'
+        '<a href="https://github.com/x">GitHub</a><a href="/blog">Blog again</a></footer>'
+    )
+    _, text = html_to_text(html, "https://example.com/")
+    assert text.startswith("Hello")
+    assert "Links:" in text
+    assert "- LinkedIn: https://www.linkedin.com/in/x/" in text
+    assert "- GitHub: https://github.com/x" in text
+    assert text.count("https://example.com/blog") == 1

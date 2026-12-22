@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 
 import { Button, ButtonVariant, FormField, Show, STACK, TEXT_MUTED } from '@design-system'
 
+import { EmbeddingModelInfo } from '@components/EmbeddingModelInfo/EmbeddingModelInfo'
 import { ModelSelect } from '@components/ModelSelect/ModelSelect'
 import { useI18n } from '@contexts/I18nContext'
 import type { useModels } from '@hooks/useModels'
@@ -61,6 +62,12 @@ export const ModelsPanel = ({ state }: ModelsPanelProps) => {
           {t('models.refresh')}
         </Button>
       </div>
+      <Show when={models !== null}>
+        <EmbeddingModelInfo
+          model={models?.embeddingModel ?? ''}
+          state={models?.embeddingState ?? 'not_set'}
+        />
+      </Show>
     </section>
   )
 }

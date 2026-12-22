@@ -82,3 +82,17 @@ async def test_an_empty_vision_model_falls_back_to_the_chat_model() -> None:
     assert choice.vision_or_chat == "qwen2.5:7b"
     choice.vision = "llama3.2-vision"
     assert choice.vision_or_chat == "llama3.2-vision"
+
+
+async def test_the_embedding_model_is_reported_with_its_state(container: Container) -> None:
+    provider = ListingProvider(["qwen2.5:7b", "bge-m3:latest"])
+    choice = ModelChoice("qwen2.5:7b", "")
+    ready = ModelsService(provider, choice, AppSettingsRepository(container.db), "bge-m3")
+    assert (await ready.options()).embedding_state.value == "ready"
+    missing = ModelsService(
+        ListingProvider(["qwen2.5:7b"]), choice, AppSettingsRepository(container.db), "bge-m3"
+    )
+    assert (await missing.options()).embedding_state.value == "not_installed"
+    assert any("bge-m3" in item for item in await missing.check("ollama"))
+    unset = ModelsService(provider, choice, AppSettingsRepository(container.db))
+    assert (await unset.options()).embedding_state.value == "not_set"

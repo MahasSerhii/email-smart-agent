@@ -10,6 +10,8 @@ export interface NewTemplate {
   content: string
   triggers?: string[]
   labelId?: string | null
+  replyText?: string
+  replyTextEnabled?: boolean
 }
 
 export interface TemplateChanges {
@@ -18,6 +20,8 @@ export interface TemplateChanges {
   enabled?: boolean
   triggers?: string[]
   labelId?: string | null
+  replyText?: string
+  replyTextEnabled?: boolean
 }
 
 export const fetchTemplates = (signal?: AbortSignal): Promise<TemplateList> =>

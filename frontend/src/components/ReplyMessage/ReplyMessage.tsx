@@ -9,8 +9,9 @@ import { TEXT_MUTED } from '@design-system/styles/text.styles'
 
 import { ReplyBadge } from '@components/ReplyBadge/ReplyBadge'
 import { ReplyCard } from '@components/ReplyCard/ReplyCard'
-import { OutboxStatus } from '@constants/api.enums'
+import { OutboxOrigin, OutboxStatus, type SendFailure } from '@constants/api.enums'
 import { OUTBOX_STATUS_LABELS, OUTBOX_STATUS_VARIANTS } from '@constants/outbox.constants'
+import { SEND_FAILURE_NOTES } from '@constants/reply-source.constants'
 import { useI18n } from '@contexts/I18nContext'
 import type { OutboxItem } from '@generated/openapi'
 import { useAsyncAction } from '@hooks/useAsyncAction'
@@ -25,9 +26,10 @@ export type ReplyMessageProps = {
   item: OutboxItem
   onChanged: () => Promise<void>
   extraBadge?: ReactNode
+  notes?: ReactNode
 }
 
-export const ReplyMessage = ({ item, onChanged, extraBadge }: ReplyMessageProps) => {
+export const ReplyMessage = ({ item, onChanged, extraBadge, notes }: ReplyMessageProps) => {
   const { t, locale } = useI18n()
   const status = item.status as OutboxStatus
   const isQueued = status === OutboxStatus.Queued
@@ -41,6 +43,7 @@ export const ReplyMessage = ({ item, onChanged, extraBadge }: ReplyMessageProps)
 
   return (
     <ReplyCard
+      notes={notes}
       toAddress={item.toAddress}
       badges={
         <>
@@ -68,8 +71,19 @@ export const ReplyMessage = ({ item, onChanged, extraBadge }: ReplyMessageProps)
       <Show when={isQueued}>
         <Alert variant={AlertVariant.Info}>{t('reply.stopHint')}</Alert>
       </Show>
+      <Show when={status === OutboxStatus.Sent && item.sentAt}>
+        {(sentAt) => (
+          <Alert variant={AlertVariant.Success}>
+            {t(item.origin === OutboxOrigin.Auto ? 'reply.sentAuto' : 'reply.sentApproved', {
+              time: formatDateTime(sentAt, locale),
+            })}
+          </Alert>
+        )}
+      </Show>
       <Show when={status === OutboxStatus.Failed}>
-        <Alert variant={AlertVariant.Danger}>{t('review.sendFailedNotice')}</Alert>
+        <Alert variant={AlertVariant.Danger}>
+          {t(SEND_FAILURE_NOTES[item.failureReason as SendFailure] ?? 'review.sendFailedNotice')}
+        </Alert>
       </Show>
       <Show when={status === OutboxStatus.Saved}>
         <Alert variant={AlertVariant.Info}>{t('review.outboxNotice')}</Alert>

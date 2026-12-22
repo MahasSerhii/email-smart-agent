@@ -24,7 +24,7 @@ export const META: MetaResponse = {
   draftMaxLength: 8000,
   maxEmailChars: 20000,
   maxEmails: 50,
-  demoEmailCount: 8,
+  demoEmailCount: 12,
   serverMailboxAvailable: false,
 }
 
@@ -131,6 +131,8 @@ export const TONES: TemplateView[] = [
     sourceIds: [],
     toneId: null,
     labelId: null,
+    replyText: '',
+    replyTextEnabled: false,
   },
   {
     id: 'tone-2',
@@ -143,6 +145,8 @@ export const TONES: TemplateView[] = [
     sourceIds: [],
     toneId: null,
     labelId: null,
+    replyText: '',
+    replyTextEnabled: false,
   },
 ]
 
@@ -158,6 +162,8 @@ export const INSTRUCTIONS: TemplateView[] = [
     sourceIds: [],
     toneId: null,
     labelId: null,
+    replyText: '',
+    replyTextEnabled: false,
   },
 ]
 
@@ -184,6 +190,7 @@ export const OVERVIEW: OverviewView = {
   starred: 2,
   spam: 4,
   trashed: 1,
+  ignored: 0,
   outbox: 3,
   byCategory: [],
   byUrgency: [],
@@ -213,4 +220,6 @@ export const MODELS_VIEW: ModelsView = {
   visionModel: '',
   available: ['llama3.2-vision', 'qwen2.5:7b', 'mistral:7b'],
   reachable: true,
+  embeddingModel: 'bge-m3',
+  embeddingState: 'ready',
 }

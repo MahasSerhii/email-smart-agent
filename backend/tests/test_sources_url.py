@@ -75,3 +75,26 @@ async def test_a_url_without_a_scheme_gets_https(
     assert added.status_code == 201
     assert added.json()["filename"] == POLICY_URL
     assert pages.requests[0].url.scheme == "https"
+
+
+async def test_pages_linked_on_the_same_site_are_added_to_the_source(
+    api: tuple[httpx.AsyncClient, Container], pages: Pages
+) -> None:
+    client, _ = api
+    added = await client.post("/api/sources/url", json={"url": "https://shop.example.com/home"})
+    detail = (await client.get(f"/api/sources/{added.json()['id']}")).json()
+    assert "Welcome to the shop." in detail["text"]
+    assert "## /policy" in detail["text"]
+    assert "Returns are accepted within 30 days." in detail["text"]
+    hosts = {request.url.host for request in pages.requests}
+    assert hosts == {"shop.example.com"}
+    assert all(request.url.path != "/file.pdf" for request in pages.requests)
+
+
+async def test_a_page_larger_than_an_api_reply_is_read_to_the_end(
+    api: tuple[httpx.AsyncClient, Container],
+) -> None:
+    client, _ = api
+    added = await client.post("/api/sources/url", json={"url": "https://shop.example.com/long"})
+    detail = (await client.get(f"/api/sources/{added.json()['id']}")).json()
+    assert "Final fact at the end." in detail["text"]

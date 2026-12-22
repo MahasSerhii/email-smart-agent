@@ -77,3 +77,47 @@ def _act_prompt_for(language: str) -> str:
 def test_act_prompt_names_the_reply_language() -> None:
     assert "Reply language: Czech." in _act_prompt_for("cs")
     assert "Reply language: fr." in _act_prompt_for("fr")
+
+
+def test_act_prompt_shows_the_reply_text_only_when_present() -> None:
+    def build(reply_text: str) -> str:
+        return build_act_prompt(
+            ActPromptInput(
+                email=EMAIL,
+                classification=Classification(
+                    category=EmailCategory.ORDER_STATUS, urgency=Urgency.NORMAL, language="en"
+                ),
+                tone="Formal",
+                tone_guide="",
+                instruction=None,
+                observations=[],
+                steps_left=3,
+                reply_text=reply_text,
+            )
+        ).user
+
+    assert "Reply text (facts and wording you may use): We ship in 2 days" in build(
+        "We ship in 2 days"
+    )
+    assert "Reply text" not in build("")
+
+
+def test_the_no_invention_rules_follow_the_setting() -> None:
+    def build(strict_facts: bool) -> str:
+        return build_act_prompt(
+            ActPromptInput(
+                email=EMAIL,
+                classification=Classification(
+                    category=EmailCategory.ORDER_STATUS, urgency=Urgency.NORMAL, language="en"
+                ),
+                tone="Formal",
+                tone_guide="",
+                instruction=None,
+                observations=[],
+                steps_left=3,
+                strict_facts=strict_facts,
+            )
+        ).system
+
+    assert "Never invent or guess a link" in build(True)
+    assert "Never invent or guess a link" not in build(False)

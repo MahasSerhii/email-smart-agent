@@ -12,10 +12,11 @@ export type ReplyCardProps = {
   toAddress: string
   badges?: ReactNode
   time?: ReactNode
+  notes?: ReactNode
   children: ReactNode
 }
 
-export const ReplyCard = ({ toAddress, badges, time, children }: ReplyCardProps) => {
+export const ReplyCard = ({ toAddress, badges, time, notes, children }: ReplyCardProps) => {
   const { t } = useI18n()
   return (
     <article className={`${MESSAGE_CARD} ${REPLY_CARD}`}>
@@ -33,6 +34,7 @@ export const ReplyCard = ({ toAddress, badges, time, children }: ReplyCardProps)
         </div>
       </div>
       {children}
+      {notes}
     </article>
   )
 }

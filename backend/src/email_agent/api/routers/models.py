@@ -1,10 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from email_agent.api.deps import ContainerDep
+from email_agent.api.deps import ContainerDep, get_owner_id
 from email_agent.api.mappers import to_models_view
 from email_agent.api.schemas.models import ModelsView, SelectModelsRequest
 
-router = APIRouter(prefix="/api/models", tags=["models"])
+router = APIRouter(
+    prefix="/api/models",
+    tags=["models"],
+    dependencies=[Depends(get_owner_id)],
+)
 
 
 @router.get("", summary="The models in use and the models the provider has installed")

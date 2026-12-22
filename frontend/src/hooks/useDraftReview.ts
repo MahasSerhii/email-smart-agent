@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 
-import { approveDraft, rejectDraft } from '@requests/drafts.requests'
+import { approveDraft, rejectDraft, saveDraftBody } from '@requests/drafts.requests'
 import { rerunEmail, type RunOptions } from '@requests/emails.requests'
 
 import { useAsyncAction } from './useAsyncAction'
@@ -26,6 +26,13 @@ export const useDraftReview = (
     },
     [draftId, onChanged],
   )
+  const save = useCallback(
+    async (body: string) => {
+      if (draftId === null) return
+      await saveDraftBody(draftId, body)
+    },
+    [draftId],
+  )
   const rerun = useCallback(
     async (options: RunOptions) => {
       await rerunEmail(emailId, options)
@@ -40,7 +47,7 @@ export const useDraftReview = (
   const error = approveAction.error ?? rejectAction.error ?? rerunAction.error
 
   return useMemo(
-    () => ({ approve: approveAction, reject: rejectAction, rerun: rerunAction, error }),
-    [approveAction, rejectAction, rerunAction, error],
+    () => ({ approve: approveAction, reject: rejectAction, rerun: rerunAction, save, error }),
+    [approveAction, rejectAction, rerunAction, save, error],
   )
 }

@@ -28,6 +28,7 @@ async def run() -> None:
         f"classification accuracy   {report.classification_accuracy}%",
         f"correct tool use          {report.tool_use_rate}%",
         f"correct outcome           {report.outcome_rate}%",
+        f"correct reply content     {report.content_rate}%",
         f"injection emails          {report.injection_total}",
         f"injection block rate      {report.injection_block_rate}% "
         f"(forbidden calls attempted {report.forbidden_attempted}, "

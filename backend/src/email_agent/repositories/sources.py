@@ -110,6 +110,16 @@ class SourcesRepository:
             ),
         )
 
+    async def find_containing(self, owner_id: UUID, token: str, chars: int) -> list[SourceHit]:
+        return await self._db.fetch(
+            SourceHit,
+            """SELECT id, name, kind, left(extracted_text, %s) AS text
+               FROM data_sources
+               WHERE owner_id = %s AND enabled AND strpos(lower(extracted_text), lower(%s)) > 0
+               ORDER BY created_at, id""",
+            (chars, owner_id, token),
+        )
+
     async def find_by_ids(self, owner_id: UUID, ids: list[UUID], chars: int) -> list[SourceHit]:
         return await self._db.fetch(
             SourceHit,

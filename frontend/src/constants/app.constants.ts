@@ -3,11 +3,22 @@ import type { RunOptions } from '@requests/emails.requests'
 
 import { Locale, RunStatus } from './api.enums'
 
-const DEFAULT_API_URL = 'http://127.0.0.1:4010'
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
+export const BACKEND_CHECK_INTERVAL_MS = 10_000
 export const LOCALE_STORAGE_KEY = 'email-agent.locale'
 export const SESSION_STORAGE_KEY = 'email-agent.session-id'
+export const WELCOME_STORAGE_KEY = 'email-agent.welcome-done'
+export const AUTOSAVE_DELAY_MS = 1500
+export const SIGN_OFF_MAX_LENGTH = 200
 export const CONTACT_EMAIL = 'magas.sergio@gmail.com'
+export const FEEDBACK_EMAIL = CONTACT_EMAIL
+export const FEEDBACK_STORAGE_KEY = 'email-agent.feedback'
+export const FEEDBACK_RETRY_MS = 30_000
+export const FEEDBACK_COMMENT_MAX_LENGTH = 1000
+export const FEEDBACK_MAX_RATING = 5
+const FEEDBACK_INTERVAL_MINUTES = 10
+const MS_PER_MINUTE = 60_000
+export const FEEDBACK_INTERVAL_MS = FEEDBACK_INTERVAL_MINUTES * MS_PER_MINUTE
 export const AUDIO_FIELD = 'audio'
 export const FILE_FIELD = 'file'
 export const LANGUAGE_FIELD = 'language'

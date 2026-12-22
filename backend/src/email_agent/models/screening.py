@@ -1,7 +1,11 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from email_agent.constants.enums import Locale
-from email_agent.constants.limits import POLICY_MAX_LENGTH, SCREENING_MAX_ITEMS
+from email_agent.constants.limits import (
+    POLICY_MAX_LENGTH,
+    SCREENING_MAX_ITEMS,
+    SIGN_OFF_MAX_LENGTH,
+)
 
 
 def _items() -> list[str]:
@@ -23,3 +27,5 @@ class AgentPolicy(BaseModel):
     prompt: str = Field(default="", max_length=POLICY_MAX_LENGTH)
     reply_language: Locale | None = None
     rules: ScreeningRules = Field(default_factory=ScreeningRules)
+    sign_off: str = Field(default="", max_length=SIGN_OFF_MAX_LENGTH)
+    strict_facts: bool = True

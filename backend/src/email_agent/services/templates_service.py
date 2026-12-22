@@ -18,7 +18,7 @@ from email_agent.exceptions import (
     TemplateNotFoundError,
     ValidationFailedError,
 )
-from email_agent.models.domain import TemplateLinks, TemplateRow
+from email_agent.models.templates import TemplateLinks, TemplateRow
 from email_agent.repositories.labels import LabelsRepository
 from email_agent.repositories.sources import SourcesRepository
 from email_agent.repositories.templates import TemplatesRepository
@@ -29,8 +29,11 @@ SEED_TONES: list[tuple[str, str]] = [
     ("Formal", TONE_GUIDE[TonePreset.FORMAL]),
     ("Concise", TONE_GUIDE[TonePreset.CONCISE]),
 ]
+OFFER_CALL_TEXT = (
+    "Offer a short call and ask which times suit the customer. Never name specific dates or times."
+)
 SEED_INSTRUCTIONS: list[tuple[str, str]] = [
-    ("Offer a call", "Offer a short call and suggest two time slots."),
+    ("Offer a call", OFFER_CALL_TEXT),
     ("Ask for the order number", "Ask for the order number if the email does not contain one."),
 ]
 CONTENT_LIMITS: dict[TemplateKind, int] = {
@@ -47,6 +50,8 @@ class TemplatePatch:
     triggers: list[str] | None = None
     label_id: UUID | None = None
     label_set: bool = False
+    reply_text: str | None = None
+    reply_text_enabled: bool | None = None
 
 
 class TemplatesService:
@@ -82,12 +87,21 @@ class TemplatesService:
         content: str,
         triggers: list[str] | None = None,
         label_id: UUID | None = None,
+        reply_text: str = "",
+        reply_text_enabled: bool = False,
     ) -> TemplateRow:
         await self.ensure_seeded(owner_id)
         self._check_content(kind, content)
         if await self._templates.count(owner_id, kind) >= MAX_TEMPLATES_PER_KIND:
             raise TemplateLimitReachedError(MAX_TEMPLATES_PER_KIND)
-        links = await self._links(owner_id, kind, content.strip(), triggers or [], label_id)
+        links = await self._links(
+            owner_id,
+            kind,
+            content.strip(),
+            triggers or [],
+            label_id,
+            (reply_text.strip(), reply_text_enabled),
+        )
         return await self._templates.insert(owner_id, kind, name.strip(), content.strip(), links)
 
     async def update(self, owner_id: UUID, template_id: UUID, patch: TemplatePatch) -> TemplateRow:
@@ -100,6 +114,12 @@ class TemplatesService:
             content,
             current.triggers if patch.triggers is None else patch.triggers,
             patch.label_id if patch.label_set else current.label_id,
+            (
+                current.reply_text if patch.reply_text is None else patch.reply_text.strip(),
+                current.reply_text_enabled
+                if patch.reply_text_enabled is None
+                else patch.reply_text_enabled,
+            ),
         )
         updated = await self._templates.update(
             template_id,
@@ -174,6 +194,7 @@ class TemplatesService:
         content: str,
         triggers: list[str],
         label_id: UUID | None,
+        reply: tuple[str, bool] = ("", False),
     ) -> TemplateLinks:
         cleaned = clean_triggers(triggers)[:MAX_TRIGGERS]
         if kind is not TemplateKind.INSTRUCTION:
@@ -182,7 +203,14 @@ class TemplatesService:
         found = resolve_references(content, sources, tones)
         if label_id is not None and await self._labels.count_owned(owner_id, [label_id]) != 1:
             raise LabelNotFoundError(str(label_id))
-        return TemplateLinks(cleaned, found.source_ids, found.tone_id, label_id)
+        return TemplateLinks(
+            cleaned,
+            found.source_ids,
+            found.tone_id,
+            label_id,
+            reply[0],
+            reply[1] and bool(reply[0]),
+        )
 
     @staticmethod
     def _check_content(kind: TemplateKind, content: str) -> None:

@@ -1,3 +1,5 @@
+import re
+from datetime import date
 from uuid import UUID, uuid4
 
 import pytest
@@ -28,6 +30,22 @@ async def test_email_limit_per_owner(container: Container, owner: UUID) -> None:
     await local.emails.submit(owner, mail("a", "b"), EmailSource.PASTE, DEFAULT_OPTIONS)
     with pytest.raises(TooManyEmailsError):
         await local.emails.submit(owner, mail("c", "d"), EmailSource.PASTE, DEFAULT_OPTIONS)
+    await local.crm.close()
+    await local.db.close()
+
+
+async def test_follow_up_in_existing_thread_ignores_limit(
+    container: Container, owner: UUID
+) -> None:
+    local = container_with(make_settings(MAX_EMAILS=1), ScriptedProvider())
+    await local.db.open()
+    root = "From: Anna <anna@example.com>\nSubject: Order\nMessage-ID: <root@x>\n\nfirst\n"
+    await local.emails.submit(owner, root, EmailSource.PASTE, DEFAULT_OPTIONS)
+    reply = (
+        "From: Anna <anna@example.com>\nSubject: Re: Order\nMessage-ID: <r2@x>\n"
+        "In-Reply-To: <root@x>\nReferences: <root@x>\n\nsecond\n"
+    )
+    await local.emails.submit(owner, reply, EmailSource.PASTE, DEFAULT_OPTIONS)
     await local.crm.close()
     await local.db.close()
 
@@ -88,12 +106,24 @@ async def test_delete_removes_everything(container: Container, owner: UUID) -> N
     assert await container.emails.list_all(owner) == []
 
 
-async def test_demo_seed_queues_emails_from_the_eval_set(container: Container, owner: UUID) -> None:
-    ids = await container.emails.seed_demo(owner, DEFAULT_OPTIONS)
-    assert len(ids) == 8
+async def test_demo_load_adds_the_data_files_and_queues_the_emails(
+    container: Container, owner: UUID
+) -> None:
+    ids = await container.demo.load(owner, DEFAULT_OPTIONS)
+    assert len(ids) == container.meta.meta().demo_email_count
+    names = {row.name for row in await container.sources.list_all(owner)}
+    assert names == {"orders", "items", "website"}
     await container.worker.drain()
     rows = await container.emails.list_all(owner)
     assert all(row.run_status is not None for row in rows)
+
+
+async def test_loading_the_demo_twice_does_not_duplicate_the_data_files(
+    container: Container, owner: UUID
+) -> None:
+    await container.demo.load(owner, DEFAULT_OPTIONS)
+    await container.demo.load(owner, DEFAULT_OPTIONS)
+    assert len(await container.sources.list_all(owner)) == 3
 
 
 async def test_maintenance_removes_old_emails_and_stale_runs(
@@ -106,3 +136,18 @@ async def test_maintenance_removes_old_emails_and_stale_runs(
     await container.worker.maintain()
     assert await container.emails.list_all(owner) == []
     assert email_id
+
+
+async def test_no_demo_reply_promises_a_call_or_contact_without_a_booked_time(
+    container: Container, owner: UUID
+) -> None:
+    container.calendar.pin_today(date(2026, 12, 10))
+    await container.demo.load(owner, DEFAULT_OPTIONS)
+    await container.worker.drain()
+    promise = re.compile(r"\b(?:call|phone)\b|be in touch", re.IGNORECASE)
+    clock = re.compile(r"\b\d{1,2}:\d{2}\b")
+    for row in await container.emails.list_all(owner):
+        draft = (await container.emails.detail(owner, row.id)).draft
+        if draft is None:
+            continue
+        assert not promise.search(draft.body) or clock.search(draft.body), draft.body

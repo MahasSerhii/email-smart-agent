@@ -26,6 +26,8 @@ class TemplateView(ApiModel):
     source_ids: list[UUID]
     tone_id: UUID | None
     label_id: UUID | None
+    reply_text: str
+    reply_text_enabled: bool
 
 
 class TemplateList(ApiModel):
@@ -38,6 +40,8 @@ class CreateTemplateRequest(ApiModel):
     content: str = Field(min_length=1, max_length=INSTRUCTION_MAX_LENGTH)
     triggers: TriggerList = Field(default_factory=list, max_length=MAX_TRIGGERS)
     label_id: UUID | None = None
+    reply_text: str = Field(default="", max_length=INSTRUCTION_MAX_LENGTH)
+    reply_text_enabled: bool = False
 
 
 class UpdateTemplateRequest(ApiModel):
@@ -46,3 +50,5 @@ class UpdateTemplateRequest(ApiModel):
     enabled: bool | None = None
     triggers: TriggerList | None = Field(default=None, max_length=MAX_TRIGGERS)
     label_id: UUID | None = None
+    reply_text: str | None = Field(default=None, max_length=INSTRUCTION_MAX_LENGTH)
+    reply_text_enabled: bool | None = None

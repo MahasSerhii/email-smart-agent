@@ -1,10 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from email_agent.api.deps import ContainerDep
+from email_agent.api.deps import ContainerDep, get_owner_id
 from email_agent.api.schemas.reply_rules import ReplyRulesView, SetReplyRulesRequest
 from email_agent.services.reply_rules_service import ReplyRules
 
-router = APIRouter(prefix="/api/reply-rules", tags=["reply-rules"])
+router = APIRouter(
+    prefix="/api/reply-rules",
+    tags=["reply-rules"],
+    dependencies=[Depends(get_owner_id)],
+)
 
 
 def _view(rules: ReplyRules) -> ReplyRulesView:

@@ -37,5 +37,7 @@ class GroundingGuard:
             {"grounded": False, "action": kind},
         )
         if kind is GroundingKind.HOLD:
-            return GroundingVerdict(kind, holding_content(language, context.email.subject))
+            return GroundingVerdict(
+                kind, holding_content(language, context.email.subject, context.email.sender)
+            )
         return GroundingVerdict(kind)

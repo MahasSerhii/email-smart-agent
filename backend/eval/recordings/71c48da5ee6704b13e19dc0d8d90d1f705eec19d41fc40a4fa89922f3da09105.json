@@ -1,0 +1,5 @@
+{
+  "text": "{\"action\": \"tool\", \"tool\": \"lookup_order\", \"args\": {\"orderId\": \"ORD-1002\"}}",
+  "tokens_in": 0,
+  "tokens_out": 0
+}

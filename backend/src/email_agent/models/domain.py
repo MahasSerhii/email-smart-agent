@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
@@ -15,10 +14,10 @@ from email_agent.constants.enums import (
     LabelColor,
     MailProvider,
     OrderStatus,
+    OutboxStatus,
     RunStatus,
     StepStatus,
     StepType,
-    TemplateKind,
     ThreadStatus,
     Urgency,
 )
@@ -34,6 +33,8 @@ class ParsedEmail(BaseModel):
     body: str
     message_id: str | None
     sent_at: datetime | None
+    thread_key: str | None = None
+    references: list[str] = []
 
 
 class EmailRow(BaseModel):
@@ -59,9 +60,13 @@ class EmailRow(BaseModel):
     comment_count: int = 0
     attachment_count: int = 0
     received_at: datetime
+    message_id: str | None = None
+    thread_key: str | None = None
     run_id: UUID | None = None
     run_status: RunStatus | None = None
     draft_status: DraftStatus | None = None
+    outbox_status: OutboxStatus | None = None
+    outbox_send_at: datetime | None = None
 
 
 class RunRow(BaseModel):
@@ -74,6 +79,7 @@ class RunRow(BaseModel):
     tone_guide: str
     instruction: str | None
     instruction_source: InstructionSource = InstructionSource.NONE
+    reply_text: str = ""
     reference_urls: list[str] = []
     source_ids: list[UUID] = []
     total_tokens: int
@@ -167,30 +173,6 @@ class Order(BaseModel):
     estimated_delivery: str | None
 
 
-@dataclass(frozen=True)
-class TemplateLinks:
-    triggers: list[str] = field(default_factory=list)
-    source_ids: list[UUID] = field(default_factory=list)
-    tone_id: UUID | None = None
-    label_id: UUID | None = None
-
-
-class TemplateRow(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    id: UUID
-    owner_id: UUID
-    kind: TemplateKind
-    name: str
-    content: str
-    enabled: bool
-    is_default: bool
-    triggers: list[str] = []
-    source_ids: list[UUID] = []
-    tone_id: UUID | None = None
-    label_id: UUID | None = None
-
-
 class MailboxRow(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -280,3 +262,12 @@ class ConnectionRow(BaseModel):
     last_uid: int
     last_synced_at: datetime | None
     last_error: str | None
+
+
+class ThreadKeyRow(BaseModel):
+    thread_key: str
+
+
+class SentReplyRow(BaseModel):
+    thread_key: str
+    body: str

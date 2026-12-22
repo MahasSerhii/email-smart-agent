@@ -78,6 +78,16 @@ class DraftsRepository:
             (status, body, reject_reason, draft_id, DraftStatus.PENDING),
         )
 
+    async def save_body(self, draft_id: UUID, body: str) -> DraftRow | None:
+        return await self._db.fetch_one(
+            DraftRow,
+            """UPDATE drafts AS d SET body = %s
+               WHERE d.id = %s AND d.status = %s
+               RETURNING d.id, d.run_id, d.subject, d.body, d.original_body, d.status,
+                         d.reject_reason, d.reviewed_at, d.created_at""",
+            (body, draft_id, DraftStatus.PENDING),
+        )
+
     async def reopen(self, draft_id: UUID) -> DraftRow | None:
         return await self._db.fetch_one(
             DraftRow,

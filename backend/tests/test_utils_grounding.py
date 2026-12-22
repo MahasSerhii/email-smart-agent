@@ -35,13 +35,13 @@ def test_evidence_comes_from_a_grounded_observation_or_an_instruction() -> None:
 def test_holding_reply_follows_the_language_and_falls_back_to_english() -> None:
     english = holding_content("en", "Warranty")
     assert english.subject == "Re: Warranty"
-    assert "manager will reply" in english.body
+    assert "we will reply by email" in english.body
     assert holding_content("cs", "Re: Záruka").subject == "Re: Záruka"
-    assert "manažer" in holding_content("cs", "Záruka").body
-    assert "manager will reply" in holding_content("fr", "Garantie").body
+    assert "e-mailem" in holding_content("cs", "Záruka").body
+    assert "we will reply by email" in holding_content("fr", "Garantie").body
 
 
-def _run(source: InstructionSource) -> RunRow:
+def _run(source: InstructionSource, reply_text: str = "") -> RunRow:
     return RunRow(
         id=uuid4(),
         email_id=uuid4(),
@@ -50,6 +50,7 @@ def _run(source: InstructionSource) -> RunRow:
         tone_guide="",
         instruction="Offer a short call",
         instruction_source=source,
+        reply_text=reply_text,
         total_tokens=0,
         cost_usd=0,
         error=None,
@@ -59,8 +60,22 @@ def _run(source: InstructionSource) -> RunRow:
     )
 
 
-def test_only_a_reviewer_or_matched_instruction_counts_as_evidence() -> None:
+def test_only_a_reviewer_instruction_or_a_matched_reply_text_counts_as_evidence() -> None:
     assert evidence_instruction(_run(InstructionSource.REVIEWER)) == "Offer a short call"
-    assert evidence_instruction(_run(InstructionSource.MATCHED)) == "Offer a short call"
+    assert evidence_instruction(_run(InstructionSource.MATCHED)) is None
+    assert evidence_instruction(_run(InstructionSource.MATCHED, "We ship in 2 days")) == (
+        "We ship in 2 days"
+    )
     assert evidence_instruction(_run(InstructionSource.DEFAULT)) is None
     assert evidence_instruction(_run(InstructionSource.NONE)) is None
+
+
+def test_a_cyrillic_name_is_not_used_in_a_czech_greeting() -> None:
+    content = holding_content("cs", "Cena", "Серж Магас <serge@example.com>")
+    assert content.body.startswith("Dobrý den,\n")
+    assert "Zákaznická podpora" in content.body
+
+
+def test_a_cyrillic_name_is_used_in_a_ukrainian_greeting() -> None:
+    content = holding_content("uk", "Ціна", "Серж Магас <serge@example.com>")
+    assert content.body.startswith("Добрий день, Серж!")

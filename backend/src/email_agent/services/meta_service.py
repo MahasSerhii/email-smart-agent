@@ -3,7 +3,6 @@ from uuid import UUID
 
 from email_agent.config import Settings
 from email_agent.constants.limits import (
-    DEMO_EMAIL_COUNT,
     DRAFT_BODY_MAX_LENGTH,
     INSTRUCTION_MAX_LENGTH,
     LIST_LIMIT,
@@ -15,6 +14,7 @@ from email_agent.constants.limits import (
 from email_agent.models.llm import ModelChoice
 from email_agent.models.outbox import OutboxRow
 from email_agent.repositories.outbox import OutboxRepository
+from email_agent.utils.demo_pack import count_demo_emails
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ class MetaService:
             draft_max_length=DRAFT_BODY_MAX_LENGTH,
             max_email_chars=self._settings.MAX_EMAIL_CHARS,
             max_emails=self._settings.MAX_EMAILS,
-            demo_email_count=DEMO_EMAIL_COUNT,
+            demo_email_count=count_demo_emails(self._settings.DEMO_DIR),
             server_mailbox_available=self._settings.server_mailbox_ready,
         )
 

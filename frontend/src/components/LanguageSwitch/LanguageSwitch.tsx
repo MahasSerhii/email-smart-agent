@@ -20,6 +20,7 @@ export const LanguageSwitch = () => {
   return (
     <DropdownMenu
       label={t('language.label')}
+      title={t('language.hint')}
       value={locale}
       options={OPTIONS}
       onChange={change}

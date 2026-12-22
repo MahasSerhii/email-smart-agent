@@ -21,7 +21,13 @@ EMPTY_RULES: dict[str, list[str]] = {
 
 async def test_the_policy_is_empty_by_default(client: httpx.AsyncClient) -> None:
     body = (await client.get("/api/agent-policy")).json()
-    assert body == {"prompt": "", "replyLanguage": None, "rules": EMPTY_RULES}
+    assert body == {
+        "prompt": "",
+        "replyLanguage": None,
+        "rules": EMPTY_RULES,
+        "signOff": "",
+        "strictFacts": True,
+    }
 
 
 async def test_the_policy_is_saved_and_cleaned(client: httpx.AsyncClient) -> None:
@@ -58,6 +64,7 @@ async def test_an_ignored_email_gets_no_draft_and_one_audit_row(
     assert [row.action for row in detail.audit if row.action is AuditAction.EMAIL_IGNORED]
     assert not [step for step in detail.steps if step.name == "classify"]
     assert [step.name for step in detail.steps] == [SCREENING_STEP_NAME]
+    assert (await container.overview.get(owner, None)).ignored == 1
 
 
 async def test_a_reviewer_instruction_bypasses_the_filters(
@@ -112,3 +119,23 @@ async def test_the_policy_and_fixed_language_reach_the_prompt(owner: UUID) -> No
     assert "Reply language: Czech" in act
     await local.crm.close()
     await local.db.close()
+
+
+async def test_the_sign_off_is_saved_trimmed(client: httpx.AsyncClient) -> None:
+    saved = await client.put(
+        "/api/agent-policy",
+        json={
+            "prompt": "",
+            "replyLanguage": None,
+            "rules": EMPTY_RULES,
+            "signOff": "  Northpath team ",
+        },
+    )
+    assert saved.json()["signOff"] == "Northpath team"
+
+
+async def test_strict_facts_can_be_switched_off(client: httpx.AsyncClient) -> None:
+    payload = {"prompt": "", "replyLanguage": None, "rules": EMPTY_RULES, "strictFacts": False}
+    body = (await client.put("/api/agent-policy", json=payload)).json()
+    assert body["strictFacts"] is False
+    assert (await client.get("/api/agent-policy")).json()["strictFacts"] is False

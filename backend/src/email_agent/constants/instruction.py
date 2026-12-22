@@ -8,4 +8,4 @@ class InstructionSource(StrEnum):
     REVIEWER = "reviewer"
 
 
-EVIDENCE_SOURCES = frozenset({InstructionSource.MATCHED, InstructionSource.REVIEWER})
+EVIDENCE_SOURCES = frozenset({InstructionSource.REVIEWER})

@@ -1,12 +1,13 @@
 from uuid import UUID
 
 from email_agent.constants.enums import OutboxOrigin
+from email_agent.constants.send_guard import SendFailure
 from email_agent.database import Database
 from email_agent.models.outbox import OutboxRow
 from email_agent.models.usage import TotalRow
 
 OUTBOX_COLUMNS = """id, owner_id, draft_id, email_id, to_address, subject, body, created_at,
-    send_at, sent_at, cancelled_at, failed_at, origin"""
+    send_at, sent_at, cancelled_at, failed_at, origin, failure_reason"""
 CLAIM_BATCH = 10
 
 
@@ -104,8 +105,26 @@ class OutboxRepository:
     async def mark_sent(self, outbox_id: UUID) -> OutboxRow:
         return await self._finish(outbox_id, "sent_at")
 
-    async def mark_failed(self, outbox_id: UUID) -> OutboxRow:
-        return await self._finish(outbox_id, "failed_at")
+    async def mark_failed(self, outbox_id: UUID, reason: SendFailure) -> OutboxRow:
+        row = await self._db.fetch_one(
+            OutboxRow,
+            f"""UPDATE outbox SET failed_at = now(), failure_reason = %s
+                WHERE id = %s RETURNING {OUTBOX_COLUMNS}""",
+            (reason, outbox_id),
+        )
+        if row is None:
+            message = "Outbox row was not found"
+            raise RuntimeError(message)
+        return row
+
+    async def count_sent_since(self, owner_id: UUID, hours: int) -> int:
+        row = await self._db.fetch_one(
+            TotalRow,
+            """SELECT COUNT(*)::float AS total FROM outbox
+               WHERE owner_id = %s AND sent_at > now() - make_interval(hours => %s)""",
+            (owner_id, hours),
+        )
+        return int(row.total) if row else 0
 
     async def _finish(self, outbox_id: UUID, column: str) -> OutboxRow:
         row = await self._db.fetch_one(

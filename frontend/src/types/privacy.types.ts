@@ -7,6 +7,7 @@ export enum PrivacySection {
   None = 'none',
   Control = 'control',
   Demo = 'demo',
+  Feedback = 'feedback',
   Contact = 'contact',
 }
 
@@ -17,5 +18,6 @@ export const PRIVACY_SECTIONS: Record<PrivacySection, { title: MessageKey; body:
   [PrivacySection.None]: { title: 'privacy.none.title', body: 'privacy.none.body' },
   [PrivacySection.Control]: { title: 'privacy.control.title', body: 'privacy.control.body' },
   [PrivacySection.Demo]: { title: 'privacy.demo.title', body: 'privacy.demo.body' },
+  [PrivacySection.Feedback]: { title: 'privacy.feedback.title', body: 'privacy.feedback.body' },
   [PrivacySection.Contact]: { title: 'privacy.contact.title', body: 'privacy.contact.body' },
 }

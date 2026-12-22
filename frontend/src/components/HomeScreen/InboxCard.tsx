@@ -6,6 +6,7 @@ import { CARD_FIT, Card, Pagination, Show } from '@design-system'
 
 import { BulkActionsBar } from '@components/BulkActionsBar/BulkActionsBar'
 import { EmailList } from '@components/EmailList/EmailList'
+import { EmptyInbox } from '@components/EmptyInbox/EmptyInbox'
 import { FetchEmailsPanel } from '@components/FetchEmailsPanel/FetchEmailsPanel'
 import { InboxToolbar } from '@components/InboxToolbar/InboxToolbar'
 import { type BadgeKey, EmailView } from '@constants/api.enums'
@@ -66,6 +67,7 @@ export const InboxCard = ({
     query.labelId === null &&
     query.status === null
   const hasAnyEmail = (overview?.total ?? 0) + (overview?.spam ?? 0) + (overview?.trashed ?? 0) > 0
+  const isEmptyStart = !hasAnyEmail && emails.length === 0 && isPlainInbox && overview !== null
   const offerFetch =
     fetchMailbox !== null &&
     overview !== null &&
@@ -116,22 +118,27 @@ export const InboxCard = ({
       <Show
         when={offerFetch ? fetchMailbox : null}
         fallback={
-          <EmailList
-            emails={pageEmails}
-            view={query.view}
-            labels={labels}
-            hiddenBadges={hiddenBadges}
-            selected={selection.selected}
-            onToggle={selection.toggle}
-            onSelect={onSelect}
-            onRemove={actions.remove.run}
-            onTrash={actions.trash.run}
-            onRestore={actions.restore.run}
-            onFlag={actions.flag.run}
-          />
+          isEmptyStart ? null : (
+            <EmailList
+              emails={pageEmails}
+              view={query.view}
+              labels={labels}
+              hiddenBadges={hiddenBadges}
+              selected={selection.selected}
+              onToggle={selection.toggle}
+              onSelect={onSelect}
+              onRemove={actions.remove.run}
+              onTrash={actions.trash.run}
+              onRestore={actions.restore.run}
+              onFlag={actions.flag.run}
+            />
+          )
         }
       >
         {(mailbox) => <FetchEmailsPanel mailbox={mailbox} onChanged={onFetched} />}
+      </Show>
+      <Show when={isEmptyStart}>
+        <EmptyInbox isLoading={actions.loadDemo.isPending} onLoadDemo={actions.loadDemo.run} />
       </Show>
     </Card>
   )

@@ -1,0 +1,42 @@
+name: email-reply-agent-stack
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent-fake-password
+      POSTGRES_DB: email_agent
+    volumes: ['stack-db:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agent -d email_agent']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mock-crm:
+    image: node:22-alpine
+    command: ['node', '/app/crm.mjs']
+    environment:
+      CRM_PORT: '4100'
+    volumes: ['./backend/mock-services/crm.mjs:/app/crm.mjs:ro']
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://agent:agent-fake-password@db:5432/email_agent
+      CRM_URL: http://mock-crm:4100
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+      WEB_ORIGIN: http://127.0.0.1:${WEB_PORT:-3010}
+    extra_hosts: ['host.docker.internal:host-gateway']
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ['127.0.0.1:${API_HOST_PORT:-4010}:4010']
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:4010
+    depends_on: [backend]
+    ports: ['127.0.0.1:${WEB_PORT:-3010}:3010']
+volumes:
+  stack-db:

@@ -31,11 +31,18 @@ import type { MailboxView } from '@generated/openapi'
 export type HomeHeaderProps = {
   mailboxes: MailboxView[]
   sendingEnabled: boolean
+  backendUp: boolean
   onFetched: () => Promise<void>
   manage: Omit<ManageDialogProps, 'open' | 'onClose'>
 }
 
-export const HomeHeader = ({ mailboxes, sendingEnabled, onFetched, manage }: HomeHeaderProps) => {
+export const HomeHeader = ({
+  mailboxes,
+  sendingEnabled,
+  backendUp,
+  onFetched,
+  manage,
+}: HomeHeaderProps) => {
   const { t } = useI18n()
   const [isUsageOpen, setIsUsageOpen] = useState(false)
   const [isManageOpen, setIsManageOpen] = useState(false)
@@ -56,8 +63,8 @@ export const HomeHeader = ({ mailboxes, sendingEnabled, onFetched, manage }: Hom
             sendingEnabled={sendingEnabled}
             onFetched={onFetched}
           />
-          <AutoReplyToggle />
-          <ConnectedAccount mailboxes={mailboxes} />
+          <AutoReplyToggle offline={!backendUp} />
+          <ConnectedAccount mailboxes={mailboxes} offline={!backendUp} />
         </div>
       </div>
       <div className={`${ROW} ml-auto flex-wrap justify-end`}>

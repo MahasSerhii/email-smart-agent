@@ -131,6 +131,10 @@ export const trashEmail = (id: string): Promise<void> => postVoid(API_ROUTES.ema
 
 export const restoreEmail = (id: string): Promise<void> => postVoid(API_ROUTES.emailRestore(id), {})
 
+export const loadDemoEmails = async (): Promise<void> => {
+  await post(API_ROUTES.emailsDemo, zCreatedEmails, {})
+}
+
 export const emptyTrash = (): Promise<void> => postVoid(API_ROUTES.emailsEmptyTrash, {})
 
 export const updateEmailFlags = (id: string, flags: EmailFlags): Promise<void> =>

@@ -85,6 +85,24 @@
         ],
         "summary": "The general prompt and the ignore and accept filters",
         "operationId": "get_agent_policy_api_agent_policy_get",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -92,6 +110,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AgentPolicyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -104,15 +132,33 @@
         ],
         "summary": "Save the general prompt and the ignore and accept filters",
         "operationId": "put_agent_policy_api_agent_policy_put",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AgentPolicyView"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -145,6 +191,24 @@
         ],
         "summary": "Whether the agent sends its replies on its own",
         "operationId": "get_auto_reply_api_auto_reply_get",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -152,6 +216,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AutoReplyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -164,15 +238,33 @@
         ],
         "summary": "Turn automatic replies on or off; each one waits for the stop window",
         "operationId": "put_auto_reply_api_auto_reply_put",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetAutoReplyRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -311,6 +403,24 @@
         ],
         "summary": "Whether the agent may reply without data and what it does instead",
         "operationId": "get_reply_rules_api_reply_rules_get",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -318,6 +428,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReplyRulesView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -330,15 +450,33 @@
         ],
         "summary": "Set how the agent behaves when it finds no data to answer from",
         "operationId": "put_reply_rules_api_reply_rules_put",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetReplyRulesRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -2461,7 +2599,7 @@
         "tags": [
           "emails"
         ],
-        "summary": "Load the synthetic demo emails",
+        "summary": "Load the demo data sources and emails",
         "operationId": "load_demo_api_emails_demo_post",
         "parameters": [
           {
@@ -2823,6 +2961,105 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{draft_id}/body": {
+      "put": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Save an edit of a draft that is still waiting for review",
+        "operationId": "save_draft_body_api_drafts__draft_id__body_put",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftBodyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
                 }
               }
             }
@@ -4733,6 +4970,24 @@
         ],
         "summary": "The models in use and the models the provider has installed",
         "operationId": "get_models_api_models_get",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -4740,6 +4995,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ModelsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -4752,15 +5017,33 @@
         ],
         "summary": "Choose the chat and vision models; an empty vision model means the chat model",
         "operationId": "put_models_api_models_put",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SelectModelsRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -6305,6 +6588,24 @@
         ],
         "summary": "Limits, model and sending flag",
         "operationId": "meta_api_meta_get",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -6312,6 +6613,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -6441,6 +6752,24 @@
         ],
         "summary": "Token and cost totals for today and this month",
         "operationId": "usage_api_usage_get",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -6448,6 +6777,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UsageSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -6483,15 +6822,33 @@
         ],
         "summary": "Transcribe a short clip",
         "operationId": "transcribe_api_voice_transcribe_post",
+        "parameters": [
+          {
+            "name": "x-session-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session-Id"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Body_transcribe_api_voice_transcribe_post"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -6715,6 +7072,17 @@
           },
           "rules": {
             "$ref": "#/components/schemas/ScreeningRulesView"
+          },
+          "signOff": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Signoff",
+            "default": ""
+          },
+          "strictFacts": {
+            "type": "boolean",
+            "title": "Strictfacts",
+            "default": true
           }
         },
         "type": "object",
@@ -7592,6 +7960,17 @@
               }
             ],
             "title": "Labelid"
+          },
+          "replyText": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Replytext",
+            "default": ""
+          },
+          "replyTextEnabled": {
+            "type": "boolean",
+            "title": "Replytextenabled",
+            "default": false
           }
         },
         "type": "object",
@@ -7779,6 +8158,16 @@
             },
             "type": "array",
             "title": "Sourcesused"
+          },
+          "replySource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplySource"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -7920,6 +8309,27 @@
                 "type": "null"
               }
             ]
+          },
+          "outboxStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutboxStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outboxSendAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outboxsendat"
           },
           "status": {
             "anyOf": [
@@ -8141,6 +8551,27 @@
               }
             ]
           },
+          "outboxStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutboxStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outboxSendAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outboxsendat"
+          },
           "status": {
             "anyOf": [
               {
@@ -8187,6 +8618,16 @@
         ],
         "title": "EmailView"
       },
+      "EmbeddingState": {
+        "type": "string",
+        "enum": [
+          "not_set",
+          "ready",
+          "not_installed",
+          "unreachable"
+        ],
+        "title": "EmbeddingState"
+      },
       "ErrorBody": {
         "properties": {
           "error": {
@@ -8203,6 +8644,7 @@
         "type": "string",
         "enum": [
           "VALIDATION_FAILED",
+          "SESSION_REQUIRED",
           "EMAIL_NOT_FOUND",
           "DRAFT_NOT_FOUND",
           "DRAFT_ALREADY_REVIEWED",
@@ -8706,6 +9148,13 @@
           "reachable": {
             "type": "boolean",
             "title": "Reachable"
+          },
+          "embeddingModel": {
+            "type": "string",
+            "title": "Embeddingmodel"
+          },
+          "embeddingState": {
+            "$ref": "#/components/schemas/EmbeddingState"
           }
         },
         "type": "object",
@@ -8713,7 +9162,9 @@
           "chatModel",
           "visionModel",
           "available",
-          "reachable"
+          "reachable",
+          "embeddingModel",
+          "embeddingState"
         ],
         "title": "ModelsView"
       },
@@ -8767,6 +9218,17 @@
           },
           "origin": {
             "$ref": "#/components/schemas/OutboxOrigin"
+          },
+          "failureReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failurereason"
           }
         },
         "type": "object",
@@ -8864,6 +9326,10 @@
             "type": "integer",
             "title": "Outbox"
           },
+          "ignored": {
+            "type": "integer",
+            "title": "Ignored"
+          },
           "byCategory": {
             "items": {
               "$ref": "#/components/schemas/CategoryCount"
@@ -8906,6 +9372,7 @@
           "spam",
           "trashed",
           "outbox",
+          "ignored",
           "byCategory",
           "byUrgency",
           "byMailbox",
@@ -9109,6 +9576,16 @@
         ],
         "title": "ReplyRulesView"
       },
+      "ReplySource": {
+        "type": "string",
+        "enum": [
+          "model_with_data",
+          "model",
+          "fallback",
+          "template"
+        ],
+        "title": "ReplySource"
+      },
       "ReviewResult": {
         "properties": {
           "draft": {
@@ -9297,6 +9774,21 @@
           "steps"
         ],
         "title": "RunView"
+      },
+      "SaveDraftBodyRequest": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "SaveDraftBodyRequest"
       },
       "ScenarioKind": {
         "type": "string",
@@ -9987,6 +10479,14 @@
               }
             ],
             "title": "Labelid"
+          },
+          "replyText": {
+            "type": "string",
+            "title": "Replytext"
+          },
+          "replyTextEnabled": {
+            "type": "boolean",
+            "title": "Replytextenabled"
           }
         },
         "type": "object",
@@ -10000,7 +10500,9 @@
           "triggers",
           "sourceIds",
           "toneId",
-          "labelId"
+          "labelId",
+          "replyText",
+          "replyTextEnabled"
         ],
         "title": "TemplateView"
       },
@@ -10383,6 +10885,29 @@
               }
             ],
             "title": "Labelid"
+          },
+          "replyText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replytext"
+          },
+          "replyTextEnabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replytextenabled"
           }
         },
         "type": "object",

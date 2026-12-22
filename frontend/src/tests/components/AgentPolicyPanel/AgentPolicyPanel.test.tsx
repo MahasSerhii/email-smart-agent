@@ -37,8 +37,34 @@ describe('AgentPolicyPanel', () => {
       expect(save).toHaveBeenCalledWith({
         prompt: 'Only items.',
         replyLanguage: 'cs',
+        signOff: '',
+        strictFacts: true,
         rules: { ...POLICY.rules, ignoreDomains: ['spam.com', 'news.org'] },
       }),
+    )
+  })
+
+  it('saves the sign-off typed by the owner', async () => {
+    vi.spyOn(requests, 'fetchAgentPolicy').mockResolvedValue(POLICY)
+    const save = vi.spyOn(requests, 'saveAgentPolicy').mockResolvedValue(POLICY)
+    renderWithProviders(<AgentPolicyPanel />)
+    await userEvent.type(await screen.findByLabelText('Sign-off'), ' Northpath team ')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ signOff: 'Northpath team' })),
+    )
+  })
+
+  it('saves the never-invent switch turned off', async () => {
+    vi.spyOn(requests, 'fetchAgentPolicy').mockResolvedValue(POLICY)
+    const save = vi.spyOn(requests, 'saveAgentPolicy').mockResolvedValue(POLICY)
+    renderWithProviders(<AgentPolicyPanel />)
+    const toggle = await screen.findByRole('switch', { name: 'Never invent details' })
+    expect(toggle).toBeChecked()
+    await userEvent.click(toggle)
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ strictFacts: false })),
     )
   })
 })

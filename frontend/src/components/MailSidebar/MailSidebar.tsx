@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useMemo } from 'react'
 
 import { Button, ButtonSize, PencilIcon, SendIcon, Show } from '@design-system'
-import { SIDEBAR_COLUMN } from '@design-system/styles/layout.styles'
+import { SIDEBAR_COLUMN, SIDEBAR_NOTE } from '@design-system/styles/layout.styles'
 import { LABEL_DOT_CLASSES } from '@design-system/styles/label.styles'
 
 import type { EmailStatus } from '@constants/api.enums'
@@ -119,6 +119,9 @@ export const MailSidebar = ({
           />
         ))}
       </SidebarSection>
+      <Show when={(overview?.ignored ?? 0) > 0}>
+        <p className={SIDEBAR_NOTE}>{t('overview.ignored', { count: overview?.ignored ?? 0 })}</p>
+      </Show>
     </aside>
   )
 }

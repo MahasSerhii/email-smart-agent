@@ -1,7 +1,7 @@
 import asyncio
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from email_agent.constants.enums import AgentTask, AuditAction, AuditActor, StepStatus, StepType
 from email_agent.constants.limits import MILLISECONDS_PER_SECOND, STEP_PREVIEW_CHARS
@@ -75,7 +75,7 @@ class AgentModel:
                     raise
                 attempt += 1
                 note = f"{RETRY_NOTE} {error.message}. {RETRY_SUFFIX}"
-                prompt = ChatPrompt(request.prompt.system, f"{request.prompt.user}\n\n{note}")
+                prompt = replace(request.prompt, user=f"{request.prompt.user}\n\n{note}")
                 continue
             await self._recorder.step(
                 state.run_id,

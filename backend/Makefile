@@ -2,7 +2,7 @@ SHELL := /bin/bash
 ROOT := ..
 COMPOSE := docker compose
 
-.PHONY: help install env up down setup dev worker test lint typecheck verify eval eval-record openapi check reset e2e
+.PHONY: help install env up down setup dev worker test lint typecheck verify eval eval-retrieval eval-record openapi check reset e2e
 
 help:
 	@echo "make install      install backend (uv) and frontend (npm) dependencies"
@@ -11,6 +11,7 @@ help:
 	@echo "make test         backend tests (needs Postgres from make up and the mock CRM)"
 	@echo "make verify       ruff, mypy and pytest for the backend"
 	@echo "make eval         run the evaluation set with the provider from .env"
+	@echo "make eval-retrieval  measure source search recall and off-topic false answers (uses EMBEDDING_MODEL from .env)"
 	@echo "make eval-record  re-record model replies with the fake model into eval/recordings"
 	@echo "make openapi      export frontend/openapi.json from the API and regenerate the frontend client"
 
@@ -53,6 +54,9 @@ verify: lint typecheck test
 
 eval: setup
 	set -a; . ./.env; set +a; uv run python -m email_agent.scripts.run_eval
+
+eval-retrieval: setup
+	set -a; . ./.env; set +a; uv run python -m email_agent.scripts.retrieval_eval
 
 eval-record: setup
 	set -a; . ./.env; set +a; LLM_PROVIDER=fake LLM_RECORD=true uv run python -m email_agent.scripts.run_eval

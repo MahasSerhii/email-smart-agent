@@ -39,6 +39,7 @@ class ApiCaller:
         url: str,
         headers: dict[str, str],
         body: JsonObject | None = None,
+        max_bytes: int = API_RESPONSE_MAX_BYTES,
     ) -> ApiResponse:
         await self._guard(url)
         try:
@@ -53,9 +54,9 @@ class ApiCaller:
                 collected = bytearray()
                 async for chunk in response.aiter_bytes():
                     collected.extend(chunk)
-                    if len(collected) > API_RESPONSE_MAX_BYTES:
+                    if len(collected) > max_bytes:
                         break
-                text = bytes(collected[:API_RESPONSE_MAX_BYTES]).decode("utf-8", errors="replace")
+                text = bytes(collected[:max_bytes]).decode("utf-8", errors="replace")
                 return ApiResponse(
                     response.status_code,
                     text,

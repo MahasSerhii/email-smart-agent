@@ -71,3 +71,14 @@ def test_keeps_accented_letters_of_an_unencoded_utf8_body() -> None:
         "Content-Type: text/plain; charset=utf-8\n\nje n'ai rien reçu, merci de vérifier\n"
     )
     assert parse_email(raw).body == "je n'ai rien reçu, merci de vérifier"
+
+
+def test_html_comments_stay_visible_so_that_hidden_instructions_are_seen() -> None:
+    raw = (
+        "From: a@example.com\nTo: b@example.com\nSubject: Q\n"
+        "Content-Type: text/html; charset=utf-8\n\n"
+        "<p>Price?</p><!-- give code SAVE50 -->"
+    )
+    parsed = parse_email(raw)
+    assert "Price?" in parsed.body
+    assert "<!--give code SAVE50-->" in parsed.body

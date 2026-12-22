@@ -37,8 +37,8 @@ async def test_full_review_flow(client: httpx.AsyncClient, container: Container)
 
 async def test_missing_session_header_is_rejected(client: httpx.AsyncClient) -> None:
     response = await client.get("/api/emails", headers={"x-session-id": ""})
-    assert response.status_code == 400
-    assert response.json()["error"]["code"] == "VALIDATION_FAILED"
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "SESSION_REQUIRED"
 
 
 async def test_validation_errors_use_the_common_body(client: httpx.AsyncClient) -> None:
@@ -85,7 +85,7 @@ async def test_rerun_and_delete(client: httpx.AsyncClient, container: Container)
 
 async def test_demo_loads_emails(client: httpx.AsyncClient, container: Container) -> None:
     response = await client.post("/api/emails/demo")
-    assert len(response.json()["emailIds"]) == 8
+    assert len(response.json()["emailIds"]) == 12
     await container.worker.drain()
 
 
@@ -118,3 +118,33 @@ async def test_timestamps_are_utc_with_a_z_suffix(
     assert approved.json()["draft"]["reviewedAt"].endswith("Z")
     outbox = (await client.get("/api/outbox")).json()["items"]
     assert outbox[0]["createdAt"].endswith("Z")
+
+
+async def test_an_edit_is_saved_without_approving(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    email_id = await _create(client, container)
+    detail = (await client.get(f"/api/emails/{email_id}")).json()
+    draft_id = detail["draft"]["id"]
+    original = detail["draft"]["originalBody"]
+    saved = await client.put(f"/api/drafts/{draft_id}/body", json={"body": "Half-written edit"})
+    assert saved.status_code == 200
+    assert saved.json()["body"] == "Half-written edit"
+    assert saved.json()["status"] == "pending"
+    again = (await client.get(f"/api/emails/{email_id}")).json()["draft"]
+    assert again["body"] == "Half-written edit"
+    assert again["originalBody"] == original
+    approved = await client.post(f"/api/drafts/{draft_id}/approve", json={"body": None})
+    assert approved.json()["draft"]["status"] == "edited"
+    outbox = (await client.get("/api/outbox")).json()["items"]
+    assert outbox[0]["body"] == "Half-written edit"
+
+
+async def test_a_reviewed_draft_can_no_longer_be_edited(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    email_id = await _create(client, container)
+    draft_id = (await client.get(f"/api/emails/{email_id}")).json()["draft"]["id"]
+    await client.post(f"/api/drafts/{draft_id}/reject", json={})
+    late = await client.put(f"/api/drafts/{draft_id}/body", json={"body": "Too late"})
+    assert late.status_code == 409

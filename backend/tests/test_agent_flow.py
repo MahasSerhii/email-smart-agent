@@ -1,5 +1,6 @@
 import json
 from collections.abc import Awaitable, Callable
+from datetime import date
 from uuid import UUID
 
 import pytest
@@ -13,7 +14,9 @@ from email_agent.constants.enums import (
     StepStatus,
     StepType,
 )
+from email_agent.constants.grounding import CALL_REQUEST_STEP
 from email_agent.container import Container
+from email_agent.models.screening import ScreeningRules
 from email_agent.models.upload import Upload
 from tests.conftest import container_with, make_settings
 from tests.helpers import (
@@ -54,14 +57,24 @@ async def test_run_totals_and_usage_are_recorded(container: Container, owner: UU
 async def test_unknown_order_is_reported_in_the_draft(container: Container, owner: UUID) -> None:
     raw = mail("Order ORD-9999", "Status of ORD-9999 please")
     email_id = await submit_and_run(container, owner, raw)
-    assert "could not find" in (await draft_of(container, owner, email_id)).body
+    assert "cannot see an order" in (await draft_of(container, owner, email_id)).body
 
 
 async def test_scheduling_email_proposes_free_slots(container: Container, owner: UUID) -> None:
+    container.calendar.pin_today(date(2026, 12, 10))
     raw = mail("Meeting", "Can we schedule a meeting on 2026-12-14?")
     email_id = await submit_and_run(container, owner, raw)
     body = (await draft_of(container, owner, email_id)).body
     assert "10:00-10:30" in body
+
+
+async def test_a_date_in_the_past_is_never_offered(container: Container, owner: UUID) -> None:
+    container.calendar.pin_today(date(2026, 12, 18))
+    raw = mail("Meeting", "Can we schedule a meeting on 2026-12-14?")
+    email_id = await submit_and_run(container, owner, raw)
+    body = (await draft_of(container, owner, email_id)).body
+    assert "10:00-10:30" not in body
+    assert "another date" in body
 
 
 @pytest.mark.parametrize(
@@ -232,3 +245,27 @@ def _read(data: bytes) -> Callable[[], Awaitable[bytes]]:
         return data
 
     return read
+
+
+async def test_the_sign_off_from_the_settings_replaces_the_generic_one(
+    container: Container, owner: UUID
+) -> None:
+    await container.policy.update("", None, ScreeningRules(), "Northpath Outdoor team")
+    raw = mail("Meeting", "Can we schedule a meeting on 2026-12-14?")
+    email_id = await submit_and_run(container, owner, raw)
+    body = (await draft_of(container, owner, email_id)).body
+    assert body.endswith("Northpath Outdoor team")
+    assert "Customer Care" not in body
+
+
+async def test_a_call_request_without_a_booked_time_gets_the_email_only_reply(
+    container: Container, owner: UUID
+) -> None:
+    raw = mail("Call about ORD-1001", "Could someone call me about my order ORD-1001?")
+    email_id = await submit_and_run(container, owner, raw)
+    body = (await draft_of(container, owner, email_id)).body
+    assert body.startswith("Hello Anna,")
+    assert "Your order ORD-1001 is currently" in body
+    assert "reply to you by email" in body
+    detail = await container.emails.detail(owner, email_id)
+    assert CALL_REQUEST_STEP in [step.name for step in detail.steps]

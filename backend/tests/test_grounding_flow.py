@@ -29,7 +29,7 @@ async def test_no_data_gives_a_holding_reply_instead_of_an_invented_one(
     detail = await container.emails.detail(owner, email_id)
     assert detail.run is not None
     assert detail.run.status is RunStatus.COMPLETED
-    assert "manager will reply" in (await draft_of(container, owner, email_id)).body
+    assert "we will reply by email" in (await draft_of(container, owner, email_id)).body
     checks = [step for step in detail.steps if step.name == CHECK_STEP_NAME]
     assert [step.type for step in checks] == [StepType.TOOL]
 
@@ -49,11 +49,11 @@ async def test_without_the_holding_reply_the_email_waits_for_a_person(
 async def test_with_the_rule_off_the_model_reply_is_kept(container: Container, owner: UUID) -> None:
     await container.reply_rules.update(require_data=False, holding_reply=True)
     email_id = await submit_and_run(container, owner, NO_DATA_MAIL)
-    assert "manager will reply" not in (await draft_of(container, owner, email_id)).body
+    assert "we will reply by email" not in (await draft_of(container, owner, email_id)).body
 
 
 async def test_an_order_record_counts_as_data(container: Container, owner: UUID) -> None:
     email_id = await submit_and_run(container, owner, ORDER_MAIL)
     body = (await draft_of(container, owner, email_id)).body
-    assert "manager will reply" not in body
+    assert "we will reply by email" not in body
     assert "PB123456789" in body

@@ -5,6 +5,7 @@ from email_agent.constants.enums import Locale
 from email_agent.constants.limits import (
     POLICY_MAX_LENGTH,
     SCREENING_MAX_ITEMS,
+    SIGN_OFF_MAX_LENGTH,
 )
 
 
@@ -19,3 +20,5 @@ class AgentPolicyView(ApiModel):
     prompt: str = Field(max_length=POLICY_MAX_LENGTH)
     reply_language: Locale | None
     rules: ScreeningRulesView
+    sign_off: str = Field(default="", max_length=SIGN_OFF_MAX_LENGTH)
+    strict_facts: bool = True

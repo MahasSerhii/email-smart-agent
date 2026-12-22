@@ -1,6 +1,7 @@
 from email_agent.constants.enums import ErrorCode, ToolName
 
 HTTP_BAD_REQUEST = 400
+HTTP_UNAUTHORIZED = 401
 HTTP_NOT_FOUND = 404
 HTTP_CONFLICT = 409
 HTTP_TOO_LARGE = 413
@@ -37,6 +38,13 @@ class ValidationFailedError(AppException):
     def __init__(self, fields: list[FieldError]) -> None:
         super().__init__(
             ErrorCode.VALIDATION_FAILED, "Request validation failed", HTTP_BAD_REQUEST, fields
+        )
+
+
+class SessionRequiredError(AppException):
+    def __init__(self) -> None:
+        super().__init__(
+            ErrorCode.SESSION_REQUIRED, "A valid session id is required", HTTP_UNAUTHORIZED
         )
 
 

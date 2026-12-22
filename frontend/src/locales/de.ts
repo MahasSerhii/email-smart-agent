@@ -11,65 +11,31 @@ export const de = {
   'fetch.to': 'Bis',
   'fetch.button': 'E-Mails abrufen',
   'fetch.none': 'Für diesen Zeitraum wurden keine E-Mails gefunden. Versuchen Sie einen längeren.',
+  'sync.limitReached':
+    'E-Mail-Limit erreicht: Einige E-Mails wurden nicht abgerufen. Löschen Sie alte Unterhaltungen, um neue zu erhalten.',
   'fetch.periodInvalid': 'Das Startdatum darf nicht nach dem Enddatum liegen.',
   'guide.title': 'Willkommen beim E-Mail-Antwort-Agenten',
   'guide.close': 'Schließen',
   'guide.start': 'Verstanden',
   'guide.intro':
-    'Ein paar kurze Schritte, dann geht es los. Der Agent schreibt Entwürfe; Sie geben jeden frei oder schalten die Automatische Antwort ein und haben ein kurzes Zeitfenster zum Stoppen.',
-  'guide.step1.title': 'E-Mail hinzufügen',
+    'Fünf kurze Schritte, dann geht es los. Der Agent schreibt Entwürfe; Sie geben jeden frei oder schalten die Automatische Antwort ein.',
+  'guide.step1.title': 'Demodaten laden oder E-Mail hinzufügen',
   'guide.step1.body':
-    'Klicke auf Demo-E-Mails laden, schreibe eine neue E-Mail, füge eine Roh-E-Mail ein, lade eine .eml-Datei hoch, hänge PDF-, Word-, Text- oder Bilddateien an oder verbinde ein Postfach (siehe unten).',
-  'guide.step2.title': 'Tonfall der Antwort wählen',
+    'Im Willkommensfenster auf Demodaten laden (oder Von vorn beginnen) klicken. Später können Sie in Einstellungen → Konto eine E-Mail schreiben, eine Roh-E-Mail einfügen, eine .eml-Datei hochladen oder ein Postfach verbinden.',
+  'guide.step2.title': 'Entwurf prüfen',
   'guide.step2.body':
-    'Wähle einen Tonfall und eine Anweisungsvorlage oder schreibe eigene. Verwalten kannst du sie in den Einstellungen. Unter Referenzseiten kannst du bis zu 3 Webadressen einfügen, die der Agent vor dem Schreiben liest.',
-  'guide.step3.title': 'Entwurf prüfen',
+    'Öffnen Sie eine E-Mail, um Kategorie, Priorität, die Schritte des Agenten und den Entwurf zu sehen. Bearbeiten Sie den Entwurf (er wird beim Tippen gespeichert) oder starten Sie den Agenten mit anderen Optionen erneut.',
+  'guide.step3.title': 'Freigeben oder ablehnen',
   'guide.step3.body':
-    'Öffnen Sie eine E-Mail, um Kategorie, die Schritte des Agenten und den Entwurf zu sehen. Bearbeiten Sie den Entwurf (er lässt sich per Mikrofon diktieren), übersetzen Sie die E-Mail, fügen Sie Kommentare hinzu, leiten Sie sie weiter, antworten Sie selbst oder starten Sie den Agenten mit anderen Optionen neu.',
-  'guide.step4.title': 'Freigeben oder ablehnen',
+    'Mit der Freigabe kommt die Antwort in die Warteschlange. Sie wird nach kurzer Verzögerung (standardmäßig 10 Sekunden) gesendet; bis dahin können Sie Stopp drücken. Rechtliche und Zahlungs-E-Mails gehen immer ohne Entwurf an eine Person.',
+  'guide.step4.title': 'Dem Agenten Ihre Daten geben',
   'guide.step4.body':
-    'Die Freigabe stellt die Antwort in die Warteschlange. Sie wird nach einer kurzen Verzögerung (standardmäßig 10 Sekunden) gesendet und bis dahin können Sie Stopp drücken. E-Mails zu rechtlichen oder Zahlungsthemen gehen immer ohne Entwurf an einen Menschen.',
-  'guide.step5.title': 'Geben Sie dem Agenten Ihre Daten',
+    'Unter Einstellungen → Datenquellen auf Hinzufügen klicken: Dateien hochladen oder eine Webseite hinzufügen. Der Agent antwortet nur aus Ihren Daten; ohne passende Daten sendet er eine kurze Zwischenantwort oder übergibt die E-Mail an eine Person.',
+  'guide.step5.title': 'Automatische Antwort und Sicherheit',
   'guide.step5.body':
-    'Unter Einstellungen → Datenquellen auf Hinzufügen drücken: PDF-, Word-, Excel-, Text- oder Bilddateien hochladen oder eine Webseite per Adresse hinzufügen (https:// wird ergänzt). Öffnen Sie eine Quelle, um den Text zu bearbeiten, sie auszuschalten oder als Standard für jede Antwort festzulegen. Der Agent wählt bis zu 3 passende Quellen und listet sie unter Verwendete Quellen auf.',
-  'guide.step6.title': 'Vorlagen mit Kürzeln',
-  'guide.step6.body':
-    'Schreiben Sie eine Anweisung, z. B.: Wenn ein Kunde nach dem Lager fragt, nutze //Preisliste im ##Formellen Ton. Mit // fügen Sie eine Datenquelle ein, mit ## einen Ton. Auslösewörter wenden die Vorlage automatisch an. Wählen Sie ein Abzeichen, und passende E-Mails erhalten dieses Label automatisch.',
-  'guide.step7.title': 'Automatische Antwort',
-  'guide.step7.body':
-    'Mit dem Schalter Automatische Antwort in der Kopfzeile schreibt und sendet der Agent Antworten selbst nach 10 Sekunden Verzögerung. Verdächtige E-Mails werden nie automatisch gesendet. Abzeichen zeigen, ob Agent oder Mensch geantwortet hat; Neu generieren erstellt eine neue Antwort.',
-  'guide.step8.title': 'Abruf- und Sendestatus',
-  'guide.step8.body':
-    'Neue E-Mails werden alle 30 Sekunden aus dem verbundenen Postfach geholt, die Aktualisieren-Taste holt sie sofort. Die Anzeige dreht sich beim Abrufen und zeigt das Senden einer Antwort. Eine Listenzeile zeigt pulsierend „Agent schreibt eine Antwort“, solange der Agent arbeitet.',
-  'guide.step9.title': 'Wo Sie die Einstellungen finden',
-  'guide.step9.body':
-    'In den Einstellungen verwalten Sie Töne, Anweisungen (mit Auslösewörtern und Abzeichen), Labels, das verbundene Konto, Szenarien für API-Aufrufe, Prioritätsregeln, Datenquellen, Abzeichen, den allgemeinen Prompt, Agent-Regeln, Modelle und Aktivität. Jede Liste hat dieselbe Schaltfläche Hinzufügen. Im Konto gibt es auch App zurücksetzen.',
-  'guide.step10.title': 'Agent-Regeln und Verläufe',
-  'guide.step10.body':
-    'Einstellungen → Agent-Regeln: Der Agent antwortet nur aus Ihren Daten. Ohne Daten sendet er eine kurze Überbrückungsantwort (ein Manager meldet sich später) oder markiert die E-Mail nur für eine Person, wenn Sie das ausschalten. Er liest außerdem bis zu 5 frühere Nachrichten des Verlaufs.',
-  'guide.step11.title': 'Allgemeiner Prompt und Filter',
-  'guide.step11.body':
-    'Einstellungen → Allgemeiner Prompt: Schreiben Sie, auf welche E-Mails der Agent antworten darf (zum Beispiel nur Fragen zu Artikeln, nicht zu Bestellung oder Lieferung), und wählen Sie eine feste Antwortsprache oder „wie die E-Mail“. Filter ignorieren E-Mails nach Schlüsselwörtern oder Absender-Domains oder akzeptieren nur bestimmte. Eine ignorierte E-Mail erhält keinen Entwurf und wartet auf einen Menschen. Antworten werden nach 10 Sekunden gesendet; öffnen Sie die E-Mail und drücken Sie Stopp, um eine Antwort zu ändern.',
-  'guide.step12.title': 'Suche, Status und Aktivität',
-  'guide.step12.body':
-    'Das Suchfeld hat erweiterte Filter (von, Betreff, Wörter, Größe, Datum, Anhänge) und Sortierung; das X daneben setzt sie zurück. Jeder Status lässt sich in den Details oder gesammelt setzen. Für fremdsprachige E-Mails gibt es Übersetzen mit Sprachauswahl. Einstellungen → Aktivität listet eingehende E-Mails und Antworten, ein Ereignis pro Zeile; ein Klick öffnet die E-Mail.',
-  'guide.step13.title': 'Posteingang, Seitenleiste und Sammelaktionen',
-  'guide.step13.body':
-    'Die Seitenleiste zeigt Alle, Posteingang, Postausgang, Wichtig, Spam, Gelöscht, Ihre Labels und die Status (Wartet auf Prüfung, Freigegeben, Abgelehnt, Übergeben, In Bearbeitung, Fehlgeschlagen) mit Zählern. Mit Kontrollkästchen, Alle auswählen und der Sammelleiste können Sie viele E-Mails labeln, mit Stern versehen, als Spam markieren, löschen, wiederherstellen oder ihren Status ändern; der Stern markiert Wichtiges. Die Liste zeigt 10 E-Mails pro Seite, ist sortierbar, und der Postfachfilter zeigt ein Konto. Gelöschte E-Mails lassen sich wiederherstellen.',
-  'guide.step14.title': 'Szenarien, Priorität und Abzeichen',
-  'guide.step14.body':
-    'Szenarien rufen Ihre eigene API auf (zum Beispiel eine Bestellabfrage) und geben dem Agenten echte Daten; testen Sie sie vor dem Speichern. Prioritätsregeln und -stufen (von Niedrig bis Kritisch) bewerten jede E-Mail nach Schlüsselwörtern, neuen Absendern, Wiederholungen und Anhängen, das Ergebnis erscheint als Abzeichen. Unter Einstellungen → Abzeichen wählen Sie, welche Abzeichen in der Liste erscheinen, und bei Labels, welche sichtbar sind.',
-  'guide.step15.title': 'Nutzung, Datenschutz und Sicherheit',
-  'guide.step15.body':
-    'Nutzung zeigt Tokens und Kosten gegenüber Ihrem Monatsbudget. E-Mails werden maskiert (E-Mail-Adressen, Telefonnummern, IBAN), bevor sie ein Modell erreichen. Verdächtige E-Mails, die dem Agenten Befehle geben wollen, werden markiert und nie automatisch gesendet; der Agent darf nur eine feste Liste sicherer Werkzeuge nutzen. Datenschutz am Seitenende erklärt den Umgang mit Daten.',
-  'guide.step16.title': 'Wie der Agent entscheidet',
-  'guide.step16.body':
-    'Für jede neue E-Mail: 1) Zuerst werden die Ignorier-Filter geprüft: Absender-Domain, dann Schlüsselwörter. 2) Wenn Sie erlaubte Domains oder Wörter festgelegt haben, muss die E-Mail dazu passen. Eine gefilterte E-Mail erhält keinen Entwurf und wartet auf einen Menschen (siehe Aktivität). 3) Rechts- und Zahlungsthemen gehen immer an einen Menschen. 4) Der Agent liest die E-Mail zusammen mit Ihrem Allgemeinen Prompt und darf nur mit Fakten aus Wissensbasis, Datenquellen, Szenarien, Bestelldaten oder einer von Ihnen eingegebenen Anweisung antworten. Eine Standard-Antwortvorlage legt nur den Stil fest und ist keine Faktenquelle. Fehlt ein Fakt, wird eine Zwischenantwort gesendet oder ein Mensch übernimmt, wie in den Antwortregeln eingestellt. 5) Die Antwort wird nach 10 Sekunden gesendet, wenn Sie nicht Stopp drücken. Filter sind feste Regeln; der Allgemeine Prompt ist eine Anleitung für die KI, daher gehören Pflichtregeln in die Filter. Eine Anweisung beim erneuten Generieren überspringt die Filter.',
+    'Der Schalter Automatische Antwort lässt den Agenten Antworten nach der Verzögerung selbst senden. Verdächtige E-Mails werden markiert und nie automatisch gesendet. Die vollständige Anleitung steht in der README.',
   'guide.search': 'Im Leitfaden suchen',
   'guide.search.empty': 'Nichts im Leitfaden passt zu Ihrer Suche.',
-  'guide.step17.title': 'App zurücksetzen',
-  'guide.step17.body':
-    'Einstellungen → Konto → App zurücksetzen (unten). Löscht alle E-Mails, Entwürfe, den Postausgang, Labels, Töne, Anweisungen, Datenquellen, Szenarien, Prioritäts- und Badge-Einstellungen, den Allgemeinen Prompt und die Filter, Agentenregeln und Nutzungsprotokolle und stellt dann die Standardtöne und Prioritätsstufen wieder her. Das verbundene Postfach bleibt. Zuerst erscheint ein Bestätigungsdialog; danach drücken Sie Abrufen, um Ihre E-Mails neu zu laden.',
   'guide.gmail.title': 'Gmail verbinden (optional)',
   'guide.gmail.intro':
     'Die App liest dein Postfach per IMAP und kann Antworten per SMTP senden, beides mit einem App-Passwort. Das Senden ist aus, bis auf dem Server MAIL_SENDING_ENABLED=true gesetzt ist; bis dahin werden freigegebene Antworten in Entwürfen und im Postausgang gespeichert.',
@@ -159,7 +125,7 @@ export const de = {
   'review.failedFallback':
     'Der Agent konnte nicht fertig werden. Sie können ihn unten erneut starten.',
   'review.injectionNotice':
-    'Diese E-Mail enthält Anweisungen, die sich an den Assistenten richten. Sie wurden als Text behandelt, nie als Befehle, und jeder verbotene Werkzeugaufruf wurde blockiert.',
+    'Diese E-Mail enthält Anweisungen an den Assistenten. Der Agent soll sie als Text behandeln, ein Modell kann sich aber täuschen lassen. Deshalb wird der Entwurf mit Ihren Daten abgeglichen und nie automatisch gesendet. Eine Person muss ihn freigeben.',
   'review.rerunTitle': 'Mit KI antworten',
   'review.rerun': 'Antwort erzeugen',
   'review.suggested':
@@ -203,7 +169,7 @@ export const de = {
   'error.DRAFT_ALREADY_REVIEWED': 'Dieser Entwurf wurde bereits geprüft.',
   'error.EMAIL_TOO_LARGE': 'Die E-Mail ist zu lang.',
   'error.UNSUPPORTED_FILE_TYPE': 'Es werden nur .eml-Dateien unterstützt.',
-  'error.TOO_MANY_EMAILS': 'Das E-Mail-Limit ist erreicht. Löschen Sie zuerst eine.',
+  'error.TOO_MANY_EMAILS': 'Das Unterhaltungslimit ist erreicht. Löschen Sie zuerst eine.',
   'error.RUN_IN_PROGRESS': 'Der Agent arbeitet noch an dieser E-Mail.',
   'error.BUDGET_EXCEEDED': 'Das Demo-Budget für diesen Monat ist aufgebraucht.',
   'error.LLM_DISABLED': 'Das KI-Modell ist vorübergehend abgeschaltet.',
@@ -217,12 +183,32 @@ export const de = {
   'models.vision': 'Bild-Modell',
   'models.sameAsChat': 'Wie das Chat-Modell',
   'models.hint':
-    'Die Modelle kommen live von Ihrem KI-Anbieter (Ollama oder OpenAI). Ihre Auswahl wird gespeichert und für neue Antworten verwendet.',
+    'Die Modelle kommen live von Ihrem KI-Anbieter (Ollama oder OpenAI). Ihre Auswahl wird gespeichert und für neue Antworten verwendet. Wird für jede neue Antwort und zur Beschreibung angehängter Bilder verwendet.',
   'models.unreachable':
     'Der KI-Anbieter hat nicht geantwortet, daher ist die Modellliste leer. Starten Sie Ollama und klicken Sie auf Aktualisieren.',
   'models.empty':
     'Beim Anbieter ist kein Modell installiert. Installieren Sie eines (zum Beispiel ollama pull qwen2.5:7b) und klicken Sie auf Aktualisieren.',
   'models.refresh': 'Liste aktualisieren',
+  'models.embedding.title': 'Embedding-Modell (Suche nach Bedeutung)',
+  'models.embedding.why':
+    'Warum Sie es brauchen: Ohne es findet der Agent Daten nur über exakte Wörter. Mit ihm versteht er auch die Bedeutung, sodass eine Frage mit anderen Worten oder in einer anderen Sprache (zum Beispiel Tschechisch zu einer englischen Seite) trotzdem den richtigen Abschnitt findet und unpassende Fragen sicherer erkannt werden. Es wird bei der Suche in Ihren Datenquellen verwendet.',
+  'models.embedding.connected': 'Verbundenes Modell',
+  'models.embedding.none': 'Keines (nur Wortsuche)',
+  'models.embedding.state.notSet': 'Nicht gesetzt',
+  'models.embedding.state.ready': 'Installiert und bereit',
+  'models.embedding.state.notInstalled': 'Beim Anbieter nicht installiert',
+  'models.embedding.state.unreachable': 'Anbieter nicht erreichbar',
+  'models.embedding.install.title': 'So richten Sie es ein:',
+  'models.embedding.install.pull':
+    'Modell installieren. Mit Ollama im Terminal ollama pull bge-m3 ausführen. Mit OpenAI text-embedding-3-small verwenden, nichts zu installieren.',
+  'models.embedding.install.env':
+    'EMBEDDING_MODEL=bge-m3 und RETRIEVAL_MIN_VECTOR_SCORE=0.45 in backend/.env eintragen.',
+  'models.embedding.install.restart':
+    'Backend neu starten (make dev) und Liste aktualisieren drücken. Die erste E-Mail danach indiziert Ihre Quellen.',
+  'models.embedding.install.eval':
+    'In backend/ make eval-retrieval ausführen und RETRIEVAL_MIN_VECTOR_SCORE auf den vorgeschlagenen Wert setzen.',
+  'models.embedding.where':
+    'Das Embedding-Modell wird in backend/.env gesetzt, nicht hier, weil der Index Ihrer Quellen für ein Modell gebaut wird. Bei einer Änderung werden die Quellen automatisch neu indiziert.',
   'error.MODEL_NOT_AVAILABLE': 'Dieses Modell ist beim Anbieter nicht installiert.',
   'error.AUDIO_INVALID': 'Das Audio konnte nicht verwendet werden.',
   'error.INTERNAL_ERROR': 'Etwas ist schiefgelaufen.',
@@ -232,8 +218,8 @@ export const de = {
   'error.reference': 'Fehlernummer: {reference}',
   'toast.close': 'Schließen',
   'footer.modelNote':
-    'Die Qualität der Entwürfe hängt vom Modell ab. Das Offline-Standardmodell ist nur ein regelbasierter Ersatz, nutzen Sie für echte Antworten Ollama oder OpenAI.',
-  'footer.copyright': '© {year} {name}. Alle Rechte vorbehalten.',
+    'Die Qualität der Entwürfe hängt vom Modell ab. Für echte Antworten setzen Sie LLM_PROVIDER in backend/.env auf ollama oder openai (siehe README).',
+  'footer.copyright': '© {year} {name}. Veröffentlicht unter der MIT-Lizenz.',
   'privacy.link': 'Datenschutz',
   'privacy.title': 'Datenschutzerklärung und Hinweis',
   'privacy.close': 'Schließen',
@@ -257,6 +243,25 @@ export const de = {
   'privacy.demo.title': 'Hinweis zur Demo',
   'privacy.demo.body':
     'Dies ist eine Demonstration, die ohne Gewähr bereitgestellt wird. Entwürfe können falsch oder unvollständig sein, lesen Sie sie daher vor der Freigabe. Fügen Sie keine vertraulichen E-Mails oder personenbezogenen Daten anderer ein, wenn Sie diese nicht an den gewählten Modellanbieter weitergeben dürfen.',
+  'feedback.title': 'Wie gefällt Ihnen die Demo?',
+  'feedback.question':
+    'Wie gefällt Ihnen diese Demo? Schreiben Sie, was gut funktioniert hat, was verwirrend war und was Sie verbessern oder ergänzen würden.',
+  'feedback.rating.label': 'Ihre Bewertung',
+  'feedback.rating.star': '{count} von 5',
+  'feedback.comment.label': 'Ihre Kommentare und Empfehlungen',
+  'feedback.comment.placeholder':
+    'Zum Beispiel: was Ihnen gefallen hat, was unklar war, welche Funktion fehlt...',
+  'feedback.privacy':
+    'Dieses Feedback wird nur per E-Mail an den Autor gesendet, um die Qualität der Demo zu verbessern. „Senden“ öffnet Ihr E-Mail-Programm mit der fertigen Nachricht. Dieses Fenster speichert nichts auf einem Server.',
+  'feedback.never': 'Nicht mehr anzeigen',
+  'feedback.submit': 'Senden',
+  'feedback.later': 'Später anzeigen',
+  'feedback.close': 'Schließen',
+  'feedback.thanks':
+    'Vielen Dank! Ihr E-Mail-Programm sollte sich mit der fertigen Nachricht öffnen: Sie müssen sie nur absenden. Falls nichts aufging, schreiben Sie an {email}.',
+  'privacy.feedback.title': 'Feedback',
+  'privacy.feedback.body':
+    'Feedback verlässt Ihren Computer nur, wenn Sie im Feedback-Fenster auf „Senden“ drücken. Das öffnet eine E-Mail an den Autor mit Ihrem Text, die Sie selbst absenden.',
   'privacy.contact.title': 'Kontakt',
   'privacy.contact.body': 'Fragen zu diesem Hinweis: {email}.',
   'usage.link': 'Nutzung',
@@ -299,7 +304,7 @@ export const de = {
   'manage.unsetDefault': 'Standard entfernen',
   'options.toneDefault': 'Standard: {name}',
   'account.hint':
-    'Das E-Mail-Konto zum Abrufen der Post wird in den Servereinstellungen festgelegt und automatisch verbunden.',
+    'Das E-Mail-Konto zum Abrufen der Post wird in den Servereinstellungen festgelegt und automatisch verbunden. Wird zum Abrufen eingehender E-Mails und zum Senden genehmigter Antworten verwendet.',
   'account.none':
     'Kein Konto verbunden. Fügen Sie GMAIL_IMAP_USER und GMAIL_IMAP_APP_PASSWORD in backend/.env hinzu und starten Sie das Backend neu.',
   'account.lastSynced': 'Zuletzt synchronisiert {time}',
@@ -320,16 +325,21 @@ export const de = {
   'manage.delete': 'Löschen',
   'manage.name': 'Name',
   'manage.content': 'Text',
+  'manage.prompt': 'Prompt (wie zu antworten ist)',
+  'manage.replyText': 'Antworttext (Fakten oder Formulierungen, die der Agent verwenden darf)',
+  'manage.replyTextEnabled': 'Antworttext als Daten verwenden',
+  'manage.replyTextHint':
+    'Der Prompt sagt dem Agenten nur, wie er antworten soll, und zählt nie als Daten. Schalten Sie den Antworttext ein, wenn er Fakten oder Formulierungen enthält, die der Agent nennen darf; erst dann zählt er als Daten.',
   'manage.color': 'Farbe',
   'manage.save': 'Speichern',
   'manage.cancel': 'Abbrechen',
   'manage.add': 'Neu hinzufügen',
   'manage.tone.hint':
-    'Der Ton sagt dem Agenten, wie die Antwort klingen soll. Ausgeblendete Töne bleiben gespeichert, werden beim Entwurf aber nicht angeboten.',
+    'Der Ton sagt dem Agenten, wie die Antwort klingen soll. Ausgeblendete Töne bleiben gespeichert, werden beim Entwurf aber nicht angeboten. Wird in den Dialogen Neue E-Mail und Antworten verwendet (Ton der Antwort); Automatisch überlässt die Wahl dem Agenten.',
   'manage.instruction.hint':
-    'Gespeicherte Anweisungen füllen das Feld mit einem Klick. Ausgeblendete werden nicht angeboten.',
+    'Gespeicherte Anweisungen füllen das Feld mit einem Klick. Ausgeblendete werden nicht angeboten. Wird in den Dialogen Neue E-Mail und Antworten verwendet und greift von selbst, wenn eine E-Mail ihre Auslösewörter enthält. Der Prompt sagt dem Agenten, wie er antworten soll; nur ein aktivierter Antworttext zählt als Daten.',
   'manage.label.hint':
-    'Labels sind farbige Markierungen für E-Mails zum Gruppieren und Filtern. Beim Löschen verschwindet das Label von allen E-Mails.',
+    'Labels sind farbige Markierungen für E-Mails zum Gruppieren und Filtern. Beim Löschen verschwindet das Label von allen E-Mails. Wird für E-Mails verwendet, die Sie von Hand oder über eine Anweisung kennzeichnen; jedes Label ist auch ein Filter im Seitenmenü.',
   'overview.awaitingReview': 'Wartet auf Prüfung',
   'overview.approved': 'Genehmigt',
   'overview.rejected': 'Abgelehnt',
@@ -524,7 +534,7 @@ export const de = {
     'Das Gmail-Konto aus den Servereinstellungen ist nicht eingerichtet. Trage GMAIL_IMAP_USER und GMAIL_IMAP_APP_PASSWORD in backend/.env ein und starte die API neu.',
   'manage.tab.scenarios': 'API-Szenarien',
   'manage.scenario.hint':
-    'Ein Szenario ruft eine API auf, wenn eine E-Mail seine Bedingungen erfüllt. Abruf-Szenarien holen Daten in den Kontext des Agenten, während er arbeitet. Sende-Szenarien senden die freigegebene Antwort nach deiner Freigabe. Leere Bedingungen passen auf jede E-Mail.',
+    'Ein Szenario ruft eine API auf, wenn eine E-Mail seine Bedingungen erfüllt. Abruf-Szenarien holen Daten in den Kontext des Agenten, während er arbeitet. Sende-Szenarien senden die freigegebene Antwort nach deiner Freigabe. Leere Bedingungen passen auf jede E-Mail. Wird verwendet, während der Agent eine Antwort entwirft und die E-Mail die Bedingungen erfüllt.',
   'scenario.kind': 'Typ',
   'scenario.kind.fetch': 'Daten abrufen',
   'scenario.kind.send': 'Daten senden',
@@ -559,7 +569,7 @@ export const de = {
   'priority.score': 'Prioritätswert',
   'priority.none': 'Keine Regel trifft auf diese E-Mail zu.',
   'priority.hint':
-    'Jede E-Mail erhält einen Wert. Jede zutreffende Regel addiert ihre Punkte, und die Stufe ist die höchste, deren Minimum der Wert erreicht.',
+    'Jede E-Mail erhält einen Wert. Jede zutreffende Regel addiert ihre Punkte, und die Stufe ist die höchste, deren Minimum der Wert erreicht. Wird verwendet, um die E-Mail-Liste nach Dringlichkeit zu sortieren und den Wert bei jeder E-Mail anzuzeigen.',
   'priority.rules': 'Regeln',
   'priority.levels': 'Stufen',
   'priority.rule.add': 'Regel hinzufügen',
@@ -606,7 +616,7 @@ export const de = {
     'Der Agent erstellt und sendet Antworten selbst. Jede wartet einige Sekunden, damit Sie sie stoppen können. Verdächtige E-Mails werden nie automatisch gesendet.',
   'manage.tab.sources': 'Datenquellen',
   'sources.hint':
-    'Fügen Sie PDF-, Word-, Excel-, Text- oder Bilddateien hinzu. Vor dem Entwurf liest der Agent die passenden Quellen und zeigt, welche er genutzt hat.',
+    'Fügen Sie PDF-, Word-, Excel-, Text- oder Bilddateien hinzu. Vor dem Entwurf liest der Agent die passenden Quellen und zeigt, welche er genutzt hat. Bis zu 50 Quellen, jede bis zu 20.000 Zeichen. Für jede Antwort durchsucht der Agent jede Quelle nach Wörtern und nach Bedeutung und liest nur die am besten passenden Abschnitte (bis zu 4 Abschnitte mit etwa 900 Zeichen pro Quelle). Passt nichts, nutzt er die Quelle nicht. Wird beim Entwerfen verwendet: passende Quellen gehen an den Agenten und stehen im Entwurf als Verwendete Quellen.',
   'sources.empty': 'Noch keine Datenquellen.',
   'sources.kind.document': 'Dokument',
   'sources.kind.spreadsheet': 'Tabelle',
@@ -623,7 +633,8 @@ export const de = {
     'PDF-, Word-, Excel-, Text- oder Bilddateien. Der Text wird extrahiert, sodass Sie ihn lesen und bearbeiten können.',
   'sources.upload.choose': 'Dateien auswählen',
   'sources.url.title': 'Webseite',
-  'sources.url.hint': 'Der Agent liest die Seite, und Sie können den extrahierten Text bearbeiten.',
+  'sources.url.hint':
+    'Der Agent liest die Seite (bis 1,5 MB) und bis zu 4 verlinkte Seiten derselben Website, und Sie können den extrahierten Text bearbeiten. Weitere Sprachen einer Website haben oft eine eigene Adresse, zum Beispiel /cs: Fügen Sie jede als eigene Quelle hinzu.',
   'sources.enabled': 'In Verwendung',
   'sources.disabled': 'Ausgeblendet',
   'sources.remove': '{name} entfernen',
@@ -635,6 +646,11 @@ export const de = {
   'sources.editor.loading': 'Text wird geladen...',
   'sources.editor.name': 'Name',
   'sources.editor.text': 'Text',
+  'sources.editor.find': 'Im Text suchen',
+  'sources.editor.findPrevious': 'Zurück',
+  'sources.editor.findNext': 'Weiter',
+  'sources.editor.findShow': 'Anzeigen',
+  'sources.editor.findCount': '{current} von {total}',
   'sources.editor.save': 'Speichern',
   'sources.editor.reset': 'Änderungen verwerfen',
   'sources.editor.close': 'Schließen',
@@ -700,7 +716,7 @@ export const de = {
   'message.translateTo': 'Übersetzen nach',
   'activity.emailIgnored': 'Von einem Filter ignoriert',
   'policy.hint':
-    'Legen Sie fest, auf welche E-Mails der Agent antworten darf und welche einem Menschen bleiben. Er folgt diesem Text bei jeder Antwort und erfindet keine Fakten, die er nicht findet.',
+    'Legen Sie fest, auf welche E-Mails der Agent antworten darf und welche einem Menschen bleiben. Er folgt diesem Text bei jeder Antwort und erfindet keine Fakten, die er nicht findet. Wird bei jeder Antwort als dauerhafte Regeln des Agenten verwendet.',
   'policy.prompt': 'Allgemeiner Prompt',
   'policy.prompt.hint':
     'Zum Beispiel: Bestellungen und Lieferung ignorieren, nur Fragen zu Artikeln beantworten.',
@@ -725,7 +741,7 @@ export const de = {
   'policy.saved': 'Gespeichert',
   'manage.tab.activity': 'Aktivität',
   'activity.hint':
-    'Eingehende E-Mails und Antworten, neueste zuerst. Klicken Sie auf eine Zeile, um die E-Mail zu öffnen.',
+    'Eingehende E-Mails und Antworten, neueste zuerst. Klicken Sie auf eine Zeile, um die E-Mail zu öffnen. Hier sehen Sie, was der Agent wann getan hat.',
   'activity.empty': 'Es ist noch nichts passiert.',
   'activity.emailReceived': 'E-Mail empfangen',
   'activity.draftCreated': 'Entwurf geschrieben',
@@ -741,17 +757,17 @@ export const de = {
   'activity.mailSendFailed': 'Senden fehlgeschlagen',
   'activity.mailCancelled': 'Antwort gestoppt',
   'rules.hint':
-    'Der Agent antwortet nur aus Ihren Daten. Legen Sie fest, was er tut, wenn er nichts zum Antworten hat.',
+    'Der Agent antwortet nur aus Ihren Daten. Legen Sie fest, was er tut, wenn er nichts zum Antworten hat. Wird bei jeder E-Mail verwendet, wenn keine Datenquelle passt.',
   'rules.requireData': 'Nur aus Daten antworten',
   'rules.requireData.hint':
-    'Vor dem Entwurf prüft der Agent Wissensdatenbank, Datenquellen, Bestelldaten und Seiten (oder Ihre Anweisung). Ohne diese erfindet er keine Antwort.',
+    'Vor dem Entwurf prüft der Agent Ihre Datenquellen. Findet er nichts, erfindet er keine Antwort.',
   'rules.holding': 'Überbrückungsantwort senden',
   'rules.holding.on':
-    'Er entwirft eine kurze Antwort, dass sich ein Manager später meldet. Bei aktiver Auto-Antwort wird sie nach dem üblichen Stopp-Fenster gesendet.',
+    'Er entwirft eine kurze Antwort, dass wir per E-Mail antworten. Bei aktiver Auto-Antwort wird sie nach dem üblichen Stopp-Fenster gesendet.',
   'rules.holding.off':
     'Er markiert die E-Mail nur als Fall für eine Person und wartet. Es wird kein Entwurf erstellt.',
   'badges.hint':
-    'Diese System-Abzeichen setzen der Agent und die App. Fahren Sie über ein Abzeichen, um dieselbe Beschreibung zu sehen. Schalten Sie eines aus, um es in der E-Mail-Liste zu verbergen; in den Details bleibt es.',
+    'Diese System-Abzeichen setzen der Agent und die App. Fahren Sie über ein Abzeichen, um dieselbe Beschreibung zu sehen. Schalten Sie eines aus, um es in der E-Mail-Liste zu verbergen; in den Details bleibt es. Wird in der E-Mail-Liste und in den E-Mail-Details verwendet.',
   'badges.showInList': 'In der Liste zeigen',
   'badges.group.category': 'Kategorie',
   'badges.group.urgency': 'Dringlichkeit',
@@ -761,4 +777,74 @@ export const de = {
   'badges.group.other': 'Sonstiges',
   'badges.language': 'Sprache',
   'outbox.search': 'Postausgang durchsuchen',
+  'autoReply.on': 'Auto-Antwort (sendet E-Mails automatisch)',
+  'autoReply.off': 'Manuell (Entwürfe warten auf Freigabe)',
+  'autoReply.confirmTitle': 'Automatische Antworten einschalten?',
+  'autoReply.confirmMessage':
+    'Der Agent sendet Antworten an Personen, ohne auf Sie zu warten. Jede Antwort wartet einige Sekunden, damit Sie sie stoppen können. Automatisch gesendet werden nur Antworten, die auf einer erfolgreichen Datenabfrage beruhen. Antworten ohne Daten, Antworten bei leerer Abfrage und verdächtige E-Mails warten auf Ihre Freigabe.',
+  'autoReply.confirm': 'Einschalten',
+  'reply.sentAuto': 'Automatisch gesendet am {time}',
+  'reply.sentApproved': 'Nach Ihrer Freigabe gesendet am {time}',
+  'review.sendFailed.own_address':
+    'Nicht gesendet: Die Antwort ging an Ihr eigenes Postfach. Der Agent schreibt nie an sich selbst.',
+  'review.sendFailed.daily_limit':
+    'Nicht gesendet: Das Tageslimit ist erreicht. Versuchen Sie es morgen oder erhöhen Sie MAIL_DAILY_LIMIT.',
+  'review.sendFailed.not_configured':
+    'Nicht gesendet: Kein Postfach zum Senden verbunden. Verbinden Sie eines unter Einstellungen, Konto.',
+  'review.sendFailed.provider':
+    'Nicht gesendet: Der Mailserver hat abgelehnt oder ist nicht erreichbar. Die Antwort bleibt im Postausgang.',
+  'replySource.fallback.title': 'Ersatzantwort',
+  'replySource.fallback.body':
+    'Der Agent konnte nicht aus Ihren Daten antworten, sein Entwurf nannte Werte, die nicht in den Daten stehen, oder er war in einer anderen Schrift oder Sprache als die E-Mail geschrieben (zum Beispiel kyrillisch oder tschechisch bei einer englischen E-Mail). Deshalb schrieb er eine Standard-Zwischenantwort. Prüfen Sie sie vor dem Senden.',
+  'replySource.template.title': 'Standardantwort',
+  'replySource.template.body':
+    'Die E-Mail braucht etwas, das der Agent nicht liefern kann: eine Bestellnummer oder einen Anruf. Deshalb wurde eine Standardnachricht verwendet. Dieser Text stammt nicht vom Modell.',
+  'replySource.model_with_data.title': 'Aus Ihren Daten geschrieben',
+  'replySource.model_with_data.body':
+    'Der Agent hat Daten abgefragt (Bestellung, Wissensdatenbank oder Kalender) und die Antwort daraus geschrieben. Siehe die Schritte unten.',
+  'replySource.model.title': 'Ohne passende Daten geschrieben',
+  'replySource.model.body':
+    'Keine Abfrage lieferte brauchbare Daten (oder es gab keine), daher beruht die Antwort nur auf der E-Mail und Ihren Anweisungen. Prüfen Sie die Fakten vor der Freigabe.',
+  'review.retry': 'Erneut versuchen',
+  'backend.down': 'Das Backend ist nicht erreichbar. Die Listen unten sind evtl. veraltet.',
+  'backend.retry': 'Erneut versuchen',
+  'empty.title': 'Ihr Posteingang ist leer. Drei Schritte, um den Agenten arbeiten zu sehen:',
+  'empty.step1':
+    'Laden Sie die Beispiel-E-Mails oder verbinden Sie ein Postfach unter Einstellungen, Konto.',
+  'empty.step2':
+    'Öffnen Sie eine E-Mail und lesen Sie, was der Agent getan und welche Daten er genutzt hat.',
+  'empty.step3':
+    'Geben Sie den Entwurf frei, bearbeiten oder lehnen Sie ihn ab. Ohne Ihre Erlaubnis wird nichts gesendet.',
+  'empty.loadDemo': 'Beispiel-E-Mails laden',
+  'language.hint':
+    'Nur die Oberflächensprache. Die Antwortsprache folgt jeder E-Mail oder wird unter Einstellungen, Allgemeiner Prompt festgelegt.',
+  'header.offline': 'Backend offline',
+  'autoReply.offline': 'Nicht verfügbar, solange das Backend offline ist.',
+  'error.SESSION_REQUIRED': 'Die Sitzung fehlt. Laden Sie die Seite neu.',
+  'overview.ignored': '{count} von Filtern ignoriert',
+  'replySource.fallback.bodySent': 'Diese Standard-Zwischenantwort wurde bereits gesendet.',
+  'replySource.model.bodySent':
+    'Diese Antwort wurde bereits gesendet. Sie entstand ohne passende Daten, nur aus der E-Mail und Ihren Anweisungen.',
+  'welcome.title': 'Willkommen. Wie möchten Sie starten?',
+  'welcome.intro':
+    'Wählen Sie, womit der Posteingang gefüllt wird. Das lässt sich später in den Einstellungen ändern.',
+  'welcome.demo.title': 'Demodaten laden',
+  'welcome.demo.body':
+    'Fügt 12 Beispiel-E-Mails von Kunden sowie kleine Dateien zu Bestellungen, Produkten und Webseitentext hinzu, damit Sie den Agenten sofort bei der Arbeit sehen.',
+  'welcome.demo.button': 'Demodaten laden',
+  'welcome.scratch.title': 'Von Null starten',
+  'welcome.scratch.body':
+    'Starten Sie mit einem leeren Posteingang. Verbinden Sie ein Postfach, schreiben Sie selbst eine E-Mail oder laden Sie eigene Dateien hoch.',
+  'welcome.scratch.button': 'Von Null starten',
+  'review.autosave.saving': 'Speichern…',
+  'review.autosave.saved': 'Änderung gespeichert',
+  'review.autosave.failed': 'Nicht gespeichert, Verbindung prüfen',
+  'policy.signOff': 'Grußformel',
+  'policy.signOff.hint':
+    'Die letzte Zeile jeder Antwort, zum Beispiel der Name Ihres Shops oder Teams. Leer lassen für das Standard-"Customer Care".',
+  'policy.signOff.placeholder': 'Team Northpath Outdoor',
+  'policy.strictFacts': 'Nie Angaben erfinden',
+  'policy.strictFacts.hint':
+    'An: Der Agent darf einen Link, eine E-Mail-Adresse, Telefonnummer, einen Preis, Namen oder eine Fähigkeit nur nennen, wenn sie in Ihren Datenquellen oder in der E-Mail stehen; ein Entwurf mit erfundenem Link, erfundener Adresse, Telefonnummer oder „Erfahrung mit“-Aussage wird bereinigt oder durch eine Zwischenantwort ersetzt. Aus: Der Agent darf Lücken selbst füllen, zum Beispiel für Demos oder Tests.',
+  'badge.outbox.hint': 'Ob die Antwort den Postausgang verlassen hat',
 }

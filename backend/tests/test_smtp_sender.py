@@ -23,10 +23,15 @@ def test_a_reply_points_to_the_original_message() -> None:
     assert message["References"] == "<id@x>"
 
 
+def test_the_whole_chain_goes_into_references() -> None:
+    draft = DraftMessage("a@example.com", "me@gmail.com", "Re: Hi", "x", "<id@x>", ("<root@x>",))
+    assert build_message(draft)["References"] == "<root@x> <id@x>"
+
+
 def test_attached_files_are_added_to_the_message() -> None:
     file = MailAttachment("price.csv", "text/csv", b"a,b\n1,2\n")
     message = build_message(
-        DraftMessage("a@example.com", "me@gmail.com", "Re", "See file", None, (file,))
+        DraftMessage("a@example.com", "me@gmail.com", "Re", "See file", None, (), (file,))
     )
     attachments = list(message.iter_attachments())
     assert [part.get_filename() for part in attachments] == ["price.csv"]

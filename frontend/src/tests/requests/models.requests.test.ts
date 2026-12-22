@@ -1,6 +1,13 @@
 import { fetchModels, selectModels } from '@requests/models.requests'
 
-const VIEW = { chatModel: 'a', visionModel: '', available: ['a'], reachable: true }
+const VIEW = {
+  chatModel: 'a',
+  visionModel: '',
+  available: ['a'],
+  reachable: true,
+  embeddingModel: 'bge-m3',
+  embeddingState: 'ready',
+}
 
 const stubFetch = () => {
   const mock = vi.fn<typeof fetch>(async () => Response.json(VIEW))

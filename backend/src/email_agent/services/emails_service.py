@@ -11,7 +11,7 @@ from email_agent.constants.enums import (
     TonePreset,
 )
 from email_agent.constants.instruction import InstructionSource
-from email_agent.constants.limits import DEMO_EMAIL_COUNT, EML_EXTENSION, LIST_LIMIT
+from email_agent.constants.limits import EML_EXTENSION, LIST_LIMIT
 from email_agent.constants.prompts import TONE_GUIDE
 from email_agent.exceptions import (
     AppException,
@@ -29,11 +29,11 @@ from email_agent.models.domain import (
     EmailRow,
     RunRow,
     StepRow,
-    TemplateRow,
 )
 from email_agent.models.email_patch import EmailPatch
 from email_agent.models.email_query import EmailQuery
 from email_agent.models.outbox import OutboxRow
+from email_agent.models.templates import TemplateRow
 from email_agent.models.upload import Upload
 from email_agent.repositories.audit import AuditRepository
 from email_agent.repositories.drafts import DraftsRepository
@@ -46,7 +46,6 @@ from email_agent.services.labels_service import LabelsService
 from email_agent.services.reference_urls import check_reference_urls
 from email_agent.services.templates_service import TemplatesService
 from email_agent.utils.eml_parser import parse_email
-from email_agent.utils.eval_data import load_eval_dataset
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +68,7 @@ class ResolvedRun:
     source_ids: tuple[UUID, ...] = ()
     template_name: str | None = None
     label_id: UUID | None = None
+    reply_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -117,10 +117,12 @@ class EmailsService:
     ) -> UUID:
         if len(raw) > self._settings.MAX_EMAIL_CHARS:
             raise EmailTooLargeError(self._settings.MAX_EMAIL_CHARS)
-        if await self._emails.count_for_owner(owner_id) >= self._settings.MAX_EMAILS:
+        parsed = parse_email(raw)
+        if await self._emails.count_threads(owner_id) >= self._settings.MAX_EMAILS and not (
+            await self._emails.joins_thread(owner_id, parsed)
+        ):
             raise TooManyEmailsError(self._settings.MAX_EMAILS)
         await self._mailbox(owner_id, options.mailbox_id)
-        parsed = parse_email(raw)
         resolved = await self._resolve(owner_id, options, f"{parsed.subject}\n{parsed.body}")
         prepared = await self._attachments.prepare(files or [])
         email = await self._emails.insert(owner_id, source, parsed, options.mailbox_id)
@@ -134,13 +136,6 @@ class EmailsService:
             raise UnsupportedFileTypeError(upload.filename)
         raw = (await upload.read()).decode("utf-8", errors="replace")
         return await self.submit(owner_id, raw, EmailSource.EML, options)
-
-    async def seed_demo(self, owner_id: UUID, options: RunOptions) -> list[UUID]:
-        dataset = load_eval_dataset(self._settings.EVAL_DIR)
-        return [
-            await self.submit(owner_id, sample.raw, EmailSource.DEMO, options)
-            for sample in dataset.emails[:DEMO_EMAIL_COUNT]
-        ]
 
     async def list_all(self, owner_id: UUID, query: EmailQuery | None = None) -> list[EmailRow]:
         return await self._emails.list_for_owner(owner_id, query or EmailQuery(), LIST_LIMIT)
@@ -228,6 +223,7 @@ class EmailsService:
         source_ids = tuple(matched.source_ids) if matched else ()
         name = matched.name if matched else None
         label_id = matched.label_id if matched else None
+        reply_text = matched.reply_text if matched and matched.reply_text_enabled else ""
         if tone is None:
             return ResolvedRun(
                 TonePreset.FRIENDLY,
@@ -238,9 +234,18 @@ class EmailsService:
                 source_ids,
                 name,
                 label_id,
+                reply_text,
             )
         return ResolvedRun(
-            tone.name, tone.content, instruction, source, urls, source_ids, name, label_id
+            tone.name,
+            tone.content,
+            instruction,
+            source,
+            urls,
+            source_ids,
+            name,
+            label_id,
+            reply_text,
         )
 
     async def _tone(
@@ -266,6 +271,7 @@ class EmailsService:
             resolved.instruction_source,
             list(resolved.reference_urls),
             list(resolved.source_ids),
+            resolved.reply_text,
         )
         await self._audit.add(
             run.id, AuditActor.SYSTEM, AuditAction.EMAIL_RECEIVED, {"source": email.source}

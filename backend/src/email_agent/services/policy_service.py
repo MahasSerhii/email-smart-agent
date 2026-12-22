@@ -21,10 +21,19 @@ class PolicyService:
         return AgentPolicy.model_validate_json(raw) if raw else AgentPolicy()
 
     async def update(
-        self, prompt: str, reply_language: Locale | None, rules: ScreeningRules
+        self,
+        prompt: str,
+        reply_language: Locale | None,
+        rules: ScreeningRules,
+        sign_off: str = "",
+        strict_facts: bool = True,
     ) -> AgentPolicy:
         policy = AgentPolicy(
-            prompt=prompt.strip(), reply_language=reply_language, rules=clean_rules(rules)
+            prompt=prompt.strip(),
+            reply_language=reply_language,
+            rules=clean_rules(rules),
+            sign_off=sign_off.strip(),
+            strict_facts=strict_facts,
         )
         await self._repo.put(SettingKey.AGENT_POLICY, policy.model_dump_json())
         return policy

@@ -89,6 +89,7 @@ class Observation:
     summary: str
     max_chars: int = OBSERVATION_MAX_CHARS
     grounded: bool = False
+    empty: bool = False
 
 
 @dataclass(frozen=True)
@@ -130,4 +131,5 @@ class RunState:
     tokens: int = 0
     cost_usd: float = 0.0
     blocked: int = 0
+    calls: set[str] = field(default_factory=set)
     observations: list[Observation] = field(default_factory=list)

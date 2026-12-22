@@ -4,6 +4,7 @@ export const LIST_RESET = 'divide-y divide-border'
 export const BADGE_ROW = 'flex flex-wrap items-center gap-1.5'
 export const ACTION_ROW = 'flex flex-wrap items-center gap-2'
 export const MANUAL_AI_PANEL = 'mt-2 border-t border-white/10 pt-4'
+export const EMPTY_STATE_STEPS = 'list-decimal space-y-1 pl-5 text-sm text-muted-foreground'
 export const DIALOG_SUBJECT = 'break-words font-medium'
 export const SECTION_TITLE = 'text-sm font-semibold'
 export const REVIEW_COLUMN = 'flex flex-col gap-5'
@@ -27,7 +28,7 @@ export const ROW_ACTIONS =
 export const OUTBOX_ITEM = 'flex flex-col gap-1 py-3'
 
 export const inboxItemVariants = cva(
-  'flex w-full flex-col gap-1 rounded-xl px-3 py-2 text-left transition-colors',
+  'flex w-full flex-col gap-0.5 rounded-xl px-3 py-1.5 text-left transition-colors',
   {
     variants: {
       selected: {

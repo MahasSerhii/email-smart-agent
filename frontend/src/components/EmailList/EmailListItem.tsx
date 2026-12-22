@@ -128,6 +128,8 @@ export const EmailListItem = ({
           runStatus={email.runStatus}
           draftStatus={email.draftStatus}
           threadStatus={email.threadStatus}
+          outboxStatus={email.outboxStatus}
+          outboxSendAt={email.outboxSendAt}
           hidden={hiddenBadges}
         />
         <Show when={isProcessing}>

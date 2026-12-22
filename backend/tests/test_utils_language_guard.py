@@ -1,6 +1,6 @@
 from email_agent.constants.enums import EmailCategory, Urgency
 from email_agent.models.agent import Classification
-from email_agent.utils.language_guard import guard_language
+from email_agent.utils.language_guard import guard_language, name_fits, script_matches
 
 
 def _result(language: str) -> Classification:
@@ -25,3 +25,39 @@ def test_short_body_keeps_the_guess() -> None:
 def test_latin_languages_are_left_alone() -> None:
     body = "Bitte teilen Sie mir den Status meiner Bestellung mit."
     assert guard_language(_result("de"), body).language == "de"
+
+
+def test_script_matches_latin_draft_for_latin_language() -> None:
+    assert script_matches("en", "Thank you for your message, we will reply by email.")
+
+
+def test_script_rejects_cyrillic_draft_for_latin_language() -> None:
+    assert not script_matches("en", "Благодарю за интерес к моему портфолио и вашему вопросу.")
+
+
+def test_script_rejects_latin_draft_for_cyrillic_language() -> None:
+    assert not script_matches("uk", "Thank you for your message, we will reply by email.")
+
+
+def test_script_accepts_cyrillic_draft_for_cyrillic_language() -> None:
+    assert script_matches("uk", "Дякуємо за ваше повідомлення, ми відповімо електронною поштою.")
+
+
+def test_script_ignores_short_drafts() -> None:
+    assert script_matches("en", "Серж")
+
+
+def test_a_cyrillic_name_does_not_fit_a_latin_language() -> None:
+    assert not name_fits("en", "Серж Маг")
+
+
+def test_a_latin_name_fits_a_latin_language() -> None:
+    assert name_fits("de", "Klaus Meier")
+
+
+def test_a_cyrillic_name_fits_a_cyrillic_language() -> None:
+    assert name_fits("uk", "Серж Маг")
+
+
+def test_an_empty_name_fits_any_language() -> None:
+    assert name_fits("en", "")

@@ -28,10 +28,10 @@ describe('GuideDialog', () => {
   it('filters the steps by what is typed in the search bar', () => {
     show()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search the guide' }), {
-      target: { value: 'reset the app' },
+      target: { value: 'holding reply' },
     })
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
-    expect(screen.getByText('Reset the app', { selector: 'h3' })).toBeInTheDocument()
+    expect(screen.getByText('Give the agent your data', { selector: 'h3' })).toBeInTheDocument()
     expect(screen.queryByText('Connect your Gmail (optional)')).not.toBeInTheDocument()
   })
 

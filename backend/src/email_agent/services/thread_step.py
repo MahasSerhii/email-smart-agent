@@ -13,6 +13,7 @@ from email_agent.models.thread import ThreadMessage
 from email_agent.repositories.thread import ThreadRepository
 from email_agent.services.agent_recorder import AgentRecorder
 from email_agent.utils.pii_masker import mask_pii
+from email_agent.utils.quoted_text import strip_quoted
 from email_agent.utils.text_util import truncate
 from email_agent.utils.thread_subject import normalize_subject
 
@@ -26,13 +27,7 @@ class ThreadStep:
         self._settings = settings
 
     async def fetch(self, run: RunRow, email: EmailRow) -> list[Observation]:
-        history = await self._threads.history(
-            email.owner_id,
-            email.id,
-            email.sender,
-            normalize_subject(email.subject),
-            email.received_at,
-        )
+        history = await self._threads.history(email.owner_id, email.id)
         if not history:
             return []
         await self._recorder.step(
@@ -47,7 +42,8 @@ class ThreadStep:
         return [Observation(THREAD_STEP_NAME, True, "\n".join(lines), THREAD_PROMPT_MAX_CHARS)]
 
     def _line(self, message: ThreadMessage) -> str:
-        text = mask_pii(message.body).text if self._settings.PII_MASKING_ENABLED else message.body
+        body = strip_quoted(message.body)
+        text = mask_pii(body).text if self._settings.PII_MASKING_ENABLED else body
         label = THREAD_LABELS[message.role]
         day = message.at.date().isoformat()
         return f"- {label} ({day}): {truncate(' '.join(text.split()), THREAD_MESSAGE_MAX_CHARS)}"

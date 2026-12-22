@@ -30,6 +30,7 @@ class Overview:
     spam: int = 0
     trashed: int = 0
     outbox: int = 0
+    ignored: int = 0
     by_category: dict[EmailCategory, int] = field(default_factory=dict)
     by_urgency: dict[Urgency, int] = field(default_factory=dict)
     by_mailbox: list[MailboxCount] = field(default_factory=list)
@@ -97,5 +98,6 @@ class OverviewService:
         return replace(
             built,
             outbox=await self._outbox.count(owner_id),
+            ignored=await self._overview.ignored_count(owner_id),
             by_label=await self._overview.label_counts(owner_id),
         )

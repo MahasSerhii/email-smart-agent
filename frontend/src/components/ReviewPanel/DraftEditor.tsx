@@ -2,18 +2,28 @@
 
 import { useCallback, useState } from 'react'
 
-import { Button, ButtonVariant, FormField, Show, STACK, UndoIcon } from '@design-system'
+import { Button, ButtonVariant, FormField, Show, STACK, TEXT_MUTED, UndoIcon } from '@design-system'
 import { ACTION_ROW, DRAFT_FIELD } from '@design-system/styles/email.styles'
 
 import { DictatedTextarea } from '@components/DictatedTextarea/DictatedTextarea'
 import { useI18n } from '@contexts/I18nContext'
+import { AutosaveState, useDraftAutosave } from '@hooks/useDraftAutosave'
+import type { MessageKey } from '@locales'
 import type { DraftView } from '@generated/openapi'
 import { isDraftChanged } from '@utils/draft-text'
+
+const SAVE_NOTES: Record<AutosaveState, MessageKey | null> = {
+  [AutosaveState.Idle]: null,
+  [AutosaveState.Saving]: 'review.autosave.saving',
+  [AutosaveState.Saved]: 'review.autosave.saved',
+  [AutosaveState.Failed]: 'review.autosave.failed',
+}
 
 export type DraftEditorProps = {
   draft: DraftView
   maxLength: number
   onApprove: (body: string | null) => Promise<void>
+  onSave: (body: string) => Promise<void>
   onReject: () => Promise<void>
   onRegenerate: () => Promise<void>
   isRegenerating: boolean
@@ -23,17 +33,19 @@ export const DraftEditor = ({
   draft,
   maxLength,
   onApprove,
+  onSave,
   onReject,
   onRegenerate,
   isRegenerating,
 }: DraftEditorProps) => {
   const { t } = useI18n()
   const [body, setBody] = useState(draft.body)
-  const changed = isDraftChanged(draft.body, body)
+  const changed = isDraftChanged(draft.originalBody, body)
+  const autosave = useDraftAutosave({ value: body, saved: draft.body, onSave })
   const isEmpty = body.trim() === ''
 
   const approve = useCallback(() => onApprove(changed ? body : null), [onApprove, changed, body])
-  const restore = useCallback(() => setBody(draft.body), [draft.body])
+  const restore = useCallback(() => setBody(draft.originalBody), [draft.originalBody])
 
   return (
     <div className={STACK}>
@@ -65,6 +77,13 @@ export const DraftEditor = ({
           <Button variant={ButtonVariant.Ghost} onClick={restore}>
             {t('review.restore')}
           </Button>
+        </Show>
+        <Show when={SAVE_NOTES[autosave.state]}>
+          {(key) => (
+            <span role="status" className={TEXT_MUTED}>
+              {t(key)}
+            </span>
+          )}
         </Show>
       </div>
     </div>

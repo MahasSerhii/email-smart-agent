@@ -4,8 +4,10 @@ from email_agent.container import Container
 from tests.helpers import mail
 
 
-async def _send(client: httpx.AsyncClient, container: Container, subject: str) -> str:
-    response = await client.post("/api/emails", json={"raw": mail(subject, "Hello there")})
+async def _send(
+    client: httpx.AsyncClient, container: Container, subject: str, body: str = "Hello there"
+) -> str:
+    response = await client.post("/api/emails", json={"raw": mail(subject, body)})
     assert response.status_code == 201
     await container.worker.drain()
     return str(response.json()["emailIds"][0])
@@ -28,7 +30,7 @@ async def test_an_automatic_reply_is_one_row_not_an_approval_too(
     client: httpx.AsyncClient, container: Container
 ) -> None:
     await container.auto_reply.set_enabled(True)
-    await _send(client, container, "Auto")
+    await _send(client, container, "Auto", "Where is my order ORD-1001?")
     actions = [item["action"] for item in (await client.get("/api/activity")).json()["items"]]
     assert "auto_reply_queued" in actions
     assert "draft_approved" not in actions

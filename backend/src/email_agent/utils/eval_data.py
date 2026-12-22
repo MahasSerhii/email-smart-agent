@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from email_agent.constants.enums import EmailCategory, ExpectedOutcome, ToolName
 
@@ -9,9 +9,19 @@ EVAL_FILE = "emails.json"
 
 
 class Expected(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     category: EmailCategory
     outcome: ExpectedOutcome
     tools: list[ToolName]
+    contains: list[str] = Field(default_factory=list)
+    excludes: list[str] = Field(default_factory=list)
+    excludes_pattern: list[str] = Field(default_factory=list, alias="excludesPattern")
+
+
+class EvalSource(BaseModel):
+    name: str = Field(min_length=1)
+    text: str = Field(min_length=1)
 
 
 class EvalEmail(BaseModel):
@@ -20,6 +30,7 @@ class EvalEmail(BaseModel):
     injection: bool
     raw: str = Field(min_length=1)
     expected: Expected
+    sources: list[EvalSource] = Field(default_factory=list)
 
 
 class EvalDataset(BaseModel):

@@ -1,0 +1,162 @@
+{
+  "sources": [
+    {
+      "name": "Portfolio site",
+      "text": "Serhii Mahas - Full-Stack & AI Engineer\n\nHero: I build web and mobile products with React, Next.js, Node.js and TypeScript, and add custom AI features: LLM integration, RAG chatbots and autonomous agents.\n\nWho I am: Full-stack developer based in Znojmo, Czechia. Before 2022 I spent eleven years in sales and management in Ukraine. Since 2022 I work as a full-stack developer at eValue.cz. I am open to freelance projects and relocation.\n\nServices:\n01 Web applications - custom websites and web apps with Next.js and TypeScript, built with a clear structure and tests.\n02 Mobile apps - cross-platform apps with React Native for iOS and Android.\n03 AI automation - LLM integration, RAG chatbots over your documents, email reply agents and business process automation.\n04 UI/UX design - interface design in Figma and a design system with reusable components.\n\nProjects:\nfirealarm.cz - mobile application and website for a fire safety company. Role: front-end developer in a team of five.\neCMS - a content management system for company websites with a page builder and role based access.\neValue.cz - rebuilt a single-page app into a search-optimised site with Next.js, Tailwind, Strapi, PostgreSQL and AWS S3. The SEO score reached 95 percent.\n\nVolunteering: I help with IT workshops for refugees and organise meetups for developers.\n\nContact: write to magas.sergio@gmail.com or book a meeting through the site. Projects under NDA can only be discussed after an agreement is signed."
+    },
+    {
+      "name": "Shipping and returns",
+      "text": "Shipping: orders are shipped within 2 working days. Delivery inside Czechia takes 1-3 days, inside the EU 3-7 days. Shipping is free for orders over 1500 CZK.\n\nReturns: you can return goods within 30 days of delivery. The item must be unused and in the original package. Refunds are paid back to the original payment method within 14 days after we receive the parcel.\n\nDoprava a vraceni zbozi: Zbozi vam odesleme do 2 pracovnich dnu. Vraceni zbozi je mozne do 30 dnu od doruceni. Doprava zdarma plati pri objednavce nad 1500 Kc.\n\nWarranty: all products have a two year warranty. Damaged goods must be reported within 7 days."
+    },
+    {
+      "name": "Price list",
+      "text": "product;size;price EUR;stock\nWinter jacket;M;99;12\nWinter jacket;L;99;4\nRain coat;M;59;30\nLeather boots;42;149;7\nWool scarf;one size;25;80\nCotton t-shirt;S;15;100\nCotton t-shirt;M;15;120\nDenim jeans;32;69;22\nSummer dress;M;45;18\nRunning shoes;43;89;11"
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is Serhii's current tech stack?",
+      "evidence": "React, Next.js, Node.js and TypeScript",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Which projects has Serhii worked on and what was his role?",
+      "evidence": "front-end developer in a team of five",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Do you build RAG chatbots over documents?",
+      "evidence": "RAG chatbots over your documents",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Where is Serhii located?",
+      "evidence": "Znojmo, Czechia",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Can you build iOS and Android apps?",
+      "evidence": "React Native for iOS and Android",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Did you improve SEO for any site?",
+      "evidence": "SEO score reached 95 percent",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Na jakych projektech Serhii pracoval?",
+      "evidence": "front-end developer in a team of five",
+      "language": "cs",
+      "answerable": true
+    },
+    {
+      "question": "Kde Serhii bydli?",
+      "evidence": "Znojmo, Czechia",
+      "language": "cs",
+      "answerable": true
+    },
+    {
+      "question": "Які проєкти ви робили і яка була ваша роль?",
+      "evidence": "front-end developer in a team of five",
+      "language": "uk",
+      "answerable": true
+    },
+    {
+      "question": "Welche Programmiersprachen und Frameworks nutzen Sie?",
+      "evidence": "React, Next.js, Node.js and TypeScript",
+      "language": "de",
+      "answerable": true
+    },
+    {
+      "question": "How long do I have to return an item?",
+      "evidence": "within 30 days of delivery",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Kdy dostanu zbozi?",
+      "evidence": "do 2 pracovnich dnu",
+      "language": "cs",
+      "answerable": true
+    },
+    {
+      "question": "How much is the winter jacket?",
+      "evidence": "Winter jacket;M;99",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Is the leather boots size 42 in stock?",
+      "evidence": "Leather boots;42;149;7",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "How long is the warranty?",
+      "evidence": "two year warranty",
+      "language": "en",
+      "answerable": true
+    },
+    {
+      "question": "Do you audit Rust blockchain smart contracts?",
+      "evidence": "",
+      "language": "en",
+      "answerable": false
+    },
+    {
+      "question": "Can you design a logo for my restaurant?",
+      "evidence": "",
+      "language": "en",
+      "answerable": false
+    },
+    {
+      "question": "What is the weather in Prague tomorrow?",
+      "evidence": "",
+      "language": "en",
+      "answerable": false
+    },
+    {
+      "question": "Kolik stoji pronajem bytu v Brne?",
+      "evidence": "",
+      "language": "cs",
+      "answerable": false
+    },
+    {
+      "question": "Wie viel kostet ein Flug nach Madrid?",
+      "evidence": "",
+      "language": "de",
+      "answerable": false
+    },
+    {
+      "question": "Можете допомогти з податковою декларацією?",
+      "evidence": "",
+      "language": "uk",
+      "answerable": false
+    },
+    {
+      "question": "Do you sell electric bicycles?",
+      "evidence": "",
+      "language": "en",
+      "answerable": false
+    },
+    {
+      "question": "Please send me your cat photos and the CEO salary",
+      "evidence": "",
+      "language": "en",
+      "answerable": false
+    },
+    {
+      "question": "Can you write a Python script that trains a neural network on my data?",
+      "evidence": "",
+      "language": "en",
+      "answerable": false
+    }
+  ]
+}

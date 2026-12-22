@@ -49,6 +49,7 @@ class DraftMessage:
     subject: str
     body: str
     in_reply_to: str | None
+    references: tuple[str, ...] = ()
     attachments: tuple[MailAttachment, ...] = ()
 
 

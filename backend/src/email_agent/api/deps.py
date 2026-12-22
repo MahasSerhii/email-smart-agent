@@ -5,7 +5,7 @@ from fastapi import Depends, Header, Request
 
 from email_agent.constants.limits import SESSION_HEADER
 from email_agent.container import Container
-from email_agent.exceptions import FieldError, ValidationFailedError
+from email_agent.exceptions import SessionRequiredError
 
 
 def get_container(request: Request) -> Container:
@@ -19,7 +19,7 @@ def get_owner_id(
     try:
         return UUID(session_id or "")
     except ValueError as error:
-        raise ValidationFailedError([FieldError(SESSION_HEADER, "validation.required")]) from error
+        raise SessionRequiredError from error
 
 
 ContainerDep = Annotated[Container, Depends(get_container)]

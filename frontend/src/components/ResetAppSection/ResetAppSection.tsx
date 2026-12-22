@@ -11,6 +11,7 @@ import { useI18n } from '@contexts/I18nContext'
 import { useAsyncAction } from '@hooks/useAsyncAction'
 import { resetApp } from '@requests/system.requests'
 import { reloadApp } from '@utils/reload-app'
+import { clearWelcomeDone } from '@utils/welcome-flag'
 
 export const ResetAppSection = () => {
   const { t } = useI18n()
@@ -18,6 +19,7 @@ export const ResetAppSection = () => {
   const reset = useAsyncAction(
     useCallback(async () => {
       await resetApp()
+      clearWelcomeDone()
       reloadApp()
     }, []),
   )

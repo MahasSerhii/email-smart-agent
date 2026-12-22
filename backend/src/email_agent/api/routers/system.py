@@ -1,9 +1,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 
-from email_agent.api.deps import ContainerDep, OwnerDep
+from email_agent.api.deps import ContainerDep, OwnerDep, get_owner_id
 from email_agent.api.mappers import to_meta, to_outbox_item, to_overview_view, to_usage_summary
 from email_agent.api.schemas.misc import HealthStatus, TranscribeResponse
 from email_agent.api.schemas.outbox import MetaResponse, OutboxList
@@ -15,7 +15,12 @@ from email_agent.constants.enums import Locale
 router = APIRouter(prefix="/api")
 
 
-@router.get("/meta", tags=["meta"], summary="Limits, model and sending flag")
+@router.get(
+    "/meta",
+    tags=["meta"],
+    summary="Limits, model and sending flag",
+    dependencies=[Depends(get_owner_id)],
+)
 async def meta(container: ContainerDep) -> MetaResponse:
     return to_meta(container.meta.meta())
 
@@ -37,7 +42,12 @@ async def overview(
     return to_overview_view(await container.overview.get(owner, mailbox_id))
 
 
-@router.get("/usage", tags=["usage"], summary="Token and cost totals for today and this month")
+@router.get(
+    "/usage",
+    tags=["usage"],
+    dependencies=[Depends(get_owner_id)],
+    summary="Token and cost totals for today and this month",
+)
 async def usage(container: ContainerDep) -> UsageSummary:
     return to_usage_summary(await container.usage.summary())
 
@@ -49,7 +59,11 @@ async def health(container: ContainerDep) -> HealthStatus:
 
 
 @router.post(
-    "/voice/transcribe", tags=["voice"], status_code=201, summary="Transcribe a short clip"
+    "/voice/transcribe",
+    tags=["voice"],
+    status_code=201,
+    dependencies=[Depends(get_owner_id)],
+    summary="Transcribe a short clip",
 )
 async def transcribe(
     container: ContainerDep,

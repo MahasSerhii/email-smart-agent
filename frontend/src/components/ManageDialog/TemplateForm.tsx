@@ -2,7 +2,16 @@
 
 import { useCallback, useState, type ChangeEvent } from 'react'
 
-import { Button, ButtonVariant, FormField, Input, Select, Show, Textarea } from '@design-system'
+import {
+  Button,
+  ButtonVariant,
+  FormField,
+  Input,
+  Select,
+  Show,
+  Switch,
+  Textarea,
+} from '@design-system'
 import { ACTION_ROW } from '@design-system/styles/email.styles'
 import { MANAGER_FORM } from '@design-system/styles/manage.styles'
 import { TEXT_MUTED } from '@design-system/styles/text.styles'
@@ -17,6 +26,8 @@ export type TemplateFormValues = {
   content: string
   triggers?: string[]
   labelId?: string | null
+  replyText?: string
+  replyTextEnabled?: boolean
 }
 
 export type TemplateReferences = {
@@ -51,6 +62,12 @@ export const TemplateForm = ({
   const [content, setContent] = useState(initial?.content ?? '')
   const [triggers, setTriggers] = useState(initial?.triggers.join(', ') ?? '')
   const [labelId, setLabelId] = useState(initial?.labelId ?? '')
+  const [replyText, setReplyText] = useState(initial?.replyText ?? '')
+  const [replyTextEnabled, setReplyTextEnabled] = useState(initial?.replyTextEnabled ?? false)
+  const changeReplyText = useCallback(
+    (event: ChangeEvent<HTMLTextAreaElement>) => setReplyText(event.target.value),
+    [],
+  )
   const changeLabel = useCallback(
     (event: ChangeEvent<HTMLSelectElement>) => setLabelId(event.target.value),
     [],
@@ -71,10 +88,17 @@ export const TemplateForm = ({
     () =>
       onSubmit(
         references
-          ? { name, content, triggers: splitTriggers(triggers), labelId: labelId || null }
+          ? {
+              name,
+              content,
+              triggers: splitTriggers(triggers),
+              labelId: labelId || null,
+              replyText,
+              replyTextEnabled: replyTextEnabled && replyText.trim() !== '',
+            }
           : { name, content },
       ),
-    [onSubmit, name, content, triggers, labelId, references],
+    [onSubmit, name, content, triggers, labelId, replyText, replyTextEnabled, references],
   )
   const isValid = name.trim() !== '' && content.trim() !== ''
   return (
@@ -82,7 +106,10 @@ export const TemplateForm = ({
       <FormField id={`${idPrefix}-name`} label={t('manage.name')}>
         <Input id={`${idPrefix}-name`} value={name} maxLength={nameMax} onChange={changeName} />
       </FormField>
-      <FormField id={`${idPrefix}-content`} label={t('manage.content')}>
+      <FormField
+        id={`${idPrefix}-content`}
+        label={references ? t('manage.prompt') : t('manage.content')}
+      >
         <Show
           when={references}
           fallback={
@@ -110,6 +137,23 @@ export const TemplateForm = ({
       </FormField>
       <Show when={references}>
         <p className={TEXT_MUTED}>{t('references.hint')}</p>
+        <FormField id={`${idPrefix}-reply-text`} label={t('manage.replyText')}>
+          <Textarea
+            id={`${idPrefix}-reply-text`}
+            rows={MANAGER_TEXT_ROWS}
+            value={replyText}
+            maxLength={contentMax}
+            onChange={changeReplyText}
+          />
+        </FormField>
+        <Switch
+          checked={replyTextEnabled}
+          disabled={replyText.trim() === ''}
+          onChange={setReplyTextEnabled}
+        >
+          {t('manage.replyTextEnabled')}
+        </Switch>
+        <p className={TEXT_MUTED}>{t('manage.replyTextHint')}</p>
         <FormField id={`${idPrefix}-triggers`} label={t('references.triggers')}>
           <Input
             id={`${idPrefix}-triggers`}

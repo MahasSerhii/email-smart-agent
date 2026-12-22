@@ -56,6 +56,8 @@ export const ReviewHeader = ({ email, labels, actions, onBack }: ReviewHeaderPro
             injectionSuspected={email.injectionSuspected}
             runStatus={email.runStatus}
             draftStatus={email.draftStatus}
+            outboxStatus={email.outboxStatus}
+            outboxSendAt={email.outboxSendAt}
           />
           <Show when={assigned.length > 0}>
             <div className={BADGE_ROW}>

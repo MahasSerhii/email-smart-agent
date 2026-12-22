@@ -5,6 +5,8 @@ import { ResetAppSection } from '@components/ResetAppSection/ResetAppSection'
 import * as requests from '@requests/system.requests'
 import * as reload from '@utils/reload-app'
 
+import { isWelcomeDone, markWelcomeDone } from '@utils/welcome-flag'
+
 import { renderWithProviders } from '../../helpers/render'
 
 afterEach(() => vi.restoreAllMocks())
@@ -27,6 +29,17 @@ describe('ResetAppSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete everything' }))
     await waitFor(() => expect(reloadApp).toHaveBeenCalledOnce())
     expect(reset).toHaveBeenCalledOnce()
+  })
+
+  it('shows the welcome window again after a reset', async () => {
+    markWelcomeDone()
+    vi.spyOn(requests, 'resetApp').mockResolvedValue(undefined)
+    const reloadApp = vi.spyOn(reload, 'reloadApp').mockImplementation(() => undefined)
+    renderWithProviders(<ResetAppSection />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset the app' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete everything' }))
+    await waitFor(() => expect(reloadApp).toHaveBeenCalledOnce())
+    expect(isWelcomeDone()).toBe(false)
   })
 
   it('shows the error and does not reload when the reset fails', async () => {

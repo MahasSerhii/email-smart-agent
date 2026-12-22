@@ -27,6 +27,7 @@ const makeReview = () =>
     approve: action(),
     reject: action(),
     rerun: action(),
+    save: vi.fn().mockResolvedValue(undefined),
     error: null,
   }) as unknown as ReturnType<typeof useDraftReview>
 
@@ -36,14 +37,14 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
 
-const show = (detail: EmailDetail, review = makeReview()) => {
+const show = (detail: EmailDetail, review = makeReview(), labels = LABELS) => {
   renderWithProviders(
     <ReviewPanel
       detail={detail}
       meta={META}
       review={review}
       actions={makeActions()}
-      labels={LABELS}
+      labels={labels}
       tones={TONES}
       instructions={INSTRUCTIONS}
       onChanged={vi.fn().mockResolvedValue(undefined)}
@@ -290,5 +291,15 @@ describe('ReviewPanel', () => {
     const body = screen.getByText(DETAIL.email.body)
     const reply = screen.getByRole('button', { name: 'Reply' })
     expect(body.compareDocumentPosition(reply) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('leaves out the labels box when there are no labels, so no empty card is left', () => {
+    show(DETAIL, makeReview(), [])
+    expect(document.querySelectorAll('aside > div')).toHaveLength(1)
+  })
+
+  it('shows the labels box when labels exist', () => {
+    show(DETAIL)
+    expect(document.querySelectorAll('aside > div')).toHaveLength(2)
   })
 })

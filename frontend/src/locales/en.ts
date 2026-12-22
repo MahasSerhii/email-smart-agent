@@ -11,65 +11,31 @@ export const en = {
   'fetch.to': 'To',
   'fetch.button': 'Fetch your emails',
   'fetch.none': 'No emails found for this period. Try a longer one.',
+  'sync.limitReached':
+    'Email limit reached: some emails were not fetched. Delete old conversations to receive new ones.',
   'fetch.periodInvalid': 'The start date must not be after the end date.',
   'guide.title': 'Welcome to the email reply agent',
   'guide.close': 'Close',
   'guide.start': 'Got it',
   'guide.intro':
-    'A few quick steps and you are ready. The agent writes drafts; you approve each one, or switch on Auto reply and keep a short window to stop it.',
-  'guide.step1.title': 'Add an email',
+    'Five quick steps and you are ready. The agent writes drafts; you approve each one, or switch on Auto reply.',
+  'guide.step1.title': 'Load demo data or add an email',
   'guide.step1.body':
-    'Click Load demo emails, write a new email, paste a raw email, upload an .eml file, attach PDF, Word, text or image files, or connect a mailbox (see below).',
-  'guide.step2.title': 'Choose how the reply should sound',
+    'In the welcome window press Load demo data (or Start from scratch). Later you can write an email, paste a raw email, upload an .eml file or connect a mailbox in Settings → Account.',
+  'guide.step2.title': 'Review the draft',
   'guide.step2.body':
-    'Pick a tone and an instruction template, or write your own. Manage them in Settings. You can also paste up to 3 web addresses under Reference pages and the agent reads them before it writes.',
-  'guide.step3.title': 'Review the draft',
+    'Open an email to see its category, priority, the steps the agent took and the draft. Edit the draft (it is saved as you type) or run the agent again with other options.',
+  'guide.step3.title': 'Approve or reject',
   'guide.step3.body':
-    'Open an email to see the category, the steps the agent took and the draft. Edit the draft (you can dictate it with the microphone), translate the email, add comments, forward the email, reply yourself, or run the agent again with other options.',
-  'guide.step4.title': 'Approve or reject',
+    'Approving queues the reply. It is sent after a short delay (10 seconds by default) and you can press Stop until then. Legal and payment emails always go to a person without a draft.',
+  'guide.step4.title': 'Give the agent your data',
   'guide.step4.body':
-    'Approving queues the reply. It is sent after a short delay (10 seconds by default) and you can press Stop until then. Emails about legal or payment topics always go to a person without a draft.',
-  'guide.step5.title': 'Give the agent your data',
+    'In Settings → Data sources press Add new: upload files or add a web page. The agent answers only from your data; with no matching data it sends a short holding reply or hands the email to a person.',
+  'guide.step5.title': 'Auto reply and safety',
   'guide.step5.body':
-    'In Settings → Data sources press Add new: upload PDF, Word, Excel, text or image files, or add a web page by its address (https:// is added for you). Open a source to edit its text, switch it off, or mark it as default for every reply. The agent picks up to 3 matching sources for a reply and lists them under Sources used.',
-  'guide.step6.title': 'Use templates with shortcuts',
-  'guide.step6.body':
-    'Write an instruction such as: when a customer asks about stock, use //Price list in ##Formal. Type // to insert a data source and ## to insert a tone. Trigger words apply the template automatically. Choose a Badge and matching emails get that label automatically.',
-  'guide.step7.title': 'Auto reply',
-  'guide.step7.body':
-    'The Auto reply switch in the header lets the agent draft and send replies by itself after the 10 second delay. Emails flagged as suspicious are never sent automatically. Badges show whether a reply was written by the agent or manually, and Regenerate writes a new one.',
-  'guide.step8.title': 'Fetching and sending status',
-  'guide.step8.body':
-    'New emails are fetched from the connected mailbox every 30 seconds, and the refresh button fetches them right away. The indicator spins while fetching and shows when a reply is being sent. A list row shows a pulsing "writing a reply" note while the agent works.',
-  'guide.step9.title': 'Where to find the settings',
-  'guide.step9.body':
-    'Open Settings to manage Tones, Instructions (with trigger words and a badge), Labels, the connected account, Scenarios for API calls, Priority rules, Data sources, Badges, the General prompt, Agent rules, Models and Activity. Every list has the same Add new button. Account also has Reset app.',
-  'guide.step10.title': 'Agent rules and threads',
-  'guide.step10.body':
-    'Settings → Agent rules: the agent answers only from your data. With no data it sends a short holding reply (a manager will answer later) or, if you switch that off, just marks the email for a person. The agent also reads up to 5 earlier messages of the same thread.',
-  'guide.step11.title': 'General prompt and filters',
-  'guide.step11.body':
-    'Settings → General prompt: write which emails the agent may answer (for example only questions about items, not orders or delivery) and pick a fixed reply language or "same as the email". Filters ignore emails by keywords or sender domains, or accept only some of them. An ignored email gets no draft and waits for a person. Replies are sent after 10 seconds; open the email and press Stop to change a reply.',
-  'guide.step12.title': 'Search, statuses and activity',
-  'guide.step12.body':
-    'The search box has advanced filters (from, subject, words, size, date, attachments) and sorting; the X next to it resets them. Any status can be set from the details or in bulk. Use Translate with the language picker for foreign emails. Settings → Activity lists incoming emails and replies, one row per event; click a row to open the email.',
-  'guide.step13.title': 'Inbox, sidebar and bulk actions',
-  'guide.step13.body':
-    'The sidebar has All, Inbox, Outbox, Important, Spam, Deleted, your Labels and the statuses (Awaiting review, Approved, Rejected, Escalated, Processing, Failed), each with a count. Use the checkboxes, Select all and the bulk bar to label, star, mark spam, delete, restore or change the status of many emails; the star marks an email as important. Lists show 10 emails per page, can be sorted, and the mailbox filter shows one account. Deleted emails can be restored.',
-  'guide.step14.title': 'Scenarios, priority and badges',
-  'guide.step14.body':
-    'Scenarios call your own API (for example an order lookup) and give the agent real data; test one before saving. Priority rules and levels (Low to Critical) score each email by keywords, new senders, repeats and attachments, and the result shows as a badge. In Settings → Badges choose which badges appear in the list, and in Labels choose which labels are visible.',
-  'guide.step15.title': 'Usage, privacy and safety',
-  'guide.step15.body':
-    'Usage shows tokens and cost against your monthly budget. Emails are masked (emails, phones, IBANs) before they reach a model. Suspicious emails that try to command the agent are flagged and never sent automatically, and the agent can only use a fixed list of safe tools. Privacy at the bottom of the page explains how data is handled.',
-  'guide.step16.title': 'How the agent decides',
-  'guide.step16.body':
-    'For every new email: 1) Ignore filters are checked first: sender domain, then ignored keywords. 2) If you set accepted domains or keywords, the email must match them. A filtered email gets no draft and waits for a person (see Activity). 3) Legal and payment topics always go to a person. 4) The agent reads the email together with your General prompt and may answer only with facts from the knowledge base, data sources, scenarios, order data or an instruction you typed. A default reply template only sets the style and is not a source of facts. If no fact is found, it sends a holding reply or hands over to a person, as set in Reply rules. 5) The reply is sent after 10 seconds unless you press Stop. Filters are strict rules; the General prompt is guidance for the AI, so put must-have rules into filters. An instruction you type when you regenerate a reply skips the filters.',
+    'The Auto reply switch lets the agent send replies by itself after the delay. Suspicious emails are flagged and never sent automatically. The README has the full guide.',
   'guide.search': 'Search the guide',
   'guide.search.empty': 'Nothing in the guide matches your search.',
-  'guide.step17.title': 'Reset the app',
-  'guide.step17.body':
-    'Settings → Account → Reset app (at the bottom). It deletes all emails, drafts, the outbox, labels, tones, instructions, data sources, scenarios, priority and badge settings, the General prompt and filters, agent rules and usage logs, then brings back the default tones and priority levels. The connected mailbox stays. A confirmation dialog asks first; afterwards press Fetch to load your emails again.',
   'guide.gmail.title': 'Connect your Gmail (optional)',
   'guide.gmail.intro':
     'The app reads your inbox over IMAP and can send replies over SMTP, both with an app password. Sending is off until MAIL_SENDING_ENABLED=true is set on the server; until then approved replies are saved to your Drafts folder and the outbox.',
@@ -154,7 +120,7 @@ export const en = {
   'review.failedTitle': 'The run failed',
   'review.failedFallback': 'The agent could not finish. You can run it again below.',
   'review.injectionNotice':
-    'This email contains instructions aimed at the assistant. They were treated as text, never as commands, and any forbidden tool call was blocked.',
+    'This email contains instructions aimed at the assistant. The agent was told to treat them as text, but a model can still be fooled, so the draft is checked against your data and is never sent automatically. A person must approve it.',
   'review.rerunTitle': 'Reply with AI',
   'review.rerun': 'Generate reply',
   'review.suggested':
@@ -195,7 +161,7 @@ export const en = {
   'error.DRAFT_ALREADY_REVIEWED': 'This draft was already reviewed.',
   'error.EMAIL_TOO_LARGE': 'The email is too long.',
   'error.UNSUPPORTED_FILE_TYPE': 'Only .eml files are supported.',
-  'error.TOO_MANY_EMAILS': 'Email limit reached. Delete one first.',
+  'error.TOO_MANY_EMAILS': 'Conversation limit reached. Delete one first.',
   'error.RUN_IN_PROGRESS': 'The agent is still working on this email.',
   'error.BUDGET_EXCEEDED': 'The demo budget for this month is used up.',
   'error.LLM_DISABLED': 'The AI model is temporarily switched off.',
@@ -208,12 +174,32 @@ export const en = {
   'models.vision': 'Image model',
   'models.sameAsChat': 'Same as the chat model',
   'models.hint':
-    'The models come live from your AI provider (Ollama or OpenAI). Your choice is saved and used for new replies.',
+    'The models come live from your AI provider (Ollama or OpenAI). Your choice is saved and used for new replies. Used for every new reply and for describing attached images.',
   'models.unreachable':
     'The AI provider did not answer, so the list of models is empty. Start Ollama and press Refresh.',
   'models.empty':
     'The provider has no models installed. Install one (for example ollama pull qwen2.5:7b) and press Refresh.',
   'models.refresh': 'Refresh the list',
+  'models.embedding.title': 'Embedding model (meaning search)',
+  'models.embedding.why':
+    'Why you need it: without it the agent finds data only by exact words. With it the agent also understands meaning, so a question in other words or in another language (for example Czech about an English page) still finds the right passage, and unrelated questions are told apart more safely. It is used when the agent searches your data sources.',
+  'models.embedding.connected': 'Connected model',
+  'models.embedding.none': 'None (word search only)',
+  'models.embedding.state.notSet': 'Not set',
+  'models.embedding.state.ready': 'Installed and ready',
+  'models.embedding.state.notInstalled': 'Not installed on the provider',
+  'models.embedding.state.unreachable': 'Provider not reachable',
+  'models.embedding.install.title': 'How to set it up:',
+  'models.embedding.install.pull':
+    'Install the model. With Ollama run ollama pull bge-m3 in a terminal. With OpenAI use text-embedding-3-small, nothing to install.',
+  'models.embedding.install.env':
+    'Add EMBEDDING_MODEL=bge-m3 and RETRIEVAL_MIN_VECTOR_SCORE=0.45 to backend/.env.',
+  'models.embedding.install.restart':
+    'Restart the backend (make dev) and press Refresh the list. The first email after that indexes your sources.',
+  'models.embedding.install.eval':
+    'Run make eval-retrieval in backend/ and set RETRIEVAL_MIN_VECTOR_SCORE to the value it suggests.',
+  'models.embedding.where':
+    'The embedding model is set in backend/.env, not here, because the index of your sources is built for one model. If you change it, the sources are indexed again automatically.',
   'error.MODEL_NOT_AVAILABLE': 'That model is not installed on the provider.',
   'error.AUDIO_INVALID': 'The audio could not be used.',
   'error.INTERNAL_ERROR': 'Something went wrong.',
@@ -222,8 +208,8 @@ export const en = {
   'error.reference': 'Error number: {reference}',
   'toast.close': 'Close',
   'footer.modelNote':
-    'The quality of drafts depends on the model. The default offline model is a rule-based stand-in, so use Ollama or OpenAI for real replies.',
-  'footer.copyright': '© {year} {name}. All rights reserved.',
+    'Draft quality depends on the model. For real replies, set LLM_PROVIDER to ollama or openai in backend/.env (see the README).',
+  'footer.copyright': '© {year} {name}. Released under the MIT licence.',
   'privacy.link': 'Privacy',
   'privacy.title': 'Privacy policy and notice',
   'privacy.close': 'Close',
@@ -247,6 +233,25 @@ export const en = {
   'privacy.demo.title': 'Demo notice',
   'privacy.demo.body':
     'This is a demonstration provided as is, without warranty. Drafts can be wrong or incomplete, so read them before approving. Do not paste confidential emails or personal data of other people unless you may share them with the model provider you chose.',
+  'feedback.title': 'How is the demo?',
+  'feedback.question':
+    'How do you like this demo? Tell us what worked, what confused you, and what you would improve or add.',
+  'feedback.rating.label': 'Your rating',
+  'feedback.rating.star': '{count} of 5',
+  'feedback.comment.label': 'Your comments and recommendations',
+  'feedback.comment.placeholder':
+    'For example: what you liked, what was unclear, what feature is missing...',
+  'feedback.privacy':
+    'This feedback is sent by email to the author only, to improve the quality of this demo. Submit opens your email app with the message ready. This window stores nothing on a server.',
+  'feedback.never': 'Never show me again',
+  'feedback.submit': 'Submit',
+  'feedback.later': 'Show later',
+  'feedback.close': 'Close',
+  'feedback.thanks':
+    'Thank you! Your email app should open with the message ready: just press send. If nothing opened, write to {email}.',
+  'privacy.feedback.title': 'Feedback',
+  'privacy.feedback.body':
+    'Feedback leaves your computer only when you press Submit in the feedback window. That opens an e-mail to the author with your text, which you send yourself.',
   'privacy.contact.title': 'Contact',
   'privacy.contact.body': 'Questions about this notice: {email}.',
   'usage.link': 'Usage',
@@ -289,7 +294,7 @@ export const en = {
   'manage.unsetDefault': 'Remove as default',
   'options.toneDefault': 'Default: {name}',
   'account.hint':
-    'The email account used to fetch mail is set in the server settings and connected automatically.',
+    'The email account used to fetch mail is set in the server settings and connected automatically. Used to fetch incoming mail and to send approved replies.',
   'account.none':
     'No account is connected. Add GMAIL_IMAP_USER and GMAIL_IMAP_APP_PASSWORD to backend/.env and restart the backend.',
   'account.lastSynced': 'Last synced {time}',
@@ -310,16 +315,21 @@ export const en = {
   'manage.delete': 'Delete',
   'manage.name': 'Name',
   'manage.content': 'Text',
+  'manage.prompt': 'Prompt (how to reply)',
+  'manage.replyText': 'Reply text (facts or wording the agent may use)',
+  'manage.replyTextEnabled': 'Use the reply text as data',
+  'manage.replyTextHint':
+    'The prompt only tells the agent how to reply and never counts as data. Turn the reply text on when it holds facts or wording the agent may state; only then does it count as data.',
   'manage.color': 'Colour',
   'manage.save': 'Save',
   'manage.cancel': 'Cancel',
   'manage.add': 'Add new',
   'manage.tone.hint':
-    'Tones tell the agent how the reply should sound. Hidden tones stay saved but are not offered when drafting.',
+    'Tones tell the agent how the reply should sound. Hidden tones stay saved but are not offered when drafting. Used in the Compose and Reply dialogs (Tone of the reply); Automatic lets the agent choose.',
   'manage.instruction.hint':
-    'Saved instructions fill the instruction field with one click. Hidden ones are not offered.',
+    'Saved instructions fill the instruction field with one click. Hidden ones are not offered. Used in the Compose and Reply dialogs, and applied on their own when an email contains their trigger words. The prompt tells the agent how to reply; only an enabled Reply text counts as data.',
   'manage.label.hint':
-    'Labels are colored badges you put on emails to group and filter them. Deleting a label removes it from every email.',
+    'Labels are colored badges you put on emails to group and filter them. Deleting a label removes it from every email. Used on emails you label by hand or through an instruction; each label also appears in the side menu as a filter.',
   'overview.awaitingReview': 'Awaiting review',
   'overview.approved': 'Approved',
   'overview.rejected': 'Rejected',
@@ -510,7 +520,7 @@ export const en = {
     'Gmail account from the server settings is not set up. Add GMAIL_IMAP_USER and GMAIL_IMAP_APP_PASSWORD to backend/.env and restart the API.',
   'manage.tab.scenarios': 'API scenarios',
   'manage.scenario.hint':
-    "A scenario calls an API when an email matches its conditions. Fetch scenarios bring data into the agent's context while it works. Send scenarios post the approved reply after you approve it. Empty conditions match every email.",
+    "A scenario calls an API when an email matches its conditions. Fetch scenarios bring data into the agent's context while it works. Send scenarios post the approved reply after you approve it. Empty conditions match every email. Used while the agent drafts a reply, when the email matches the conditions.",
   'scenario.kind': 'Type',
   'scenario.kind.fetch': 'Fetch data',
   'scenario.kind.send': 'Send data',
@@ -544,7 +554,7 @@ export const en = {
   'priority.score': 'Priority score',
   'priority.none': 'No rules matched this email.',
   'priority.hint':
-    'Every email gets a score. Each rule that matches adds its points, and the level is the highest one whose minimum the score reaches.',
+    'Every email gets a score. Each rule that matches adds its points, and the level is the highest one whose minimum the score reaches. Used to sort the email list by urgency and to show the score on each email.',
   'priority.rules': 'Rules',
   'priority.levels': 'Levels',
   'priority.rule.add': 'Add rule',
@@ -591,7 +601,7 @@ export const en = {
     'The agent drafts and sends replies on its own. Each one waits a few seconds so you can stop it. Suspicious emails are never sent automatically.',
   'manage.tab.sources': 'Data sources',
   'sources.hint':
-    'Add PDF, Word, Excel, text or image files. Before drafting, the agent reads the sources that match the email and tells you which ones it used.',
+    'Add PDF, Word, Excel, text or image files. Before drafting, the agent reads the sources that match the email and tells you which ones it used. Up to 50 sources, each up to 20,000 characters. For each reply the agent searches every source by words and by meaning and reads only the best matching passages (up to 4 passages of about 900 characters per source). If nothing matches, it does not use the source. Used while drafting: matching sources are given to the agent and listed as Sources used on the draft.',
   'sources.empty': 'No data sources yet.',
   'sources.kind.document': 'Document',
   'sources.kind.spreadsheet': 'Spreadsheet',
@@ -608,7 +618,8 @@ export const en = {
     'PDF, Word, Excel, text or image files. Text is extracted so you can read and edit it.',
   'sources.upload.choose': 'Choose files',
   'sources.url.title': 'Web page',
-  'sources.url.hint': 'The agent reads the page and you can edit the extracted text.',
+  'sources.url.hint':
+    'The agent reads the page (up to 1.5 MB) and up to 4 pages linked from it on the same site, and you can edit the extracted text. Other languages of a site often live at their own address, for example /cs: add each one as its own source.',
   'sources.enabled': 'In use',
   'sources.disabled': 'Hidden',
   'sources.remove': 'Remove {name}',
@@ -620,6 +631,11 @@ export const en = {
   'sources.editor.loading': 'Loading the text...',
   'sources.editor.name': 'Name',
   'sources.editor.text': 'Text',
+  'sources.editor.find': 'Find in text',
+  'sources.editor.findPrevious': 'Previous',
+  'sources.editor.findNext': 'Next',
+  'sources.editor.findShow': 'Show',
+  'sources.editor.findCount': '{current} of {total}',
   'sources.editor.save': 'Save',
   'sources.editor.reset': 'Undo changes',
   'sources.editor.close': 'Close',
@@ -681,7 +697,7 @@ export const en = {
   'message.translateTo': 'Translate to',
   'activity.emailIgnored': 'Ignored by a filter',
   'policy.hint':
-    'Tell the agent which emails it may answer and which to leave to a person. It follows this text on every reply and never guesses facts it cannot find.',
+    "Tell the agent which emails it may answer and which to leave to a person. It follows this text on every reply and never guesses facts it cannot find. Used on every reply as the agent's standing rules.",
   'policy.prompt': 'General prompt',
   'policy.prompt.hint':
     'For example: ignore emails about orders and delivery, reply only to questions about items.',
@@ -704,7 +720,8 @@ export const en = {
   'policy.save': 'Save',
   'policy.saved': 'Saved',
   'manage.tab.activity': 'Activity',
-  'activity.hint': 'Incoming emails and replies, newest first. Click a row to open the email.',
+  'activity.hint':
+    'Incoming emails and replies, newest first. Click a row to open the email. Use it to follow what the agent did and when.',
   'activity.empty': 'Nothing has happened yet.',
   'activity.emailReceived': 'Email received',
   'activity.draftCreated': 'Draft written',
@@ -720,17 +737,17 @@ export const en = {
   'activity.mailSendFailed': 'Sending failed',
   'activity.mailCancelled': 'Reply stopped',
   'rules.hint':
-    'The agent answers only from your data. Decide what it does when it has nothing to answer from.',
+    'The agent answers only from your data. Decide what it does when it has nothing to answer from. Used on every email when no data source matches.',
   'rules.requireData': 'Answer only from data',
   'rules.requireData.hint':
-    'Before drafting, the agent checks the knowledge base, data sources, order records and reference pages (or your instruction). Without any of them it does not invent a reply.',
+    'Before drafting, the agent checks your data sources. If it finds nothing, it does not invent a reply.',
   'rules.holding': 'Send a holding reply',
   'rules.holding.on':
-    'It drafts a short reply saying a manager will answer later. With Auto reply on, this holding reply is sent after the usual stop window.',
+    'It drafts a short reply saying we will reply by email. With Auto reply on, this holding reply is sent after the usual stop window.',
   'rules.holding.off':
     'It only marks the email as needing a person and waits. No draft is created.',
   'badges.hint':
-    'These system badges are added by the agent and the app. Hover a badge to see the same description. Switch one off to hide it in the email list; it stays in the email details.',
+    'These system badges are added by the agent and the app. Hover a badge to see the same description. Switch one off to hide it in the email list; it stays in the email details. Used in the email list and in the email details.',
   'badges.showInList': 'Show in list',
   'badges.group.category': 'Category',
   'badges.group.urgency': 'Urgency',
@@ -740,6 +757,72 @@ export const en = {
   'badges.group.other': 'Other',
   'badges.language': 'Language',
   'outbox.search': 'Search the outbox',
+  'autoReply.on': 'Auto-reply (sends emails automatically)',
+  'autoReply.off': 'Manual (drafts wait for approval)',
+  'autoReply.confirmTitle': 'Turn on automatic replies?',
+  'autoReply.confirmMessage':
+    'The agent will send replies to people without waiting for you. Each reply waits a few seconds so you can stop it. Only replies backed by a successful data lookup are sent automatically. Replies without data, replies where a lookup found nothing, and suspicious emails wait for your approval.',
+  'autoReply.confirm': 'Turn on',
+  'reply.sentAuto': 'Sent automatically on {time}',
+  'reply.sentApproved': 'Sent after your approval on {time}',
+  'review.sendFailed.own_address':
+    'Not sent: the reply was addressed to your own mailbox. The agent never writes to itself.',
+  'review.sendFailed.daily_limit':
+    'Not sent: the daily sending limit is reached. Try again tomorrow or raise MAIL_DAILY_LIMIT.',
+  'review.sendFailed.not_configured':
+    'Not sent: no mailbox is connected for sending. Connect one in Settings, Account.',
+  'review.sendFailed.provider':
+    'Not sent: the mail server refused or could not be reached. The reply stays in the outbox.',
+  'replySource.fallback.title': 'Fallback reply',
+  'replySource.fallback.body':
+    'The agent could not answer from your data, or its draft mentioned values that are not in the data or was written in a different alphabet or language than the email (for example Cyrillic or Czech for an English email), so it wrote a standard holding message. Check it before you send it.',
+  'replySource.template.title': 'Standard reply',
+  'replySource.template.body':
+    'The email needs something the agent cannot provide: an order number, or a phone call. So it used a standard message instead of writing a reply. No model wrote this text.',
+  'replySource.model_with_data.title': 'Written from your data',
+  'replySource.model_with_data.body':
+    'The agent looked up data (order, knowledge base or calendar) and wrote this reply from the results. See the steps below.',
+  'replySource.model.title': 'Written without matching data',
+  'replySource.model.body':
+    'No lookup returned usable data (or none was made), so this rests on the email and your instructions. Check the facts before you approve.',
+  'review.retry': 'Retry',
+  'backend.down': 'Cannot reach the backend. The lists below may be out of date.',
+  'backend.retry': 'Retry',
+  'empty.title': 'Your inbox is empty. Three steps to see the agent work:',
+  'empty.step1': 'Load the sample emails, or connect a mailbox in Settings, Account.',
+  'empty.step2': 'Open an email and read what the agent did and which data it used.',
+  'empty.step3': 'Approve, edit or reject the draft. Nothing is sent unless you allow it.',
+  'empty.loadDemo': 'Load sample emails',
+  'language.hint':
+    'Interface language only. The language of the replies follows each email, or is fixed in Settings, General prompt.',
+  'header.offline': 'Backend offline',
+  'autoReply.offline': 'Unavailable while the backend is offline.',
+  'error.SESSION_REQUIRED': 'Your session is missing. Reload the page.',
+  'overview.ignored': '{count} ignored by filters',
+  'replySource.fallback.bodySent': 'This standard holding message was already sent.',
+  'replySource.model.bodySent':
+    'This reply was already sent. It was written without matching data, only from the email and your instructions.',
+  'welcome.title': 'Welcome. How do you want to start?',
+  'welcome.intro': 'Choose how to fill the inbox. You can change your mind later in Settings.',
+  'welcome.demo.title': 'Load demo data',
+  'welcome.demo.body':
+    'Adds 12 sample customer emails and a small orders file, product list and website text, so you can watch the agent work right away.',
+  'welcome.demo.button': 'Load demo data',
+  'welcome.scratch.title': 'Start from scratch',
+  'welcome.scratch.body':
+    'Begin with an empty inbox. Connect a mailbox, write an email yourself or upload your own files.',
+  'welcome.scratch.button': 'Start from scratch',
+  'review.autosave.saving': 'Saving…',
+  'review.autosave.saved': 'Edit saved',
+  'review.autosave.failed': 'Not saved, check the connection',
+  'policy.signOff': 'Sign-off',
+  'policy.signOff.hint':
+    'The last line of every reply, for example your shop or team name. Leave empty to keep the standard "Customer Care".',
+  'policy.signOff.placeholder': 'Northpath Outdoor team',
+  'policy.strictFacts': 'Never invent details',
+  'policy.strictFacts.hint':
+    'On: the agent may write a link, email address, phone number, price, name or skill only if it is in your data sources or in the email, and a draft with an invented link, address, phone number or "experience with" claim is cleaned or replaced by a holding reply. Off: the agent may fill gaps itself, for example for demos or tests.',
+  'badge.outbox.hint': 'Whether the reply has left the outbox',
 } as const
 
 export type MessageKey = keyof typeof en

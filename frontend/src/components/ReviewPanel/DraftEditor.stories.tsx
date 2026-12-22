@@ -10,6 +10,7 @@ const meta = {
     draft: DRAFT,
     maxLength: 8000,
     onApprove: async () => undefined,
+    onSave: async () => undefined,
     onReject: async () => undefined,
     onRegenerate: async () => undefined,
     isRegenerating: false,

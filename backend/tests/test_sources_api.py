@@ -143,3 +143,12 @@ async def test_an_empty_or_unknown_source_edit_is_refused(client: httpx.AsyncCli
     )
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "SOURCE_NOT_FOUND"
+
+
+async def test_two_words_far_apart_in_a_long_source_are_not_used(
+    client: httpx.AsyncClient, container: Container
+) -> None:
+    filler = "\n\n".join("Office plants need water and light every week. " * 12 for _ in range(30))
+    text = f"Winter sale is on.\n\n{filler}\n\nThe jacket page lists sizes only.\n\n{filler}"
+    await _add(client, "Big page.txt", text.encode())
+    assert (await _ask(client, container))["sourcesUsed"] == []

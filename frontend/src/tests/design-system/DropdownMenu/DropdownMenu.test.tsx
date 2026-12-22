@@ -15,7 +15,7 @@ const renderMenu = (onChange = vi.fn()) => {
 describe('DropdownMenu', () => {
   it('shows the badge of the selected option and opens on click', () => {
     renderMenu()
-    const trigger = screen.getByRole('button', { name: 'Language' })
+    const trigger = screen.getByRole('button', { name: /Language/i })
     expect(trigger.textContent).toBe('EN')
     expect(screen.queryByRole('menu')).toBeNull()
     fireEvent.click(trigger)
@@ -27,7 +27,7 @@ describe('DropdownMenu', () => {
 
   it('reports the chosen option and closes', () => {
     const onChange = renderMenu()
-    fireEvent.click(screen.getByRole('button', { name: 'Language' }))
+    fireEvent.click(screen.getByRole('button', { name: /Language/i }))
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Čeština/ }))
     expect(onChange).toHaveBeenCalledWith('cs')
     expect(screen.queryByRole('menu')).toBeNull()
@@ -35,14 +35,14 @@ describe('DropdownMenu', () => {
 
   it('does not report the current option again', () => {
     const onChange = renderMenu()
-    fireEvent.click(screen.getByRole('button', { name: 'Language' }))
+    fireEvent.click(screen.getByRole('button', { name: /Language/i }))
     fireEvent.click(screen.getByRole('menuitemradio', { name: /English/ }))
     expect(onChange).not.toHaveBeenCalled()
   })
 
   it('closes on Escape and on an outside click', () => {
     renderMenu()
-    const trigger = screen.getByRole('button', { name: 'Language' })
+    const trigger = screen.getByRole('button', { name: /Language/i })
     fireEvent.click(trigger)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('menu')).toBeNull()

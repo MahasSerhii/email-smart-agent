@@ -70,6 +70,13 @@ class DraftsService:
         await self._send_to_apis(owner_id, owned, reviewed.subject, final_body, reviewed)
         return ReviewOutcome(reviewed, message)
 
+    async def save_body(self, owner_id: UUID, draft_id: UUID, body: str) -> DraftRow:
+        await self._pending(owner_id, draft_id)
+        saved = await self._drafts.save_body(draft_id, body)
+        if saved is None:
+            raise DraftAlreadyReviewedError(str(draft_id))
+        return saved
+
     def _delay(self) -> int | None:
         if not self._settings.MAIL_SENDING_ENABLED:
             return None

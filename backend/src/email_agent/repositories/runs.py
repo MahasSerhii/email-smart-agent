@@ -8,7 +8,7 @@ from email_agent.database import Database
 from email_agent.models.domain import NewStep, RunRow, StepRow
 from email_agent.models.usage import TotalRow
 
-RUN_COLUMNS = """id, email_id, status, tone, tone_guide, instruction, instruction_source, reference_urls, source_ids, total_tokens, cost_usd, error,
+RUN_COLUMNS = """id, email_id, status, tone, tone_guide, instruction, instruction_source, reply_text, reference_urls, source_ids, total_tokens, cost_usd, error,
     started_at, finished_at, created_at"""
 
 
@@ -25,12 +25,13 @@ class RunsRepository:
         instruction_source: InstructionSource,
         reference_urls: list[str],
         source_ids: list[UUID],
+        reply_text: str = "",
     ) -> RunRow:
         row = await self._db.fetch_one(
             RunRow,
             f"""INSERT INTO agent_runs (email_id, status, tone, tone_guide, instruction, instruction_source,
-                                        reference_urls, source_ids)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING {RUN_COLUMNS}""",
+                                        reference_urls, source_ids, reply_text)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {RUN_COLUMNS}""",
             (
                 email_id,
                 RunStatus.QUEUED,
@@ -40,6 +41,7 @@ class RunsRepository:
                 instruction_source,
                 reference_urls,
                 source_ids,
+                reply_text,
             ),
         )
         if row is None:

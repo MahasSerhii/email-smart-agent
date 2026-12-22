@@ -13,10 +13,11 @@ from email_agent.models.domain import EmailRow, ParsedEmail
 from email_agent.models.email_query import EmailQuery
 from email_agent.models.usage import TotalRow
 from email_agent.repositories.email_filters import FILTER_SQL, filter_params, like_pattern
+from email_agent.repositories.thread_keys import ThreadKeys
 
 EMAIL_COLUMNS = """e.id, e.owner_id, e.source, e.from_address AS sender, e.subject, e.body,
     e.language, e.category, e.urgency, e.injection_suspected, e.mailbox_id, e.starred, e.spam,
-    e.thread_status, e.status_override, e.trashed_at, e.received_at,
+    e.thread_status, e.status_override, e.trashed_at, e.received_at, e.message_id, e.thread_key,
     ARRAY(SELECT el.label_id FROM email_labels el WHERE el.email_id = e.id) AS label_ids,
     (SELECT COUNT(*)::int FROM email_comments c WHERE c.email_id = e.id) AS comment_count,
     (SELECT COUNT(*)::int FROM attachments a WHERE a.email_id = e.id) AS attachment_count"""
@@ -65,18 +66,27 @@ STATUS_SQL: dict[EmailStatus | None, str] = {None: "TRUE"} | {
 }
 
 
+LATEST_IN_THREAD_SQL = """(e.trashed_at IS NOT NULL OR e.thread_key IS NULL OR NOT EXISTS (
+  SELECT 1 FROM emails n
+  WHERE n.owner_id = e.owner_id AND n.thread_key = e.thread_key AND n.trashed_at IS NULL
+    AND (n.received_at, n.id) > (e.received_at, e.id)))"""
+
+
 class EmailsRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
+        self._keys = ThreadKeys(db)
 
     async def insert(
         self, owner_id: UUID, source: EmailSource, email: ParsedEmail, mailbox_id: UUID | None
     ) -> EmailRow:
+        known_key = await self._keys.find(owner_id, email)
         row = await self._db.fetch_one(
             EmailRow,
             f"""INSERT INTO emails AS e (owner_id, source, from_address, subject, body, message_id,
-                                         mailbox_id, received_at)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, COALESCE(%s, now()))
+                                         mailbox_id, received_at, thread_key)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, COALESCE(%s, now()),
+                        COALESCE(%s, gen_random_uuid()::text))
                 RETURNING {EMAIL_COLUMNS}""",
             (
                 owner_id,
@@ -87,6 +97,7 @@ class EmailsRepository:
                 email.message_id,
                 mailbox_id,
                 email.sent_at,
+                known_key or email.thread_key,
             ),
         )
         if row is None:
@@ -112,7 +123,8 @@ class EmailsRepository:
         return await self._db.fetch(
             EmailRow,
             f"""SELECT {EMAIL_COLUMNS}, r.id AS run_id, r.status AS run_status,
-                       d.status AS draft_status
+                       d.status AS draft_status, o.status AS outbox_status,
+                       o.send_at AS outbox_send_at
                 FROM emails e
                 LEFT JOIN LATERAL (
                   SELECT id, status FROM agent_runs WHERE email_id = e.id
@@ -121,7 +133,16 @@ class EmailsRepository:
                 LEFT JOIN LATERAL (
                   SELECT status FROM drafts WHERE run_id = r.id ORDER BY created_at DESC LIMIT 1
                 ) d ON true
+                LEFT JOIN LATERAL (
+                  SELECT CASE WHEN sent_at IS NOT NULL THEN 'sent'
+                              WHEN cancelled_at IS NOT NULL THEN 'cancelled'
+                              WHEN failed_at IS NOT NULL THEN 'failed'
+                              WHEN send_at IS NOT NULL THEN 'queued'
+                              ELSE 'saved' END AS status, send_at
+                  FROM outbox WHERE email_id = e.id ORDER BY created_at DESC LIMIT 1
+                ) o ON true
                 WHERE e.owner_id = %s AND {VIEW_SQL[query.view]} AND {STATUS_SQL[query.status]}
+                  AND {LATEST_IN_THREAD_SQL}
                   AND (%s::uuid IS NULL OR e.mailbox_id = %s::uuid)
                   AND (%s::uuid IS NULL OR EXISTS (
                     SELECT 1 FROM email_labels x WHERE x.email_id = e.id AND x.label_id = %s::uuid))
@@ -152,11 +173,17 @@ class EmailsRepository:
         )
         return row is not None and row.total > 0
 
-    async def count_for_owner(self, owner_id: UUID) -> int:
+    async def count_threads(self, owner_id: UUID) -> int:
         row = await self._db.fetch_one(
-            TotalRow, "SELECT COUNT(*)::float AS total FROM emails WHERE owner_id = %s", (owner_id,)
+            TotalRow,
+            """SELECT COUNT(DISTINCT COALESCE(thread_key, id::text))::float AS total
+               FROM emails WHERE owner_id = %s""",
+            (owner_id,),
         )
         return int(row.total) if row else 0
+
+    async def joins_thread(self, owner_id: UUID, email: ParsedEmail) -> bool:
+        return await self._keys.find(owner_id, email) is not None
 
     async def save_classification(
         self, email_id: UUID, classification: Classification, injection_suspected: bool

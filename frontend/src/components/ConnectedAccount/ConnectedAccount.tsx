@@ -11,9 +11,10 @@ import type { MailboxView } from '@generated/openapi'
 
 export type ConnectedAccountProps = {
   mailboxes: MailboxView[]
+  offline?: boolean
 }
 
-export const ConnectedAccount = ({ mailboxes }: ConnectedAccountProps) => {
+export const ConnectedAccount = ({ mailboxes, offline = false }: ConnectedAccountProps) => {
   const { t } = useI18n()
   const connected = useMemo(() => mailboxes.filter((mailbox) => mailbox.connection), [mailboxes])
   const first = connected[0]?.connection ?? null
@@ -21,8 +22,16 @@ export const ConnectedAccount = ({ mailboxes }: ConnectedAccountProps) => {
     <Show when={first}>
       {(connection) => (
         <p className={`${ROW} text-sm`} title={connected.map((box) => box.name).join(', ')}>
-          <Badge variant={connection.lastError ? BadgeVariant.Danger : BadgeVariant.Success}>
-            {t(connection.lastError ? 'header.connectionError' : 'header.connected')}
+          <Badge
+            variant={offline || connection.lastError ? BadgeVariant.Danger : BadgeVariant.Success}
+          >
+            {t(
+              offline
+                ? 'header.offline'
+                : connection.lastError
+                  ? 'header.connectionError'
+                  : 'header.connected',
+            )}
           </Badge>
           <span>{connection.username}</span>
           <Show when={connected.length > 1}>

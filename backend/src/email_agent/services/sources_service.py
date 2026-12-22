@@ -42,7 +42,7 @@ class SourcesService:
     async def add_page(self, owner_id: UUID, url: str) -> SourceRow:
         if await self._repository.count(owner_id) + 1 > MAX_DATA_SOURCES:
             raise TooManySourcesError(MAX_DATA_SOURCES)
-        page = await self._pages.read(url.strip(), ATTACHMENT_TEXT_MAX_CHARS)
+        page = await self._pages.read_site(url.strip(), ATTACHMENT_TEXT_MAX_CHARS)
         if not page.ok:
             raise SourcePageUnreadableError(page.host, page.text)
         return await self._repository.insert(

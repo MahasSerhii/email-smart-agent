@@ -20,7 +20,7 @@ import { CommentsSection } from '@components/CommentsSection/CommentsSection'
 import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog'
 import { ErrorNotice } from '@components/ErrorNotice/ErrorNotice'
 import { ReplyCard } from '@components/ReplyCard/ReplyCard'
-import { SourcesUsed } from '@components/SourcesUsed/SourcesUsed'
+import { ReplyNotes } from '@components/ReplyNotes/ReplyNotes'
 import { PriorityPanel } from '@components/PriorityPanel/PriorityPanel'
 import { DEFAULT_DRAFT_MAX, NO_RUN_OPTIONS } from '@constants/app.constants'
 import { useI18n } from '@contexts/I18nContext'
@@ -76,6 +76,13 @@ export const ReviewPanel = ({
   const { t } = useI18n()
   const { email, run, draft } = detail
   const inProgress = isRunInProgress(run?.status ?? email.runStatus)
+  const replyNotes = (
+    <ReplyNotes
+      source={detail.replySource}
+      sent={Boolean(detail.outbox)}
+      sources={detail.sourcesUsed}
+    />
+  )
   const { run: approve } = review.approve
   const { run: reject } = review.reject
   const rejectDraft = useCallback(() => reject(null), [reject])
@@ -163,7 +170,7 @@ export const ReviewPanel = ({
             actions={attachmentActions}
             showPreview={!canReveal || isRevealed}
           />
-          <ReviewNotices detail={detail} />
+          <ReviewNotices detail={detail} onRetry={regenerate} isRetrying={review.rerun.isPending} />
           <Show when={inProgress}>
             <div className={ROW}>
               <TypingDots label={t('review.running')} />
@@ -173,14 +180,19 @@ export const ReviewPanel = ({
           <Show when={draft}>
             {(current) => (
               <section className={STACK}>
-                <SourcesUsed sources={detail.sourcesUsed} />
                 <Show
                   when={isDraftOpen(current.status)}
                   fallback={
-                    <DraftResult draft={current} outbox={detail.outbox} onChanged={onChanged} />
+                    <DraftResult
+                      draft={current}
+                      outbox={detail.outbox}
+                      onChanged={onChanged}
+                      notes={replyNotes}
+                    />
                   }
                 >
                   <ReplyCard
+                    notes={replyNotes}
                     toAddress={senderAddress(email.sender)}
                     badges={<Badge variant={BadgeVariant.Warning}>{t('reply.draft')}</Badge>}
                   >
@@ -189,6 +201,7 @@ export const ReviewPanel = ({
                       draft={current}
                       maxLength={meta?.draftMaxLength ?? DEFAULT_DRAFT_MAX}
                       onApprove={approve}
+                      onSave={review.save}
                       onReject={rejectDraft}
                       onRegenerate={regenerate}
                       isRegenerating={review.rerun.isPending}
@@ -226,9 +239,11 @@ export const ReviewPanel = ({
           <SidePanel>
             <PriorityPanel priority={detail.priority} />
           </SidePanel>
-          <SidePanel>
-            <ThreadPanel email={email} labels={labels} actions={actions} />
-          </SidePanel>
+          <Show when={labels.length > 0}>
+            <SidePanel>
+              <ThreadPanel email={email} labels={labels} actions={actions} />
+            </SidePanel>
+          </Show>
         </aside>
       </div>
       <ConfirmDialog

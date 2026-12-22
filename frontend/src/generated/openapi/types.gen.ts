@@ -65,6 +65,14 @@ export type AgentPolicyView = {
     prompt: string;
     replyLanguage: Locale | null;
     rules: ScreeningRulesView;
+    /**
+     * Signoff
+     */
+    signOff?: string;
+    /**
+     * Strictfacts
+     */
+    strictFacts?: boolean;
 };
 
 /**
@@ -513,6 +521,14 @@ export type CreateTemplateRequest = {
      * Labelid
      */
     labelId?: string | null;
+    /**
+     * Replytext
+     */
+    replyText?: string;
+    /**
+     * Replytextenabled
+     */
+    replyTextEnabled?: boolean;
 };
 
 /**
@@ -601,6 +617,7 @@ export type EmailDetail = {
      * Sourcesused
      */
     sourcesUsed: Array<SourceUseView>;
+    replySource?: ReplySource | null;
 };
 
 /**
@@ -665,6 +682,11 @@ export type EmailDetailHead = {
     receivedAt: string;
     runStatus: RunStatus | null;
     draftStatus: DraftStatus | null;
+    outboxStatus?: OutboxStatus | null;
+    /**
+     * Outboxsendat
+     */
+    outboxSendAt?: string | null;
     status?: EmailStatus | null;
     /**
      * Body
@@ -759,6 +781,11 @@ export type EmailSummary = {
     receivedAt: string;
     runStatus: RunStatus | null;
     draftStatus: DraftStatus | null;
+    outboxStatus?: OutboxStatus | null;
+    /**
+     * Outboxsendat
+     */
+    outboxSendAt?: string | null;
     status?: EmailStatus | null;
 };
 
@@ -766,6 +793,11 @@ export type EmailSummary = {
  * EmailView
  */
 export type EmailView = 'all' | 'inbox' | 'important' | 'spam' | 'trash';
+
+/**
+ * EmbeddingState
+ */
+export type EmbeddingState = 'not_set' | 'ready' | 'not_installed' | 'unreachable';
 
 /**
  * ErrorBody
@@ -777,7 +809,7 @@ export type ErrorBody = {
 /**
  * ErrorCode
  */
-export type ErrorCode = 'VALIDATION_FAILED' | 'EMAIL_NOT_FOUND' | 'DRAFT_NOT_FOUND' | 'DRAFT_ALREADY_REVIEWED' | 'EMAIL_TOO_LARGE' | 'UNSUPPORTED_FILE_TYPE' | 'TOO_MANY_EMAILS' | 'RUN_IN_PROGRESS' | 'TEMPLATE_NOT_FOUND' | 'TEMPLATE_DISABLED' | 'TEMPLATE_LIMIT_REACHED' | 'MAILBOX_NOT_FOUND' | 'MAILBOX_LIMIT_REACHED' | 'COMMENT_NOT_FOUND' | 'TOO_MANY_COMMENTS' | 'LABEL_NOT_FOUND' | 'LABEL_LIMIT_REACHED' | 'ATTACHMENT_NOT_FOUND' | 'ATTACHMENT_UNSUPPORTED' | 'ATTACHMENT_TOO_LARGE' | 'ATTACHMENT_UNREADABLE' | 'TOO_MANY_ATTACHMENTS' | 'SOURCE_NOT_FOUND' | 'TOO_MANY_SOURCES' | 'SOURCE_PAGE_UNREADABLE' | 'MAIL_NOT_CONFIGURED' | 'MAIL_CONNECTION_FAILED' | 'MAIL_AUTH_FAILED' | 'MAIL_HOST_BLOCKED' | 'CONNECTION_NOT_FOUND' | 'SERVER_MAILBOX_NOT_SET' | 'SCENARIO_NOT_FOUND' | 'SCENARIO_LIMIT_REACHED' | 'SCENARIO_NOT_TESTABLE' | 'API_HOST_BLOCKED' | 'API_CALL_FAILED' | 'BUDGET_EXCEEDED' | 'LLM_DISABLED' | 'LLM_FAILED' | 'AGENT_OUTPUT_INVALID' | 'AGENT_TIMEOUT' | 'TOOL_FAILED' | 'AUDIO_INVALID' | 'MODEL_NOT_AVAILABLE' | 'OUTBOX_NOT_FOUND' | 'OUTBOX_NOT_CANCELLABLE' | 'PRIORITY_RULE_NOT_FOUND' | 'PRIORITY_LEVEL_NOT_FOUND' | 'PRIORITY_LIMIT_REACHED' | 'INTERNAL_ERROR';
+export type ErrorCode = 'VALIDATION_FAILED' | 'SESSION_REQUIRED' | 'EMAIL_NOT_FOUND' | 'DRAFT_NOT_FOUND' | 'DRAFT_ALREADY_REVIEWED' | 'EMAIL_TOO_LARGE' | 'UNSUPPORTED_FILE_TYPE' | 'TOO_MANY_EMAILS' | 'RUN_IN_PROGRESS' | 'TEMPLATE_NOT_FOUND' | 'TEMPLATE_DISABLED' | 'TEMPLATE_LIMIT_REACHED' | 'MAILBOX_NOT_FOUND' | 'MAILBOX_LIMIT_REACHED' | 'COMMENT_NOT_FOUND' | 'TOO_MANY_COMMENTS' | 'LABEL_NOT_FOUND' | 'LABEL_LIMIT_REACHED' | 'ATTACHMENT_NOT_FOUND' | 'ATTACHMENT_UNSUPPORTED' | 'ATTACHMENT_TOO_LARGE' | 'ATTACHMENT_UNREADABLE' | 'TOO_MANY_ATTACHMENTS' | 'SOURCE_NOT_FOUND' | 'TOO_MANY_SOURCES' | 'SOURCE_PAGE_UNREADABLE' | 'MAIL_NOT_CONFIGURED' | 'MAIL_CONNECTION_FAILED' | 'MAIL_AUTH_FAILED' | 'MAIL_HOST_BLOCKED' | 'CONNECTION_NOT_FOUND' | 'SERVER_MAILBOX_NOT_SET' | 'SCENARIO_NOT_FOUND' | 'SCENARIO_LIMIT_REACHED' | 'SCENARIO_NOT_TESTABLE' | 'API_HOST_BLOCKED' | 'API_CALL_FAILED' | 'BUDGET_EXCEEDED' | 'LLM_DISABLED' | 'LLM_FAILED' | 'AGENT_OUTPUT_INVALID' | 'AGENT_TIMEOUT' | 'TOOL_FAILED' | 'AUDIO_INVALID' | 'MODEL_NOT_AVAILABLE' | 'OUTBOX_NOT_FOUND' | 'OUTBOX_NOT_CANCELLABLE' | 'PRIORITY_RULE_NOT_FOUND' | 'PRIORITY_LEVEL_NOT_FOUND' | 'PRIORITY_LIMIT_REACHED' | 'INTERNAL_ERROR';
 
 /**
  * ErrorDetail
@@ -1049,6 +1081,11 @@ export type ModelsView = {
      * Reachable
      */
     reachable: boolean;
+    /**
+     * Embeddingmodel
+     */
+    embeddingModel: string;
+    embeddingState: EmbeddingState;
 };
 
 /**
@@ -1085,6 +1122,10 @@ export type OutboxItem = {
     sentAt: string | null;
     status: OutboxStatus;
     origin: OutboxOrigin;
+    /**
+     * Failurereason
+     */
+    failureReason?: string | null;
 };
 
 /**
@@ -1155,6 +1196,10 @@ export type OverviewView = {
      * Outbox
      */
     outbox: number;
+    /**
+     * Ignored
+     */
+    ignored: number;
     /**
      * Bycategory
      */
@@ -1296,6 +1341,11 @@ export type ReplyRulesView = {
 };
 
 /**
+ * ReplySource
+ */
+export type ReplySource = 'model_with_data' | 'model' | 'fallback' | 'template';
+
+/**
  * ReviewResult
  */
 export type ReviewResult = {
@@ -1389,6 +1439,16 @@ export type RunView = {
      * Steps
      */
     steps: Array<RunStepView>;
+};
+
+/**
+ * SaveDraftBodyRequest
+ */
+export type SaveDraftBodyRequest = {
+    /**
+     * Body
+     */
+    body: string;
 };
 
 /**
@@ -1813,6 +1873,14 @@ export type TemplateView = {
      * Labelid
      */
     labelId: string | null;
+    /**
+     * Replytext
+     */
+    replyText: string;
+    /**
+     * Replytextenabled
+     */
+    replyTextEnabled: boolean;
 };
 
 /**
@@ -1967,6 +2035,14 @@ export type UpdateTemplateRequest = {
      * Labelid
      */
     labelId?: string | null;
+    /**
+     * Replytext
+     */
+    replyText?: string | null;
+    /**
+     * Replytextenabled
+     */
+    replyTextEnabled?: boolean | null;
 };
 
 /**
@@ -2183,10 +2259,25 @@ export type ListActivityApiActivityGetResponse = ListActivityApiActivityGetRespo
 
 export type GetAgentPolicyApiAgentPolicyGetData = {
     body?: never;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/agent-policy';
 };
+
+export type GetAgentPolicyApiAgentPolicyGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAgentPolicyApiAgentPolicyGetError = GetAgentPolicyApiAgentPolicyGetErrors[keyof GetAgentPolicyApiAgentPolicyGetErrors];
 
 export type GetAgentPolicyApiAgentPolicyGetResponses = {
     /**
@@ -2199,6 +2290,12 @@ export type GetAgentPolicyApiAgentPolicyGetResponse = GetAgentPolicyApiAgentPoli
 
 export type PutAgentPolicyApiAgentPolicyPutData = {
     body: AgentPolicyView;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/agent-policy';
@@ -2224,10 +2321,25 @@ export type PutAgentPolicyApiAgentPolicyPutResponse = PutAgentPolicyApiAgentPoli
 
 export type GetAutoReplyApiAutoReplyGetData = {
     body?: never;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/auto-reply';
 };
+
+export type GetAutoReplyApiAutoReplyGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAutoReplyApiAutoReplyGetError = GetAutoReplyApiAutoReplyGetErrors[keyof GetAutoReplyApiAutoReplyGetErrors];
 
 export type GetAutoReplyApiAutoReplyGetResponses = {
     /**
@@ -2240,6 +2352,12 @@ export type GetAutoReplyApiAutoReplyGetResponse = GetAutoReplyApiAutoReplyGetRes
 
 export type PutAutoReplyApiAutoReplyPutData = {
     body: SetAutoReplyRequest;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/auto-reply';
@@ -2327,10 +2445,25 @@ export type PutBadgeSettingsApiBadgeSettingsPutResponse = PutBadgeSettingsApiBad
 
 export type GetReplyRulesApiReplyRulesGetData = {
     body?: never;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/reply-rules';
 };
+
+export type GetReplyRulesApiReplyRulesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetReplyRulesApiReplyRulesGetError = GetReplyRulesApiReplyRulesGetErrors[keyof GetReplyRulesApiReplyRulesGetErrors];
 
 export type GetReplyRulesApiReplyRulesGetResponses = {
     /**
@@ -2343,6 +2476,12 @@ export type GetReplyRulesApiReplyRulesGetResponse = GetReplyRulesApiReplyRulesGe
 
 export type PutReplyRulesApiReplyRulesPutData = {
     body: SetReplyRulesRequest;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/reply-rules';
@@ -3554,6 +3693,54 @@ export type RejectDraftApiDraftsDraftIdRejectPostResponses = {
 
 export type RejectDraftApiDraftsDraftIdRejectPostResponse = RejectDraftApiDraftsDraftIdRejectPostResponses[keyof RejectDraftApiDraftsDraftIdRejectPostResponses];
 
+export type SaveDraftBodyApiDraftsDraftIdBodyPutData = {
+    body: SaveDraftBodyRequest;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
+    path: {
+        /**
+         * Draft Id
+         */
+        draft_id: string;
+    };
+    query?: never;
+    url: '/api/drafts/{draft_id}/body';
+};
+
+export type SaveDraftBodyApiDraftsDraftIdBodyPutErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorBody;
+    /**
+     * Not Found
+     */
+    404: ErrorBody;
+    /**
+     * Conflict
+     */
+    409: ErrorBody;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveDraftBodyApiDraftsDraftIdBodyPutError = SaveDraftBodyApiDraftsDraftIdBodyPutErrors[keyof SaveDraftBodyApiDraftsDraftIdBodyPutErrors];
+
+export type SaveDraftBodyApiDraftsDraftIdBodyPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: DraftView;
+};
+
+export type SaveDraftBodyApiDraftsDraftIdBodyPutResponse = SaveDraftBodyApiDraftsDraftIdBodyPutResponses[keyof SaveDraftBodyApiDraftsDraftIdBodyPutResponses];
+
 export type ListLabelsApiLabelsGetData = {
     body?: never;
     headers?: {
@@ -4518,10 +4705,25 @@ export type SyncMailboxApiMailboxesMailboxIdSyncPostResponse = SyncMailboxApiMai
 
 export type GetModelsApiModelsGetData = {
     body?: never;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/models';
 };
+
+export type GetModelsApiModelsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetModelsApiModelsGetError = GetModelsApiModelsGetErrors[keyof GetModelsApiModelsGetErrors];
 
 export type GetModelsApiModelsGetResponses = {
     /**
@@ -4534,6 +4736,12 @@ export type GetModelsApiModelsGetResponse = GetModelsApiModelsGetResponses[keyof
 
 export type PutModelsApiModelsPutData = {
     body: SelectModelsRequest;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/models';
@@ -5365,10 +5573,25 @@ export type EditSourceApiSourcesSourceIdPutResponse = EditSourceApiSourcesSource
 
 export type MetaApiMetaGetData = {
     body?: never;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/meta';
 };
+
+export type MetaApiMetaGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MetaApiMetaGetError = MetaApiMetaGetErrors[keyof MetaApiMetaGetErrors];
 
 export type MetaApiMetaGetResponses = {
     /**
@@ -5448,10 +5671,25 @@ export type OverviewApiOverviewGetResponse = OverviewApiOverviewGetResponses[key
 
 export type UsageApiUsageGetData = {
     body?: never;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/usage';
 };
+
+export type UsageApiUsageGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UsageApiUsageGetError = UsageApiUsageGetErrors[keyof UsageApiUsageGetErrors];
 
 export type UsageApiUsageGetResponses = {
     /**
@@ -5480,6 +5718,12 @@ export type HealthApiHealthGetResponse = HealthApiHealthGetResponses[keyof Healt
 
 export type TranscribeApiVoiceTranscribePostData = {
     body: BodyTranscribeApiVoiceTranscribePost;
+    headers?: {
+        /**
+         * X-Session-Id
+         */
+        'x-session-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/api/voice/transcribe';

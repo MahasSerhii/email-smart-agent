@@ -23,7 +23,7 @@ def build_message(message: DraftMessage) -> EmailMessage:
     built["Subject"] = message.subject
     if message.in_reply_to:
         built["In-Reply-To"] = message.in_reply_to
-        built["References"] = message.in_reply_to
+        built["References"] = " ".join([*message.references, message.in_reply_to])
     built.set_content(message.body)
     for item in message.attachments:
         maintype, _, subtype = item.content_type.partition("/")

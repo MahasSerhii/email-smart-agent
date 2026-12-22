@@ -15,6 +15,7 @@ export const SIDEBAR_TITLE =
 export const SIDEBAR_CHEVRON = 'size-3.5 transition-transform'
 export const SIDEBAR_CHEVRON_CLOSED = '-rotate-90'
 export const SIDEBAR_ITEM = 'h-9 w-full justify-start gap-2.5 rounded-lg px-3 text-sm font-normal'
+export const SIDEBAR_NOTE = 'px-3 text-xs text-muted-foreground'
 export const SIDEBAR_ITEM_ICON = 'size-4 shrink-0 text-muted-foreground'
 export const SIDEBAR_ITEM_DOT = 'size-2.5 shrink-0 rounded-full'
 export const SIDEBAR_ITEM_LABEL = 'min-w-0 flex-1 truncate text-left'

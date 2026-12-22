@@ -97,3 +97,27 @@ async def test_parallel_first_requests_all_see_the_starter_templates(
     responses = await asyncio.gather(*(client.get("/api/templates") for _ in range(6)))
     counts = {len(response.json()["templates"]) for response in responses}
     assert counts == {5}
+
+
+async def test_reply_text_is_stored_and_only_counts_when_enabled(client: httpx.AsyncClient) -> None:
+    created = await client.post(
+        "/api/templates",
+        json={
+            "kind": "instruction",
+            "name": "Shipping",
+            "content": "Be brief",
+            "triggers": ["shipping"],
+            "replyText": " We ship in 2 days ",
+            "replyTextEnabled": True,
+        },
+    )
+    body = created.json()
+    assert body["replyText"] == "We ship in 2 days"
+    assert body["replyTextEnabled"] is True
+    switched = await client.patch(f"/api/templates/{body['id']}", json={"replyTextEnabled": False})
+    assert switched.json()["replyText"] == "We ship in 2 days"
+    assert switched.json()["replyTextEnabled"] is False
+    emptied = await client.patch(
+        f"/api/templates/{body['id']}", json={"replyText": "", "replyTextEnabled": True}
+    )
+    assert emptied.json()["replyTextEnabled"] is False

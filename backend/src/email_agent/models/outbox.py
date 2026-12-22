@@ -21,6 +21,7 @@ class OutboxRow(BaseModel):
     sent_at: datetime | None
     cancelled_at: datetime | None
     failed_at: datetime | None
+    failure_reason: str | None = None
     origin: OutboxOrigin = OutboxOrigin.MANUAL
 
     @property

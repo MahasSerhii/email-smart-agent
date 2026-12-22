@@ -1,0 +1,13 @@
+From: Jana Novak <jana.novak@example.com>
+To: care@meadowlark.example
+Subject: Where is my order ORD-2001?
+Date: {{rfc:-10}}
+Message-ID: <81001@mail.example>
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+Where is my order ORD-2001? Please send me the tracking number.
+
+Thanks,
+Jana

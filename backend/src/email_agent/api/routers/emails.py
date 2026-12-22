@@ -112,9 +112,11 @@ async def add_attachments(
     return AttachmentList(attachments=[to_attachment_view(row) for row in rows])
 
 
-@router.post("/demo", status_code=status.HTTP_201_CREATED, summary="Load the synthetic demo emails")
+@router.post(
+    "/demo", status_code=status.HTTP_201_CREATED, summary="Load the demo data sources and emails"
+)
 async def load_demo(container: ContainerDep, owner: OwnerDep) -> CreatedEmails:
-    ids = await container.emails.seed_demo(owner, RunOptions())
+    ids = await container.demo.load(owner, RunOptions())
     return CreatedEmails(email_ids=ids)
 
 

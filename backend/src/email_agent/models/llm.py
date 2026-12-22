@@ -6,6 +6,7 @@ from dataclasses import dataclass
 class ChatPrompt:
     system: str
     user: str
+    json_mode: bool = False
 
 
 @dataclass(frozen=True)

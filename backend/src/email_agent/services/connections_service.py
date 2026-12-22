@@ -24,7 +24,7 @@ from email_agent.integration_exceptions import (
     MailNotConfiguredError,
     ServerMailboxNotSetError,
 )
-from email_agent.models.domain import ConnectionRow
+from email_agent.models.domain import ConnectionRow, EmailRow
 from email_agent.models.mail import (
     DraftMessage,
     MailAttachment,
@@ -202,6 +202,11 @@ class ConnectionsService:
             return False
         return True
 
+    async def is_own_address(self, owner_id: UUID, address: str) -> bool:
+        target = address.strip().lower()
+        rows = await self._connections.list_for_owner(owner_id)
+        return any(row.username.strip().lower() == target for row in rows)
+
     async def send_mail(
         self,
         owner_id: UUID,
@@ -215,13 +220,28 @@ class ConnectionsService:
         row = await self._sending_row(owner_id, email.mailbox_id if email else None)
         if row is None:
             return None
-        message = DraftMessage(to_address, row.username, subject, body, None, attachments)
+        message = DraftMessage(
+            to_address,
+            row.username,
+            subject,
+            body,
+            email.message_id if email else None,
+            self._references(email),
+            attachments,
+        )
         try:
             await self._client.send(self._mail_settings(row), message)
         except AppException as error:
             logger.warning("mail_send_failed mailbox=%s code=%s", row.mailbox_id, error.code)
             return False
         return True
+
+    @staticmethod
+    def _references(email: EmailRow | None) -> tuple[str, ...]:
+        if email is None or not email.message_id or not email.thread_key:
+            return ()
+        root = f"<{email.thread_key}>"
+        return (root,) if "@" in root and root != email.message_id else ()
 
     async def _sending_row(self, owner_id: UUID, mailbox_id: UUID | None) -> ConnectionRow | None:
         if mailbox_id is not None:

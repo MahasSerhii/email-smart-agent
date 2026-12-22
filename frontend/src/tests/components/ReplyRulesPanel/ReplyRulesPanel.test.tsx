@@ -20,7 +20,7 @@ describe('ReplyRulesPanel', () => {
     const switches = await screen.findAllByRole('switch')
     expect(switches).toHaveLength(2)
     expect(switches[0]).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByText(/manager will answer later/i)).toBeInTheDocument()
+    expect(screen.getByText(/we will reply by email/i)).toBeInTheDocument()
   })
 
   it('saves the rule when the first switch is turned off and hides the holding switch', async () => {

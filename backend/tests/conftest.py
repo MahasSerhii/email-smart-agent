@@ -28,6 +28,7 @@ def make_settings(**overrides: str | int | float | bool) -> Settings:
         "DATABASE_URL": os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_URL),
         "DATA_DIR": str(ROOT / "data"),
         "EVAL_DIR": str(ROOT / "eval"),
+        "DEMO_DIR": str(ROOT / "demo"),
         "CRM_URL": "http://127.0.0.1:4199",
         "LLM_PROVIDER": "fake",
         "LLM_CHAT_MODEL": "fake-model",

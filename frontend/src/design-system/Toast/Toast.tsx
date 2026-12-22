@@ -36,6 +36,7 @@ export type ToastOptions = {
 
 export type ToastApi = {
   show: (content: ReactNode, options?: ToastOptions) => void
+  clear: (variant?: AlertVariant) => void
 }
 
 type ToastItem = {
@@ -88,12 +89,24 @@ export const ToastProvider = ({ children, closeLabel }: ToastProviderProps) => {
     [dismiss],
   )
 
+  const clear = useCallback((variant?: AlertVariant) => {
+    setToasts((current) => {
+      const removed = current.filter((toast) => !variant || toast.variant === variant)
+      removed.forEach((toast) => {
+        const timer = timers.current.get(toast.id)
+        if (timer) clearTimeout(timer)
+        timers.current.delete(toast.id)
+      })
+      return current.filter((toast) => !removed.includes(toast))
+    })
+  }, [])
+
   useEffect(() => {
     const active = timers.current
     return () => active.forEach(clearTimeout)
   }, [])
 
-  const api = useMemo<ToastApi>(() => ({ show }), [show])
+  const api = useMemo<ToastApi>(() => ({ show, clear }), [show, clear])
 
   return (
     <ToastContext.Provider value={api}>

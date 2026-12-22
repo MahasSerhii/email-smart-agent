@@ -7,6 +7,7 @@ COPY src ./src
 COPY schema.sql ./
 COPY data ./data
 COPY eval ./eval
+COPY demo ./demo
 RUN uv sync --frozen --no-dev
 
 FROM python:3.13-slim

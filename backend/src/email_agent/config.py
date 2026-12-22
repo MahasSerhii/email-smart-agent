@@ -33,12 +33,15 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     DATA_DIR: str
     EVAL_DIR: str
+    DEMO_DIR: str = "demo"
     CRM_URL: str
     LLM_PROVIDER: LlmProviderName
     LLM_API_KEY: str = ""
     LLM_BASE_URL: str = ""
     LLM_CHAT_MODEL: str = Field(min_length=1)
     LLM_VISION_MODEL: str = ""
+    EMBEDDING_MODEL: str = ""
+    RETRIEVAL_MIN_VECTOR_SCORE: float = Field(default=0.45, ge=0, le=1)
     LLM_TRANSCRIPTION_MODEL: str = Field(min_length=1)
     LLM_PRICE_INPUT_PER_MTOK: float = Field(ge=0)
     LLM_PRICE_OUTPUT_PER_MTOK: float = Field(ge=0)
@@ -55,6 +58,7 @@ class Settings(BaseSettings):
     PII_MASKING_ENABLED: bool = True
     MAIL_SENDING_ENABLED: bool = False
     MAIL_SEND_DELAY_SECONDS: int = Field(default=10, ge=0)
+    MAIL_DAILY_LIMIT: int = Field(default=50, gt=0)
     SECRETS_KEY: str = ""
     GMAIL_IMAP_USER: str = ""
     GMAIL_IMAP_APP_PASSWORD: str = ""

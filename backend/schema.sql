@@ -262,7 +262,7 @@ CREATE TABLE IF NOT EXISTS priority_seeded (
   seeded_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE priority_seeded ADD COLUMN IF NOT EXISTS seed_version int NOT NULL DEFAULT 1;
-ALTER TABLE priority_seeded ALTER COLUMN seed_version SET DEFAULT 2;
+ALTER TABLE priority_seeded ALTER COLUMN seed_version SET DEFAULT 4;
 INSERT INTO priority_levels (owner_id, name, color, min_score)
   SELECT owner_id, 'Normal', 'blue', 10 FROM priority_seeded WHERE seed_version < 2;
 INSERT INTO priority_rules (owner_id, kind, name, score, keywords, enabled)
@@ -270,6 +270,18 @@ INSERT INTO priority_rules (owner_id, kind, name, score, keywords, enabled)
          ARRAY['order', 'payment', 'invoice', 'delivery', 'price', 'stock'], true
   FROM priority_seeded WHERE seed_version < 2;
 UPDATE priority_seeded SET seed_version = 2 WHERE seed_version < 2;
+INSERT INTO priority_rules (owner_id, kind, name, score, keywords, enabled)
+  SELECT owner_id, 'keywords', 'Unhappy customer words', 30,
+         ARRAY['unacceptable', 'disappointed', 'damaged', 'broken', 'terrible', 'angry',
+               'defekt', 'beschädigt', 'inakzeptabel', 'poškozen', 'nepřijatelné',
+               'пошкоджен', 'неприйнятн'], true
+  FROM priority_seeded WHERE seed_version < 3;
+UPDATE priority_seeded SET seed_version = 3 WHERE seed_version < 3;
+UPDATE priority_rules SET name = 'Payment problem words',
+    keywords = ARRAY['charged', 'chargeback', 'payment', 'invoice', 'paid twice', 'double charge']
+  WHERE name = 'Order or payment words'
+    AND keywords = ARRAY['order', 'payment', 'invoice', 'delivery', 'price', 'stock'];
+UPDATE priority_seeded SET seed_version = 4 WHERE seed_version < 4;
 
 ALTER TABLE outbox ADD COLUMN IF NOT EXISTS email_id uuid REFERENCES emails(id) ON DELETE SET NULL;
 ALTER TABLE outbox ADD COLUMN IF NOT EXISTS send_at timestamptz;
@@ -297,6 +309,20 @@ CREATE TABLE IF NOT EXISTS data_sources (
 CREATE INDEX IF NOT EXISTS data_sources_owner_idx ON data_sources (owner_id, created_at);
 CREATE INDEX IF NOT EXISTS data_sources_tsv_idx ON data_sources USING gin (tsv);
 
+ALTER TABLE data_sources ADD COLUMN IF NOT EXISTS indexed_hash text;
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS reply_text text NOT NULL DEFAULT '';
+ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS reply_text_enabled boolean NOT NULL DEFAULT false;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS reply_text text NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS source_chunks (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  source_id uuid NOT NULL REFERENCES data_sources(id) ON DELETE CASCADE,
+  position integer NOT NULL,
+  text text NOT NULL,
+  embedding real[],
+  embedding_model text
+);
+CREATE INDEX IF NOT EXISTS source_chunks_source_idx ON source_chunks (source_id, position);
+
 ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS triggers text[] NOT NULL DEFAULT '{}';
 ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS source_ids uuid[] NOT NULL DEFAULT '{}';
 ALTER TABLE reply_templates ADD COLUMN IF NOT EXISTS tone_id uuid;
@@ -323,3 +349,18 @@ CREATE TABLE IF NOT EXISTS hidden_badges (
 
 UPDATE emails SET category = 'other' WHERE category = 'medical';
 DELETE FROM hidden_badges WHERE badge_key = 'category_medical';
+
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS failure_reason text;
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS outbox_one_live_per_draft_idx ON outbox (draft_id)
+    WHERE draft_id IS NOT NULL AND cancelled_at IS NULL AND failed_at IS NULL;
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;
+
+UPDATE reply_templates
+  SET content = 'Offer a short call and ask which times suit the customer. Never name specific dates or times.'
+  WHERE content = 'Offer a short call and suggest two time slots.';
+
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS thread_key text;
+UPDATE emails SET thread_key = COALESCE(NULLIF(btrim(message_id, '<> '), ''), id::text) WHERE thread_key IS NULL;
+CREATE INDEX IF NOT EXISTS emails_thread_idx ON emails (owner_id, thread_key, received_at DESC);

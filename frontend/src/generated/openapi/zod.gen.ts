@@ -352,10 +352,21 @@ export const zEmailView = z.enum([
 ]);
 
 /**
+ * EmbeddingState
+ */
+export const zEmbeddingState = z.enum([
+    'not_set',
+    'ready',
+    'not_installed',
+    'unreachable'
+]);
+
+/**
  * ErrorCode
  */
 export const zErrorCode = z.enum([
     'VALIDATION_FAILED',
+    'SESSION_REQUIRED',
     'EMAIL_NOT_FOUND',
     'DRAFT_NOT_FOUND',
     'DRAFT_ALREADY_REVIEWED',
@@ -629,7 +640,9 @@ export const zModelsView = z.object({
     chatModel: z.string(),
     visionModel: z.string(),
     available: z.array(z.string()),
-    reachable: z.boolean()
+    reachable: z.boolean(),
+    embeddingModel: z.string(),
+    embeddingState: zEmbeddingState
 });
 
 /**
@@ -660,7 +673,8 @@ export const zOutboxItem = z.object({
     sendAt: z.string().nullable(),
     sentAt: z.string().nullable(),
     status: zOutboxStatus,
-    origin: zOutboxOrigin
+    origin: zOutboxOrigin,
+    failureReason: z.string().nullish()
 });
 
 /**
@@ -756,6 +770,16 @@ export const zReplyRulesView = z.object({
 });
 
 /**
+ * ReplySource
+ */
+export const zReplySource = z.enum([
+    'model_with_data',
+    'model',
+    'fallback',
+    'template'
+]);
+
+/**
  * ReviewResult
  */
 export const zReviewResult = z.object({
@@ -782,6 +806,13 @@ export const zRunStatus = z.enum([
     'escalated',
     'failed'
 ]);
+
+/**
+ * SaveDraftBodyRequest
+ */
+export const zSaveDraftBodyRequest = z.object({
+    body: z.string().min(1).max(8000)
+});
 
 /**
  * ScenarioKind
@@ -813,7 +844,9 @@ export const zScreeningRulesView = z.object({
 export const zAgentPolicyView = z.object({
     prompt: z.string().max(4000),
     replyLanguage: zLocale.nullable(),
-    rules: zScreeningRulesView
+    rules: zScreeningRulesView,
+    signOff: z.string().max(200).optional().default(''),
+    strictFacts: z.boolean().optional().default(true)
 });
 
 /**
@@ -987,7 +1020,9 @@ export const zCreateTemplateRequest = z.object({
     name: z.string().min(1).max(60),
     content: z.string().min(1).max(500),
     triggers: z.array(z.string().max(40)).max(10).optional(),
-    labelId: z.uuid().nullish()
+    labelId: z.uuid().nullish(),
+    replyText: z.string().max(500).optional().default(''),
+    replyTextEnabled: z.boolean().optional().default(false)
 });
 
 /**
@@ -1003,7 +1038,9 @@ export const zTemplateView = z.object({
     triggers: z.array(z.string()),
     sourceIds: z.array(z.uuid()),
     toneId: z.uuid().nullable(),
-    labelId: z.uuid().nullable()
+    labelId: z.uuid().nullable(),
+    replyText: z.string(),
+    replyTextEnabled: z.boolean()
 });
 
 /**
@@ -1102,7 +1139,9 @@ export const zUpdateTemplateRequest = z.object({
     content: z.string().min(1).max(500).nullish(),
     enabled: z.boolean().nullish(),
     triggers: z.array(z.string().max(40)).max(10).nullish(),
-    labelId: z.uuid().nullish()
+    labelId: z.uuid().nullish(),
+    replyText: z.string().max(500).nullish(),
+    replyTextEnabled: z.boolean().nullish()
 });
 
 /**
@@ -1137,6 +1176,8 @@ export const zEmailDetailHead = z.object({
     receivedAt: z.string(),
     runStatus: zRunStatus.nullable(),
     draftStatus: zDraftStatus.nullable(),
+    outboxStatus: zOutboxStatus.nullish(),
+    outboxSendAt: z.string().nullish(),
     status: zEmailStatus.nullish(),
     body: z.string()
 });
@@ -1152,7 +1193,8 @@ export const zEmailDetail = z.object({
     attachments: z.array(zAttachmentView),
     priority: zPriorityView,
     outbox: zOutboxItem.nullable(),
-    sourcesUsed: z.array(zSourceUseView)
+    sourcesUsed: z.array(zSourceUseView),
+    replySource: zReplySource.nullish()
 });
 
 /**
@@ -1178,6 +1220,8 @@ export const zEmailSummary = z.object({
     receivedAt: z.string(),
     runStatus: zRunStatus.nullable(),
     draftStatus: zDraftStatus.nullable(),
+    outboxStatus: zOutboxStatus.nullish(),
+    outboxSendAt: z.string().nullish(),
     status: zEmailStatus.nullish()
 });
 
@@ -1253,6 +1297,7 @@ export const zOverviewView = z.object({
     spam: z.int(),
     trashed: z.int(),
     outbox: z.int(),
+    ignored: z.int(),
     byCategory: z.array(zCategoryCount),
     byUrgency: z.array(zUrgencyCount),
     byMailbox: z.array(zMailboxCountView),
@@ -1347,6 +1392,10 @@ export const zListActivityApiActivityGetQuery = z.object({
  */
 export const zListActivityApiActivityGetResponse = zActivityList;
 
+export const zGetAgentPolicyApiAgentPolicyGetHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
 /**
  * Successful Response
  */
@@ -1354,10 +1403,18 @@ export const zGetAgentPolicyApiAgentPolicyGetResponse = zAgentPolicyView;
 
 export const zPutAgentPolicyApiAgentPolicyPutBody = zAgentPolicyView;
 
+export const zPutAgentPolicyApiAgentPolicyPutHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
 /**
  * Successful Response
  */
 export const zPutAgentPolicyApiAgentPolicyPutResponse = zAgentPolicyView;
+
+export const zGetAutoReplyApiAutoReplyGetHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
 
 /**
  * Successful Response
@@ -1365,6 +1422,10 @@ export const zPutAgentPolicyApiAgentPolicyPutResponse = zAgentPolicyView;
 export const zGetAutoReplyApiAutoReplyGetResponse = zAutoReplyView;
 
 export const zPutAutoReplyApiAutoReplyPutBody = zSetAutoReplyRequest;
+
+export const zPutAutoReplyApiAutoReplyPutHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
 
 /**
  * Successful Response
@@ -1391,12 +1452,20 @@ export const zPutBadgeSettingsApiBadgeSettingsPutHeaders = z.object({
  */
 export const zPutBadgeSettingsApiBadgeSettingsPutResponse = zBadgeSettingsView;
 
+export const zGetReplyRulesApiReplyRulesGetHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
 /**
  * Successful Response
  */
 export const zGetReplyRulesApiReplyRulesGetResponse = zReplyRulesView;
 
 export const zPutReplyRulesApiReplyRulesPutBody = zSetReplyRulesRequest;
+
+export const zPutReplyRulesApiReplyRulesPutHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
 
 /**
  * Successful Response
@@ -1688,6 +1757,21 @@ export const zRejectDraftApiDraftsDraftIdRejectPostPath = z.object({
  */
 export const zRejectDraftApiDraftsDraftIdRejectPostResponse = zReviewResult;
 
+export const zSaveDraftBodyApiDraftsDraftIdBodyPutBody = zSaveDraftBodyRequest;
+
+export const zSaveDraftBodyApiDraftsDraftIdBodyPutHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
+export const zSaveDraftBodyApiDraftsDraftIdBodyPutPath = z.object({
+    draft_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zSaveDraftBodyApiDraftsDraftIdBodyPutResponse = zDraftView;
+
 export const zListLabelsApiLabelsGetHeaders = z.object({
     'x-session-id': z.string().nullish()
 });
@@ -1934,12 +2018,20 @@ export const zSyncMailboxApiMailboxesMailboxIdSyncPostPath = z.object({
  */
 export const zSyncMailboxApiMailboxesMailboxIdSyncPostResponse = zSyncResultView;
 
+export const zGetModelsApiModelsGetHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
 /**
  * Successful Response
  */
 export const zGetModelsApiModelsGetResponse = zModelsView;
 
 export const zPutModelsApiModelsPutBody = zSelectModelsRequest;
+
+export const zPutModelsApiModelsPutHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
 
 /**
  * Successful Response
@@ -2176,6 +2268,10 @@ export const zEditSourceApiSourcesSourceIdPutPath = z.object({
  */
 export const zEditSourceApiSourcesSourceIdPutResponse = zSourceDetailView;
 
+export const zMetaApiMetaGetHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
 /**
  * Successful Response
  */
@@ -2203,6 +2299,10 @@ export const zOverviewApiOverviewGetQuery = z.object({
  */
 export const zOverviewApiOverviewGetResponse = zOverviewView;
 
+export const zUsageApiUsageGetHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
+
 /**
  * Successful Response
  */
@@ -2214,6 +2314,10 @@ export const zUsageApiUsageGetResponse = zUsageSummary;
 export const zHealthApiHealthGetResponse = zHealthStatus;
 
 export const zTranscribeApiVoiceTranscribePostBody = zBodyTranscribeApiVoiceTranscribePost;
+
+export const zTranscribeApiVoiceTranscribePostHeaders = z.object({
+    'x-session-id': z.string().nullish()
+});
 
 /**
  * Successful Response

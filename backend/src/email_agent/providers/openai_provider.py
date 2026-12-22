@@ -1,6 +1,6 @@
 import base64
 
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, omit
 
 from email_agent.config import Settings
 from email_agent.constants.prompts import VISION_PROMPT
@@ -40,6 +40,7 @@ class OpenAiProvider(LlmProvider):
             ],
             temperature=0,
             timeout=timeout_seconds,
+            response_format={"type": "json_object"} if prompt.json_mode else omit,
         )
         text = response.choices[0].message.content if response.choices else None
         if text is None:

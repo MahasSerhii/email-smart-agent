@@ -1,0 +1,4 @@
+order_id,customer_email,item,quantity,status,carrier,tracking,shipped_on,total_eur
+ORD-2001,jana.novak@example.com,Trail Gloves M,1,shipped,PostBox,PB555000111,{{date:-8}},34.90
+ORD-2002,jana.novak@example.com,Winter Boots 42,1,processing,,,,89.00
+ORD-2003,anna.brooks@example.com,Rain Jacket L,2,delivered,PostBox,PB555000222,{{date:-16}},118.00

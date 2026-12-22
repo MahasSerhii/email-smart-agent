@@ -14,3 +14,4 @@ class OutboxItem(ApiModel):
     sent_at: UtcDatetime | None
     status: OutboxStatus
     origin: OutboxOrigin
+    failure_reason: str | None = None

@@ -2,10 +2,10 @@ from uuid import UUID
 
 from email_agent.constants.enums import TemplateKind
 from email_agent.database import Database
-from email_agent.models.domain import TemplateLinks, TemplateRow
+from email_agent.models.templates import TemplateLinks, TemplateRow
 from email_agent.models.usage import TotalRow
 
-COLUMNS = "id, owner_id, kind, name, content, enabled, is_default, triggers, source_ids, tone_id, label_id"
+COLUMNS = "id, owner_id, kind, name, content, enabled, is_default, triggers, source_ids, tone_id, label_id, reply_text, reply_text_enabled"
 
 
 class TemplatesRepository:
@@ -79,8 +79,9 @@ class TemplatesRepository:
         row = await self._db.fetch_one(
             TemplateRow,
             f"""INSERT INTO reply_templates
-                (owner_id, kind, name, content, triggers, source_ids, tone_id, label_id)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING {COLUMNS}""",
+                (owner_id, kind, name, content, triggers, source_ids, tone_id, label_id,
+                 reply_text, reply_text_enabled)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {COLUMNS}""",
             (
                 owner_id,
                 kind,
@@ -90,6 +91,8 @@ class TemplatesRepository:
                 links.source_ids,
                 links.tone_id,
                 links.label_id,
+                links.reply_text,
+                links.reply_text_enabled,
             ),
         )
         if row is None:
@@ -110,7 +113,8 @@ class TemplatesRepository:
             TemplateRow,
             f"""UPDATE reply_templates
                 SET name = %s, content = %s, enabled = %s,
-                    triggers = %s, source_ids = %s, tone_id = %s, label_id = %s
+                    triggers = %s, source_ids = %s, tone_id = %s, label_id = %s,
+                    reply_text = %s, reply_text_enabled = %s
                 WHERE id = %s AND owner_id = %s RETURNING {COLUMNS}""",
             (
                 name,
@@ -120,6 +124,8 @@ class TemplatesRepository:
                 links.source_ids,
                 links.tone_id,
                 links.label_id,
+                links.reply_text,
+                links.reply_text_enabled,
                 template_id,
                 owner_id,
             ),

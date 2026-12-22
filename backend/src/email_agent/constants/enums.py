@@ -210,6 +210,7 @@ class AttachmentKind(StrEnum):
 
 class ErrorCode(StrEnum):
     VALIDATION_FAILED = "VALIDATION_FAILED"
+    SESSION_REQUIRED = "SESSION_REQUIRED"
     EMAIL_NOT_FOUND = "EMAIL_NOT_FOUND"
     DRAFT_NOT_FOUND = "DRAFT_NOT_FOUND"
     DRAFT_ALREADY_REVIEWED = "DRAFT_ALREADY_REVIEWED"
@@ -266,6 +267,13 @@ class MailProvider(StrEnum):
     OUTLOOK = "outlook"
     SEZNAM = "seznam"
     CUSTOM = "custom"
+
+
+class EmbeddingState(StrEnum):
+    NOT_SET = "not_set"
+    READY = "ready"
+    NOT_INSTALLED = "not_installed"
+    UNREACHABLE = "unreachable"
 
 
 class ScenarioKind(StrEnum):

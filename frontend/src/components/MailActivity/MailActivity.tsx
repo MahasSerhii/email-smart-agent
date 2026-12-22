@@ -12,6 +12,7 @@ import type { MailboxView } from '@generated/openapi'
 import { AUTO_FETCH_INTERVAL_MS } from '@constants/app.constants'
 import { useAsyncAction } from '@hooks/useAsyncAction'
 import { useInterval } from '@hooks/useInterval'
+import { useSyncLimitToast } from '@hooks/useSyncLimitToast'
 import { useOutboxActivity } from '@hooks/useOutboxActivity'
 import { syncMailbox } from '@requests/connections.requests'
 
@@ -25,14 +26,15 @@ export const MailActivity = ({ mailboxes, sendingEnabled, onFetched }: MailActiv
   const { t } = useI18n()
   const { isFetching, track } = useMailActivity()
   const { isSending } = useOutboxActivity(sendingEnabled)
+  const notifyLimit = useSyncLimitToast()
   const connected = mailboxes.filter((mailbox) => mailbox.connection)
   const refreshAll = useCallback(async () => {
     try {
-      await track(Promise.all(connected.map((mailbox) => syncMailbox(mailbox.id))))
+      notifyLimit(await track(Promise.all(connected.map((mailbox) => syncMailbox(mailbox.id)))))
     } finally {
       await onFetched()
     }
-  }, [connected, track, onFetched])
+  }, [connected, track, onFetched, notifyLimit])
   const refresh = useAsyncAction(refreshAll)
   const autoFetch = useCallback(() => {
     if (document.visibilityState === 'visible' && !isFetching) void refresh.run()

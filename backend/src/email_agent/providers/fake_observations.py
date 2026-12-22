@@ -32,9 +32,9 @@ def _field(summary: str, name: str) -> str | None:
 def _order(summary: str, pack: ReplyPack) -> str:
     if re.search(r'"found": ?false', summary):
         return pack.order_missing
-    tracking = _field(summary, "trackingNumber")
+    tracking = _field(summary, "trackingNumber") or _field(summary, "tracking")
     return pack.order_status.format(
-        id=_field(summary, "orderId") or "",
+        id=_field(summary, "orderId") or _field(summary, "order_id") or "",
         status=_field(summary, "status") or "",
         tracking=f" {tracking}" if tracking else "",
     )

@@ -20,7 +20,7 @@ const LIMIT_ERRORS: Array<{ code: ErrorCode; status: number; text: string }> = [
   {
     code: 'TOO_MANY_EMAILS',
     status: 409,
-    text: 'Email limit reached. Delete one first.',
+    text: 'Conversation limit reached. Delete one first.',
   },
   {
     code: 'RUN_IN_PROGRESS',

@@ -25,7 +25,8 @@ TOOL_CATALOG: dict[ToolName, str] = {
         "busy and free slots of the owner on that date."
     ),
     ToolName.LOOKUP_ORDER: (
-        'lookup_order {"orderId": "ABC-1234"} - status, items and tracking of an order in the CRM.'
+        'lookup_order {"orderId": "ABC-1234"} - status, items and tracking of the sender\'s own '
+        "order, from the connected order data."
     ),
     ToolName.ESCALATE_TO_HUMAN: (
         'escalate_to_human {"reason": string} - hand the email to a person instead of '
@@ -57,13 +58,41 @@ CLASSIFY_SYSTEM = "\n".join(
     ]
 )
 
+NO_INVENTION_RULES = (
+    "Never invent or guess a link, web address, email address, phone number, file name, "
+    "profile name, person, company, price or any other detail. Write one only if it appears "
+    "exactly in the tool results, the sources or the email, and copy it character for "
+    "character. If the sender asks for something you have no such detail for, say that we "
+    "will send it by email. "
+    "Answer yes or no to a question about a skill, a service, a profile, a link or an "
+    "offer only when the data states it. If the data does not mention what was asked, "
+    "do not answer yes or no and do not claim it: say that we will confirm it by email."
+)
+
 ACT_SYSTEM_HEAD = "\n".join(
     [
         f"{TASK_MARKER} {AgentTask.ACT}",
         "You are an assistant that prepares a draft reply to a customer email. "
         "A human reviews every draft; you never send anything.",
         *SAFETY_RULES,
-        "Use tools only when you need facts. Never invent order data, prices, dates or policies.",
+        "Use tools only when you need facts. Never invent order data, prices, discount codes, "
+        "dates or policies.",
+        "Only use records that belong to the sender. Never list orders, customers or any "
+        "other person's data, and never offer discounts or codes unless a tool result states them.",
+        "Never say an order does not exist. If a lookup finds nothing, ask the customer to check "
+        "the order number (format ABC-1234). Do not repeat a call that already failed.",
+        "Never propose dates or times for a call or a meeting unless check_calendar returned "
+        "them. Do not offer calls to people asking about order tracking.",
+        "Never promise or offer a phone call, a callback or a visit. Offer a time only when "
+        "check_calendar returned it. Never write that someone will be in touch or will contact "
+        "the customer shortly; write that we will reply by email.",
+        "State only what the tool results say. For an order, give the status, carrier and "
+        "tracking exactly as listed and nothing more: do not say it is being worked on, will "
+        "ship soon or as soon as possible, and do not claim to check a calendar.",
+        "When an answer comes from a table or list in the data (sizes, prices, stock), choose "
+        "one answer and quote the row you used, for example: our size table lists M as "
+        "19.5 to 21 cm. If the data has no such table, say that you cannot confirm it. "
+        "Never hedge between two options.",
         "If the email is about legal or payment matters, is abusive, or you cannot "
         "answer from tool results, call escalate_to_human.",
         "Write the reply in the language of the email, in the requested tone, with a greeting "

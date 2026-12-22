@@ -1,14 +1,26 @@
 'use client'
 
-import { Alert, AlertVariant, Show, STACK_TIGHT } from '@design-system'
+import {
+  Alert,
+  AlertVariant,
+  Button,
+  ButtonSize,
+  ButtonVariant,
+  Show,
+  STACK_TIGHT,
+} from '@design-system'
 
 import { RunStatus } from '@constants/api.enums'
 import { useI18n } from '@contexts/I18nContext'
 import type { EmailDetail } from '@generated/openapi'
 
-export type ReviewNoticesProps = { detail: EmailDetail }
+export type ReviewNoticesProps = {
+  detail: EmailDetail
+  onRetry?: () => void
+  isRetrying?: boolean
+}
 
-export const ReviewNotices = ({ detail }: ReviewNoticesProps) => {
+export const ReviewNotices = ({ detail, onRetry, isRetrying = false }: ReviewNoticesProps) => {
   const { t } = useI18n()
   const { email, run } = detail
   const hasNotice =
@@ -31,6 +43,19 @@ export const ReviewNotices = ({ detail }: ReviewNoticesProps) => {
         <Alert variant={AlertVariant.Danger}>
           <p className="font-medium">{t('review.failedTitle')}</p>
           <p>{run?.error ?? t('review.failedFallback')}</p>
+          <Show when={onRetry}>
+            {(retry) => (
+              <Button
+                className="mt-2"
+                size={ButtonSize.Sm}
+                variant={ButtonVariant.Outline}
+                loading={isRetrying}
+                onClick={retry}
+              >
+                {t('review.retry')}
+              </Button>
+            )}
+          </Show>
         </Alert>
       </Show>
     </div>

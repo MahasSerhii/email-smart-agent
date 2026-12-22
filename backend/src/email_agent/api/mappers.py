@@ -49,12 +49,12 @@ from email_agent.models.domain import (
     MailboxRow,
     RunRow,
     StepRow,
-    TemplateRow,
 )
 from email_agent.models.outbox import OutboxRow
 from email_agent.models.priority import PriorityLevelRow, PriorityResult, PriorityRuleRow
 from email_agent.models.scenario_row import ScenarioRow
 from email_agent.models.sources import SourceDetailRow, SourceRow
+from email_agent.models.templates import TemplateRow
 from email_agent.services.drafts_service import ReviewOutcome
 from email_agent.services.emails_service import EmailDetailData
 from email_agent.services.meta_service import Meta
@@ -63,6 +63,7 @@ from email_agent.services.overview_service import Overview
 from email_agent.services.priority_service import PrioritySettings
 from email_agent.services.usage_service import Totals, UsageSummaryData
 from email_agent.utils.email_status import effective_status
+from email_agent.utils.reply_source import reply_source
 from email_agent.utils.source_usage import used_sources
 from email_agent.utils.text_util import truncate
 
@@ -148,6 +149,8 @@ def to_email_detail(data: EmailDetailData, priority: PriorityResult) -> EmailDet
     summary = to_email_summary(data.email).model_dump()
     summary["run_status"] = data.run.status if data.run else None
     summary["draft_status"] = data.draft.status if data.draft else None
+    summary["outbox_status"] = data.outbox.status if data.outbox else None
+    summary["outbox_send_at"] = data.outbox.send_at if data.outbox else None
     summary["status"] = effective_status(
         data.email.status_override, summary["run_status"], summary["draft_status"]
     )
@@ -163,6 +166,7 @@ def to_email_detail(data: EmailDetailData, priority: PriorityResult) -> EmailDet
             SourceUseView.model_validate(use, from_attributes=True)
             for use in used_sources(data.steps)
         ],
+        reply_source=reply_source(data.steps) if data.draft else None,
     )
 
 
@@ -244,6 +248,7 @@ def to_overview_view(data: Overview) -> OverviewView:
         spam=data.spam,
         trashed=data.trashed,
         outbox=data.outbox,
+        ignored=data.ignored,
         by_category=[CategoryCount(category=k, count=v) for k, v in data.by_category.items()],
         by_urgency=[UrgencyCount(urgency=k, count=v) for k, v in data.by_urgency.items()],
         by_mailbox=[
@@ -286,4 +291,6 @@ def to_models_view(options: ModelOptions) -> ModelsView:
         vision_model=options.vision,
         available=options.available,
         reachable=options.reachable,
+        embedding_model=options.embedding,
+        embedding_state=options.embedding_state,
     )
